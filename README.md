@@ -5,7 +5,7 @@
 > 文档版本：v1.0（2026-12-22）  
 > 代码状态：v0.1.0 骨架（2026-12-23）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
 > 仓库地址（占位，提交前替换）：`https://github.com/<你的GitHub用户名>/facesynth`  
-> 配套文档：[总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md) · [原理与行动清单](docs/principles-and-action-guide.md)
+> 配套文档：[操作手册](docs/operating-manual.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md) · [原理与行动清单](docs/principles-and-action-guide.md)
 
 ## 0. 先看结论
 
@@ -288,7 +288,7 @@ v1.0 的评测对象是离线合成数据集，相机只用于可选的实时演
 主数据源选择 DigiFace-1M，原因有四个：它是公开论文配套数据，身份标签清晰；单个身份有 72 张图（4 套配饰设定 × 每套 18 张渲染），足够做同人变体；全部为合成渲染，不涉及真实个人；许可明确限制在非商业研究用途，课程实训符合这一范围，但不能再分发或商用。
 
 - 引用：Bae et al., *DigiFace-1M: 1 Million Digital Face Images for Face Recognition*, WACV 2023。
-- 使用方式：只下载包含 72 图/身份的 5 个分卷中的前两个分卷（覆盖 4,000 个身份），从中按固定 seed 抽 120 个身份（100 个入主评测，20 个作为 1:N 的未知身份）。是否能在校内网络顺利下载、实际压缩包大小是多少，需要【实测确认】。
+- 使用方式：下载包含 72 图/身份的分卷中的 1 个即可（P1 覆盖 `0–1999` 共 2,000 个身份，足够抽 120 个身份；第 2 个分卷只在需要更多身份时再下），从中按固定 seed 抽 120 个身份（100 个入主评测，20 个作为 1:N 的未知身份）。单卷解压后约 14.4 万张图，压缩包大小与校内下载速度需要【实测确认】。
 - 仓库只保存：下载脚本、选择清单、SHA256、许可说明、少量低分辨率预览样例（如许可允许；否则只放清单，首次运行自动下载）。不把原始数据提交进 Git。
 
 ### 6.2 FaceSynth-1200 规格
