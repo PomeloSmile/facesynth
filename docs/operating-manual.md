@@ -18,6 +18,49 @@
 
 建议总工期（按每天 6–8 小时算）：数据与 mini 集 0.5–1 天；真实模型 1 天；全量评测 1 天；压力集/1:N/对比模型 0.5–1 天；接口与最小界面 1 天；报告与证据 1 天。任务书写的计划日期是 10.12–10.23；如果实际执行在别的日期，按真实日期记录，并在报告"进度偏差"里说明原因，不要改系统时间或伪造提交。
 
+### 0.1 这台电脑上用什么软件（2026-12-23 检查结果）
+
+不用装一整套"数据科学全家桶"。现有环境已经够用，只补 2–3 个 VS Code 扩展即可。
+
+| 用途 | 软件 | 本机状态 | 怎么用 |
+|---|---|---|---|
+| 写代码、跑终端、提交 Git | VS Code（`code` 命令可用，1.137） | 已装；已有 Python、Pylance、中文语言包、ESLint、Prettier、Markdown Preview、Jupyter | 打开 `facesynth` 文件夹，选 `.venv\Scripts\python.exe` 作为解释器 |
+| 代码检查与高亮 | Ruff、Vue - Official | 未装 | 见下方安装命令；`apps/web` 里建议禁用旧 Vetur（与 Vue 3 冲突） |
+| 版本管理与 GitHub | Git 2.55 + GitHub 网页 | 已装 | VS Code 源代码管理面板提交/推送；Issue、PR、CI、Release 在网页操作；不喜欢命令行可装 GitHub Desktop（可选） |
+| Python 运行环境 | 项目 `.venv`（Python 3.13.14）+ pip | 已建好，56 条测试在此通过 | 所有命令用 `.\.venv\Scripts\python.exe`；若将来某个 ML 包没有 3.13 轮子，再装 Python 3.11 重建 `.venv` |
+| 前端构建 | Node 22 + npm 10（仅 `apps/web` 需要） | 已装 | `cd apps\web; npm ci; npm run build`；不做前端时不用管 |
+| 下载数据、看 GitHub、点 Swagger | Edge / Chrome 浏览器 | 已装 | 下 DigiFace-1M zip；看 Actions；调接口用 `http://127.0.0.1:8000/docs` |
+| 报告与图 | Word / Excel / PowerPoint（Office） | 已装 | 报告正文用 Word；指标表可直接 Excel 打开 `pairs.csv`/`slices.csv`；画架构图可用 draw.io 或 PPT |
+| 截图存证 | Windows 截图工具（`Win+Shift+S`） | 系统自带 | 全屏/窗口截图存 `evidence/screenshots/`，不要用手机拍屏 |
+| 两种 AI 协作 | WorkBuddy + 一个编码智能体或网页对话 | WorkBuddy 已装 | 方案 A：VS Code 里装一个仓库级编码扩展（Copilot / Cline / Codex 等，能登录哪个用哪个），限制权限、逐次批准；方案 B：网页对话窗口（DeepSeek/Kimi/通义/豆包等），人工复制落地；两边都要留截图与决策记录 |
+| 可选：看 SQLite | DB Browser for SQLite 或 VS Code SQLite 扩展 | 未装 | 等 M3 真正加了 SQLite 再用；现在只有 JSON/CSV，不需要 |
+| 可选：实时演示 | Halcon HDevelop / 实验室工业相机 | 本机未检测到 Halcon | 没有也能完成全部离线验收；只有实验室有授权时才用来做采集对照 |
+
+**不用装**：Anaconda（venv 够用）、Docker（本机没有，项目不需要）、PostgreSQL/MySQL、Postman（FastAPI 自带 `/docs` 就能调接口）、CUDA/GPU 驱动（主流程 CPU）。DCFace/Arc2Face 等生成模型也先别碰。
+
+**在 VS Code 里补装扩展（可选，但推荐前两个）**：
+
+```powershell
+code --install-extension charliermarsh.ruff
+code --install-extension Vue.volar
+code --install-extension eamodio.gitlens
+code --install-extension GitHub.vscode-pull-request-github
+```
+
+装完以后在扩展面板搜索 Vetur，选择"禁用（工作区）"，避免和 Vue - Official 打架。如果扩展市场打不开，先跳过，ruff 和 pytest 在终端里照样能跑。
+
+**打开项目并选 Python 的正确姿势**：
+
+```powershell
+cd C:\Users\ZhangChuanYu\WorkBuddy\2026-12-22-18-20-23\facesynth
+code .
+```
+
+1. `Ctrl+Shift+P` → `Python: Select Interpreter` → 选 `.\.venv\Scripts\python.exe`。
+2. 打开集成终端（`Ctrl+\``）；如果 PowerShell 中文乱码先执行 `chcp 65001`。
+3. 首次运行若提示脚本被禁止，可用 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` 后 `.\.venv\Scripts\Activate.ps1`；不想激活就一直写 `.\.venv\Scripts\python.exe -m ...`。
+4. 左侧源代码管理（`Ctrl+Shift+G`）可以查看改动、写提交信息、点同步；PR 与 CI 结果建议在浏览器里看和截图。
+
 ---
 
 ## 1. 第一步：把仓库推上 GitHub（10 分钟）
