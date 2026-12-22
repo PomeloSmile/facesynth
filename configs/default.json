@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "note": "Initial values from the design docs. Calibration values in a run come from calibration.json, not from this file.",
+  "calibration": {
+    "target_far": 0.01,
+    "delta_candidates": [0.0, 0.005, 0.01, 0.02, 0.03, 0.05, 0.08],
+    "max_review_rate": 0.10,
+    "bootstrap_seed": 20261012,
+    "bootstrap_resamples": 1000
+  },
+  "decision": {
+    "id_margin": 0.05,
+    "quality_blocks_auto_accept": true
+  },
+  "quality_initial_thresholds": {
+    "det_score": 0.5,
+    "det_nms": 0.4,
+    "blur_var_min": 50,
+    "illum_min": 50,
+    "illum_max": 210,
+    "min_face_px": 64,
+    "yaw_max": 30,
+    "pitch_max": 20,
+    "roll_max": 30
+  },
+  "models": {
+    "primary": "arcface_r50",
+    "comparison": ["inception_v1", "dlib_resnet"],
+    "skeleton_default": "stub"
+  }
+}

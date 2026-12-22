@@ -1,0 +1,30 @@
+{
+  "run_id": "stub-demo",
+  "created_at": "2026-12-22T16:33:32Z",
+  "git_commit": null,
+  "protocol": "verification",
+  "dataset_id": "stub-mini-v1",
+  "manifest_sha256": "9df196ad47626f655ded5435f673d6f6d6909711aaf7327ea77602b1beb135f6",
+  "model": {
+    "model_id": "stub",
+    "dim": 48,
+    "input_size": 24,
+    "note": "stub pipeline embedder; NOT a face recognition model",
+    "is_stub": true
+  },
+  "config": {
+    "target_far": 0.2,
+    "delta_candidates": [
+      0.0,
+      0.005,
+      0.01,
+      0.02,
+      0.03,
+      0.05,
+      0.08
+    ],
+    "max_review_rate": 0.1,
+    "seed": 20261012,
+    "n_boot": 500
+  }
+}

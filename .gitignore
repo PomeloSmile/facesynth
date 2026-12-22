@@ -1,0 +1,41 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local config / secrets
+.env
+.env.*
+
+# Frontend
+node_modules/
+dist/
+apps/web/dist/
+*.tsbuildinfo
+
+# Data: raw datasets, processed caches, uploads and DB files never enter Git
+data/
+*.db
+*.sqlite3
+*.npy
+
+# Models: weights never enter Git; only the lock file belongs in the repo
+models/*
+!models.lock.json
+
+# Evaluation outputs: keep only the tiny stub demo summary
+artifacts/runs/*
+!artifacts/runs/demo/
+!artifacts/runs/demo/**
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

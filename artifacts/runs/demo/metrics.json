@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "run_id": "stub-demo",
+  "created_at": "2026-12-22T16:33:32Z",
+  "git_commit": null,
+  "protocol": "verification",
+  "stub": true,
+  "model": {
+    "model_id": "stub",
+    "dim": 48,
+    "input_size": 24,
+    "note": "stub pipeline embedder; NOT a face recognition model",
+    "is_stub": true
+  },
+  "dataset": {
+    "dataset_id": "stub-mini-v1",
+    "manifest_sha256": "9df196ad47626f655ded5435f673d6f6d6909711aaf7327ea77602b1beb135f6"
+  },
+  "calibration": {
+    "target_far": 0.2,
+    "tau": 0.886422881284505,
+    "tau_hi": 0.886422881284505,
+    "tau_lo": 0.886422881284505,
+    "delta": 0.0,
+    "achieved_calib_far": 0.18518518518518517,
+    "achieved_calib_frr": 0.0,
+    "auto_calib_far": 0.18518518518518517,
+    "auto_calib_frr": 0.0,
+    "review_rate": 0.0,
+    "auto_coverage": 1.0,
+    "constraint_met": true,
+    "max_review_rate": 0.1,
+    "n_identities": 4,
+    "n_genuine_pairs": 12,
+    "n_impostor_pairs": 54,
+    "bootstrap_seed": 20261012,
+    "warnings": []
+  },
+  "test": {
+    "identities": 2,
+    "pairs": {
+      "genuine": 6,
+      "impostor": 9
+    },
+    "thresholds": {
+      "tau": 0.886422881284505,
+      "tau_hi": 0.886422881284505,
+      "tau_lo": 0.886422881284505,
+      "delta": 0.0
+    },
+    "threshold_metrics": {
+      "far": 0.0,
+      "frr": 0.0,
+      "accuracy": 1.0,
+      "confusion": {
+        "tp": 6,
+        "fn": 0,
+        "tn": 9,
+        "fp": 0
+      },
+      "note": "accept iff score >= tau; review pairs count as not accepted (conservative)"
+    },
+    "auc": 1.0,
+    "eer": 0.0,
+    "tar_at_far": {
+      "0.01": {
+        "target_far": 0.01,
+        "tar": 1.0,
+        "far": 0.0,
+        "threshold": 0.9680889578038169
+      },
+      "0.10": {
+        "target_far": 0.1,
+        "tar": 1.0,
+        "far": 0.0,
+        "threshold": 0.9680889578038169
+      }
+    },
+    "gray_zone": {
+      "review_pairs": 0,
+      "review_rate": 0.0,
+      "auto_coverage": 1.0,
+      "auto_far": 0.0,
+      "auto_frr": 0.0,
+      "accepted_genuine": 6,
+      "rejected_genuine": 0,
+      "review_genuine": 0,
+      "accepted_impostor": 0,
+      "rejected_impostor": 9,
+      "review_impostor": 0
+    },
+    "bootstrap": {
+      "threshold": 0.886422881284505,
+      "far": {
+        "point": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "frr": {
+        "point": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "n_boot": 500,
+      "seed": 20261012,
+      "n_identities": 2,
+      "alpha": 0.05,
+      "resampling_unit": "identity"
+    }
+  },
+  "error_summary": {
+    "false_accepts": 0,
+    "false_rejects": 0,
+    "review_pairs": 0
+  },
+  "artifacts": {
+    "run": "run.json",
+    "calibration": "calibration.json",
+    "metrics": "metrics.json",
+    "pairs": "pairs.csv",
+    "errors": "errors.json",
+    "report": "report.md"
+  }
+}

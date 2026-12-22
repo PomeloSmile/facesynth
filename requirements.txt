@@ -1,0 +1,7 @@
+# Core runtime (KC-1 domain + stub pipeline) uses only the Python standard library.
+# Optional extras are declared in pyproject.toml:
+#   pip install -e ".[dev]"   # pytest, ruff, fastapi, httpx
+#   pip install -e ".[api]"   # fastapi, uvicorn
+#   pip install -e ".[ml]"    # numpy, onnxruntime, insightface, pillow, opencv (M3)
+# After installing, freeze the resolved set when real models are wired:
+#   pip freeze > requirements.lock
