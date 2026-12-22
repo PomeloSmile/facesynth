@@ -3,8 +3,9 @@
 > 任务书题目 07：基于深度学习的人脸识别系统  
 > 任务书给出的可验收成果示例：用合成样本演示匹配及误判  
 > 文档版本：v1.0（2026-12-22）  
+> 代码状态：v0.1.0 骨架（2026-12-23）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
 > 仓库地址（占位，提交前替换）：`https://github.com/<你的GitHub用户名>/facesynth`  
-> 配套文档：[总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md)
+> 配套文档：[总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md) · [原理与行动清单](docs/principles-and-action-guide.md)
 
 ## 0. 先看结论
 
@@ -17,6 +18,13 @@ FaceSynth 是一个可离线运行、可复现的人脸识别演示与评测系�
 3. 对一个两周的课程项目，把"合成数据—深度学习特征—阈值与复检—结果分析"这条链路做扎实，需要哪些设计取舍，哪些环节必须由人负责。
 
 验收时能看到的直接结果：一条命令生成或校验数据集清单，一条命令跑完评测，网页上能选两张图做比对，能打开误判画廊看到误接受/误拒绝样本、分数、阈值和人工复核结论；仓库里有总体设计、详细设计、测试记录、CI 记录、里程碑和 AI 协作记录。
+
+**当前仓库状态（v0.1.0 骨架）**
+
+- 已实现 KC-1：身份级划分与泄漏断言、按目标 FAR 取最小阈值、灰区选择、三态/1:N 判定、按身份聚类 bootstrap、指标函数；配 56 条通过的测试。
+- 已实现 stub 闭环：确定性 stub 数据 + stub 嵌入 → 标定 → 冻结评估 → 产物（`run.json`、`calibration.json`、`metrics.json`、`pairs.csv`、`errors.json`、`report.md`）。示例产物在 `artifacts/runs/demo/`，**只用于验证工程链路，不能写进报告第 6 章**。
+- 已实现 FastAPI 壳（`/health`、`/api/v1/meta`）与 Vue 3 占位页；真实模型（ArcFace / facenet / Dlib）、DigiFace-1M 读取、完整 API/界面/数据库在 M3 接入。
+- 常用命令：`python -m facesynth synth --preset stub-mini --out data/stub-mini`；`python -m facesynth eval --manifest data/stub-mini/manifest.json --out artifacts/runs/demo --target-far 0.2`；`python -m pytest`。
 
 **明确不做什么**
 
@@ -475,23 +483,33 @@ facesynth/
 - 关键依赖：FastAPI、SQLAlchemy、Pydantic、NumPy、Pandas、PyArrow、DuckDB、OpenCV（headless）、Pillow、onnxruntime、insightface（按模型许可使用）、pytest、ruff。可选：torch、facenet-pytorch、dlib。
 - 具体版本以 `requirements.lock` 为准，不在这里写死；升级依赖要跑回归并更新 lock。
 
-### 9.2 目标命令（设计契约，实施后以实际命令为准）
+### 9.2 命令（区分当前骨架与 M3 目标）
+
+**当前已可用（v0.1.0 骨架，仅 stub）**
 
 ```bash
-# 首次准备：安装依赖、校验模型哈希
-make setup
-# 生成/校验 FaceSynth-1200 清单（需要先下载 DigiFace-1M 子集）
-python -m facesynth synth --preset facesynth-1200 --seed 20261012
-# 生成压力集
+# 首次准备（Windows 下把 python 换成本地 .venv/Scripts/python.exe）
+python -m pip install -e ".[dev]"
+# 生成并校验 stub 数据集（6 个身份 × 3 张；仅用于链路验证）
+python -m facesynth synth --preset stub-mini --out data/stub-mini --seed 7
+python -m facesynth validate --manifest data/stub-mini/manifest.json
+# stub 评测：目标 FAR 0.2 只是为了让小样本产生可观察结果
+python -m facesynth eval --manifest data/stub-mini/manifest.json --out artifacts/runs/demo \
+  --target-far 0.2 --bootstrap 500 --run-id stub-demo
+# 测试与静态检查
+python -m pytest
+ruff check apps/api scripts && ruff format --check apps/api scripts
+```
+
+**M3 计划命令（设计契约，当前未实现，运行会提示只支持 stub-mini）**
+
+```bash
+python scripts/download_digiface.py --part 1 --dest data/raw/digiface
+python -m facesynth synth --preset facesynth-1200 --source data/raw/digiface --seed 20261012
 python -m facesynth synth --preset stress-240 --seed 20261012
-# 1:1 评测，目标 FAR=1%，输出到 artifacts/runs/<run_id>
 python -m facesynth eval --protocol verification --model arcface_r50 --target-far 0.01
-# 1:N 评测
 python -m facesynth eval --protocol identification --model arcface_r50 --target-far 0.01
-# 用 CI 假数据跑通流程（不产出可报告的精度数字）
-python -m facesynth eval --protocol verification --model stub --dataset stub-mini
-# 启动服务
-python -m facesynth serve --port 8000
+python -m uvicorn facesynth.api.app:app --port 8000
 ```
 
 ### 9.3 分支、提交与发布
@@ -516,12 +534,10 @@ python -m facesynth serve --port 8000
 
 | 任务 | 触发 | 内容 | 失败即阻断 |
 |---|---|---|---|
-| `lint` | push / PR | ruff 检查、格式检查 | 是 |
-| `typecheck` | push / PR | Python 类型检查（核心包）、前端 `vue-tsc` | 是 |
-| `test` | push / PR | pytest；stub 数据 + stub 模型跑通清单、划分、成对、指标、接口；核心域覆盖率 ≥80% | 是 |
-| `web` | push / PR | `npm ci && npm run build`，可选 lint | 是 |
-| `integration-model` | 手动 / 定时 | 下载缓存模型，取 12 张小样本跑真实推理，验证接口与哈希 | 否（避免外网波动卡 PR） |
-| `e2e` | PR（可选） | Playwright 跑比对、评测、复核三条路径 | 阶段后期开启 |
+| `python` job | push / PR | `ruff check`、`ruff format --check`、`pytest`（stub 数据 + stub 模型；当前 56 条，覆盖划分、标定、判定、指标、清单、管线、API 壳；M3 补覆盖率门槛 ≥80%） | 是 |
+| `web` job | push / PR | 检测到 `apps/web/package-lock.json` 时执行 `npm ci && npm run build`（当前已生成 lock，本地构建通过） | 是 |
+| `integration-model` | 手动 / 定时（计划） | 下载缓存模型，取 12 张小样本跑真实推理，验证接口与哈希 | 否（避免外网波动卡 PR） |
+| `e2e` | PR（计划，M3 后期） | Playwright 跑比对、评测、复核三条路径 | 可选 |
 
 测试数据全部进 `tests/fixtures`，小而无版权问题；不把真实模型输出当快照写死，容易因驱动/版本变化误报。断言放在可计算的性质上：划分不相交、对数守恒、FAR 随阈值单调不增、混淆矩阵合计正确、灰区样本不产生自动接受。
 
