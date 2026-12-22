@@ -173,6 +173,8 @@ code .
    - 测试（4 身份 × 12 图）：同人对 4 × 66 = 264；异人对 C(4,2) × 144 = 864。
 5. 真模型跑通后再把 CLI 补上 `--preset facesynth-1200`；不要先写全量再调试。
 
+- **6.1 数据集预览**：当前环境代理无法直连 DigiFace 下载域名；先从网络检索的官方样例看数据长什么样：打开 `data\dataset_previews\index.html`（5 张官方论文/仓库样例图，非本项目生成）。来源、许可与 P1 下载链接见 `docs/dataset-sources.md`。拿到 P1 后再做 mini-12。
+
 > 卡住时的办法：先手动复制 12 个身份（每个 12 张）到 `data/raw/digiface-mini/`，用 `inspect_digiface.py` 验证结构，再写最小读取逻辑，别一开始做成通用框架。
 
 ---

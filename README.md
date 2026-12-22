@@ -5,7 +5,7 @@
 > 文档版本：v1.0（2026-12-22）  
 > 代码状态：v0.1.0 骨架（2026-12-23）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
 > 仓库地址（占位，提交前替换）：`https://github.com/<你的GitHub用户名>/facesynth`  
-> 配套文档：[操作手册](docs/operating-manual.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md) · [原理与行动清单](docs/principles-and-action-guide.md)
+> 配套文档：[操作手册](docs/operating-manual.md) · [数据集来源](docs/dataset-sources.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md) · [原理与行动清单](docs/principles-and-action-guide.md)
 
 ## 0. 先看结论
 
