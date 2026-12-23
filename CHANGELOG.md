@@ -6,6 +6,11 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
 ## [Unreleased]
 
 ### Added
+- First real Asian-face evaluation: `casia_facev5_hf` runs `casia-hf-mini` (24 identities)
+  and `casia-hf-500` (300 known + 100 unknown, 2,000 images; tau=0.259592, test FAR 0.94%,
+  FRR 0%, AUC 1.0, 946 FA in 209 identity pairs; 1:N unknown false-identify 22.40% at
+  margin 0.05, swept to 1.40% at margin 0.15); report tables 6-8 / 6-9 / 6-9a filled with
+  measured values; UI previews `overview-casia500.png` / `gallery-casia500.png`.
 - `scripts/fetch_synthfaces.py`: resumable SynthFaces file downloader with endpoint fallback
   (huggingface.co -> hf-mirror.com), SSL error diagnostics (prints the server certificate issuer),
   `--cafile` and last-resort `--insecure`; docs use positional filenames for `hf download`

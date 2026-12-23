@@ -4,6 +4,23 @@
 > 对应版本：v0.2.2（任务书里程碑 M2–M3 的初始完整版；KC-1 已在 v0.1.0 落地）  
 > 原则：stub 管线只验证工程链路，**不得**把它的指标写进报告第 6 章。真实数据/模型的运行数字以 `artifacts/runs/<run_id>/metrics.json` 为准。
 
+## 0-a-2. 亚洲真实人脸首次实测：CASIA-FaceV5 HF（2026-12-24 凌晨）
+
+数据：`data\raw\casia_hf`（Clean & Augmented CASIA-FaceV5，ModelScope 镜像 zip 138 MB 下载；500 身份 × 5 张基础图 112×112；增强副本由导入器排除；全部 `asian`）。
+模型：`models/buffalo_l/w600k_r50.onnx`（sha256 `4c06341c…c619e43`，未变）。
+
+| 项 | 内容 |
+|---|---|
+| 运行 `casia-hf-mini` | 24 身份（16 已知 + 8 未知）× 5 张 = 120 张；τ=0.277389（标定 FAR 0.970%）；测试 4 身份（40 同人 / 150 异人）：FAR 0%、FRR 0%、AUC 1.0、复核 0；1:N 已知 16/16 识别、未知 0 误识；耗时数十秒 |
+| 运行 `casia-hf-500`（正式） | 300 已知 + 100 未知 × 5 张 = 2,000 张；标定 210 身份（2,100 同人 / 548,625 异人）→ **τ=0.259592**（达成 FAR 1.000%、FRR 0%）；测试 90 身份（900 同人 / 100,125 异人）：**FAR 0.94%（946 对，bootstrap 95% CI [0.57%, 1.43%]）、FRR 0%（0/900）、AUC 1.0000、EER 0、准确率 0.9906、复核率 0%**；同人平均分 0.7703（最低 0.5101）、异人平均分 0.0538（最高 0.4375）；FA 分散在 209 组身份对（最高 22 对）、涉及 78/90 测试身份 |
+| 亚洲切片 | 全部身份 `asian`；`genuine_asian` 900 对 FRR 0%、`impostor_within_asian` 100,125 对 FAR 0.94%、AUC 1.0、TAR@FAR=1% 100%（阈值 0.5101）；`non_asian` / 跨族 `n_pairs=0` |
+| 1:N 开集（`casia-hf-500`，margin 0.05） | 注册库 300；已知探针 360 全部正确（Rank-1 100%、误识 0）；未知探针 500：**误识 112（22.40%）**、复核 266（53.20%）、未识别 122（24.40%）；开集准确率 41.86% |
+| margin 扫描（同 embeddings、同 τ，写入 `artifacts/runs/casia-hf-500/margin_sweep.json`） | margin 0.03 / 0.05 / 0.08 / 0.10 / 0.12 / 0.15 对应未知误识率 36.8% / 22.4% / 7.8% / 4.8% / 2.2% / 1.4%，已知识别率保持 100%；margin 0.20 时 0.8% 误识但已知识别率降到 99.72%（1 漏识） |
+| 耗时（本机 CPU） | `casia-hf-500` 实测 **33m45s**（2,000 张 ArcFace R50 推理 + 65 万对打分 + 1:N）；`casia-hf-mini` 数十秒。后续可用 `--detector none`（CASIA 已对齐 112×112）或缓存 embeddings 提速 |
+| 文档与截图 | `docs/report-chapters.md` 表 6-8 / 6-9 / 6-9a 实测值；`docs/ui-preview/overview-casia500.png`、`gallery-casia500.png`（serve 8000 端口） |
+| 局限 | CASIA-FaceV5 为 500 名中国受试者受控采集、112×112 已对齐、5 张/人 → AUC=1.0、τ 偏低（0.2596），属"偏易"数据集；无 `non_asian` / 跨族子集，不能当族裔公平性结论；`delta=0`（标定集 FRR=0，灰区预算未触发）；1:N 未知误识 22.4% 是 1:1 阈值外推到开集识别的真实风险 |
+| 仍缺 | "合成样本演示匹配及误判"的实跑：SynthFaces（HF 502 网关）与 DigiFace-1M（Azure 超时）在本校园网均不可达（无系统代理，hf-mirror 也超时）；待手机热点、外网机器拷贝或 OpenXLab 镜像（需注册）补齐；LFW、RFW 未下 |
+
 ## 0-a. v0.2.2 增量（ORL 真实人脸首次实测，2026-12-23）
 
 本地真实数据：`E:\ShiXun\deeplearn\shuju\02ae2-main\train_faces\train_faces`（AT&T/ORL，40 身份 × 10 张，92×112 灰度 PGM）。
