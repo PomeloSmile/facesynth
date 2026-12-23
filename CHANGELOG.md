@@ -10,6 +10,9 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
   (huggingface.co -> hf-mirror.com), SSL error diagnostics (prints the server certificate issuer),
   `--cafile` and last-resort `--insecure`; docs use positional filenames for `hf download`
   (the previous `--include "a" "b"` form silently dropped the first file).
+- `fetch_synthfaces.py` diagnostics: read the peer certificate via `getpeercert(binary_form=True)`
+  and decode it with `ssl._ssl._test_decode_cert`, because `getpeercert()` returns `{}` under
+  `CERT_NONE` (earlier output showed `subject=[] issuer=[]`).
 - Repository skeleton: package layout, CLI, stub dataset/embedder, tests, CI workflow, configs.
 - KC-1 domain layer: identity-level split with overlap assertion, FAR-constrained threshold
   selection, gray-zone selection, identity-cluster bootstrap, verification/identification

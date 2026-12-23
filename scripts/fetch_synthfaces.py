@@ -82,11 +82,30 @@ def _describe_peer_certificate(host: str, port: int = 443) -> str:
     try:
         with socket.create_connection((host, port), timeout=15) as raw:
             with context.wrap_socket(raw, server_hostname=host) as tls:
-                cert = tls.getpeercert() or {}
+                # With CERT_NONE, getpeercert() returns {} unless binary_form is requested.
+                der = tls.getpeercert(binary_form=True)
     except OSError as exc:
         return f"  (could not inspect {host}: {exc})"
+    if not der:
+        return f"  (connected to {host} but the peer sent no certificate)"
+    cert: dict[str, object] = {}
+    try:
+        import tempfile
+
+        with tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False) as handle:
+            handle.write(ssl.DER_cert_to_PEM_cert(der))
+            pem_path = handle.name
+        try:
+            # Private but stdlib-only; parses a PEM into the same dict getpeercert() returns.
+            cert = ssl._ssl._test_decode_cert(pem_path)  # type: ignore[attr-defined]
+        finally:
+            Path(pem_path).unlink(missing_ok=True)
+    except Exception:  # noqa: BLE001 - diagnostics must never raise
+        cert = {}
     issuer = ", ".join(f"{key}={value}" for rdn in cert.get("issuer", ()) for key, value in rdn)
     subject = ", ".join(f"{key}={value}" for rdn in cert.get("subject", ()) for key, value in rdn)
+    if not issuer and not subject:
+        return f"  presented by {host}: certificate received ({len(der)} bytes), fields could not be decoded"
     return f"  presented by {host}: subject=[{subject}] issuer=[{issuer}]"
 
 
