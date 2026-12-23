@@ -6,6 +6,10 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
 ## [Unreleased]
 
 ### Added
+- `scripts/fetch_synthfaces.py`: resumable SynthFaces file downloader with endpoint fallback
+  (huggingface.co -> hf-mirror.com), SSL error diagnostics (prints the server certificate issuer),
+  `--cafile` and last-resort `--insecure`; docs use positional filenames for `hf download`
+  (the previous `--include "a" "b"` form silently dropped the first file).
 - Repository skeleton: package layout, CLI, stub dataset/embedder, tests, CI workflow, configs.
 - KC-1 domain layer: identity-level split with overlap assertion, FAR-constrained threshold
   selection, gray-zone selection, identity-cluster bootstrap, verification/identification

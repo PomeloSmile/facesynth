@@ -33,7 +33,7 @@
 
 | 数据源 | 类型 | 规模 | 标签 | 许可 | 角色 |
 |---|---|---|---|---|---|
-| SynthFaces | 合成 | 15,054 身份 × 10 张 = 150,540 张，512×512 PNG（61 个 tar 分卷，每卷约 1.0 GB、约 250 身份） | 身份 + FairFace 7 类 race | 数据集卡 MIT；`shredder67/synthfaces-faces-balanced`；单分卷即可跑 `synthfaces-asian-40` / `synthfaces-mixed-80`（`hf download ... --include "labels.jsonl" "data/train-00000-of-00061.tar"`） | 合成亚洲对照（免申请时备用） |
+| SynthFaces | 合成 | 15,054 身份 × 10 张 = 150,540 张，512×512 PNG（61 个 tar 分卷，每卷约 1.0 GB、约 250 身份） | 身份 + FairFace 7 类 race | 数据集卡 MIT；`shredder67/synthfaces-faces-balanced`；单分卷即可跑 `synthfaces-asian-40` / `synthfaces-mixed-80`（下载：`python scripts/fetch_synthfaces.py`，自动镜像回落 + 断点续传） | 合成亚洲对照（免申请时备用） |
 | DigiFace-1M | 合成 | 1.22M 张 / 110K 身份 | 身份，**无民族标注** | R-UDA 非商业研究 | 原合成基线 |
 
 ### 下载与导入（真实数据优先，按顺序做）
@@ -45,7 +45,7 @@
 > .\.venv\Scripts\python.exe scripts\fetch_models.py --sha256 4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43
 > ```
 
-> 说明：huggingface_hub 2.x 的命令是 `hf download`（旧版是 `huggingface-cli download`）。若终端里因为会话代理导致 502/超时，先在当前终端清空代理环境变量（`HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` 置空）再重试，或设置 `HF_ENDPOINT=https://hf-mirror.com` 走镜像；仍不行就用浏览器打开数据集页手动下载压缩包，解压到 `data\raw\casia_hf\`（导入器认 `000`、`001` 这类数字文件夹，多一层 `Cleaned_CASIA_FaceV5\` 也可以）。ArcFace 权重同理：浏览器下 `https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip` 存到 `models\buffalo_l.zip`，再跑 `scripts\fetch_models.py`（发现 zip 会跳过下载直接解压）。
+> 说明：huggingface_hub 2.x 的命令是 `hf download`（旧版是 `huggingface-cli download`）；**文件名要放位置参数**，不要写 `--include "a" "b"`（第二个会被当成位置参数，只会下到一个文件）。若终端里因为会话代理导致 502/超时，先在当前终端清空代理环境变量（`HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` 置空）再重试，或设置 `HF_ENDPOINT=https://hf-mirror.com` 走镜像。若报 `[SSL: CERTIFICATE_VERIFY_FAILED] ... unable to get local issuer certificate`，这是本机/网络 TLS 校验失败（常见于校园网或杀毒软件 HTTPS 扫描）：用 `python scripts/fetch_synthfaces.py` 下载 SynthFaces（会打印服务器证书颁发者、自动切镜像、支持续传，并可用 `--cafile` / `--insecure`）；CASIA-HF 仍不行就用浏览器打开数据集页手动下载压缩包，解压到 `data\raw\casia_hf\`（导入器认 `000`、`001` 这类数字文件夹，多一层 `Cleaned_CASIA_FaceV5\` 也可以）。ArcFace 权重同理：浏览器下 `https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip` 存到 `models\buffalo_l.zip`，再跑 `scripts\fetch_models.py`（发现 zip 会跳过下载直接解压）。
 
 ```powershell
 # 0) 需要 huggingface_hub（仅 Hugging Face 下载用）
@@ -66,9 +66,10 @@ hf download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type dataset --loca
 .\.venv\Scripts\python.exe -m facesynth import --source rfw --root data\raw\rfw --preset rfw-asian --allow-real-faces
 .\.venv\Scripts\python.exe -m facesynth eval --manifest data\raw\rfw\manifest.json --model arcface_r50 --max-impostor-pairs 100000 --run-id rfw-asian
 
-# 4) 可选：合成对照（不需要时跳过）
-hf download shredder67/synthfaces-faces-balanced --repo-type dataset --local-dir data\raw\synthfaces
-.\.venv\Scripts\python.exe -m facesynth import --source synthfaces --root data\raw\synthfaces --out data\synthfaces-asian-mini --preset synthfaces-asian-mini
+# 4) 可选：合成对照（不需要时跳过；只下 labels.jsonl + 1 个分卷 = 约 1.0 GB，
+#    不要下整个仓库 64 GB；脚本自动镜像回落 + 断点续传）
+.\.venv\Scripts\python.exe scripts\fetch_synthfaces.py
+.\.venv\Scripts\python.exe -m facesynth import --source synthfaces --root data\raw\synthfaces --out data\synthfaces-asian-40 --preset synthfaces-asian-40
 ```
 
 合规提醒：

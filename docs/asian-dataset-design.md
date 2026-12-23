@@ -92,10 +92,15 @@ LFW 无民族标注，所有身份记为 `unspecified`，切片落在 `unspecifi
 - `digiface-1200`（100 + 20 × 12 张；无民族标注，全部 `unspecified`）。
 - **单分卷快速预设（只下 1 个 tar）**：SynthFaces 仓库共 61 个分卷（`data/train-00000-of-00061.tar` … `train-00060`，每卷约 1.0 GB、约 250 个身份，其中约 69 个标注为 East/Southeast Asian）；`synthfaces-asian-40`（24 已知 + 16 未知，全 asian，单卷可跑）与 `synthfaces-mixed-80`（50 已知 + 30 未知，全部族裔，单卷可跑，用于跨族切片对照）。只下 `labels.jsonl` + 一个分卷即可：
   ```powershell
-  hf download shredder67/synthfaces-faces-balanced --repo-type dataset --local-dir data\raw\synthfaces --include "labels.jsonl" "data/train-00000-of-00061.tar"
+  # 首选：自带下载脚本（先试官方，SSL/超时自动换 hf-mirror 镜像，支持断点续传）
+  .\.venv\Scripts\python.exe scripts\fetch_synthfaces.py
+  # 或 hf CLI：文件名放位置参数（不要写 --include，否则第二个文件会被当成位置参数）；失败时改用镜像
+  $env:HF_ENDPOINT = "https://hf-mirror.com"
+  hf download shredder67/synthfaces-faces-balanced labels.jsonl data/train-00000-of-00061.tar --repo-type dataset --local-dir data\raw\synthfaces
   .\.venv\Scripts\python.exe -m facesynth import --source synthfaces --root data\raw\synthfaces --out data\synthfaces-asian-40 --preset synthfaces-asian-40
   .\.venv\Scripts\python.exe -m facesynth eval --manifest data\synthfaces-asian-40\manifest.json --model arcface_r50 --model-path models\buffalo_l\w600k_r50.onnx --detector center --run-id sf-asian-40
   ```
+  `[SSL: CERTIFICATE_VERIFY_FAILED] ... unable to get local issuer certificate` 属本机/网络 TLS 校验问题：`fetch_synthfaces.py` 会打印服务器实际证书颁发者，并自动重试镜像；仍失败可依次试 `--endpoint https://hf-mirror.com`、`--cafile <根证书.pem>`、最后 `--insecure`。
   `synthfaces-asian-1200` / `mixed-1200` 需要多个分卷（120 个 asian 身份约跨 2 卷）。
 - 这些预设只在拿不到真实数据、或需要“合成 vs 真实”对照实验时使用；报告中必须写明数据来源差异。
 

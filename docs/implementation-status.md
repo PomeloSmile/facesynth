@@ -20,6 +20,14 @@
 | 截图 | `docs/ui-preview/overview-orl40.png`、`gallery-orl40.png`（真实人脸误接受画廊） |
 | 局限 | ORL 仅 40 人、灰度 92×112、1992 年受控采集；无民族标注，切片全部 `unspecified`，不能替代 CASIA-HF/RFW 作亚洲切片结论；τ 很小（0.17）说明 ORL 与 ArcFace 训练域差异大，分数尺度不可与 LFW 直接比较 |
 
+### 0-a-1. 下载排障工具（2026-12-23 晚）
+
+用户端 `hf download` 报 `[SSL: CERTIFICATE_VERIFY_FAILED] ... unable to get local issuer certificate`（TLS 校验失败，非命令写错；同时 `--include "labels.jsonl" "data/..."` 的第二个文件被当成位置参数，实际只请求了 tar）。新增 `scripts/fetch_synthfaces.py`（仅标准库）：
+- 依次尝试 `huggingface.co` → `hf-mirror.com`，支持 Range 断点续传（1 GB 分卷中断不用重下）与 416 已完整判断；
+- SSL 失败时用不校验证书的方式探测并打印服务器实际证书 subject/issuer，区分“校园网/杀软拦截”与“缺 CA”；
+- 选项：`--endpoint`、`--cafile <pem>`、`--insecure`（最后手段）、`--quiet`；
+- 单测 `tests/unit/test_fetch_script.py`（4 条：URL 形状、镜像回落、insecure 上下文、全部失败报错）；本地 HTTP 服务手工验证了续传（Range 206）与已完整文件（416）。
+
 ## 0. v0.2.1 增量（真实人脸数据集优先，2026-12-23）
 
 > 用户明确要求：自行搜索真实人脸数据集，不自行生成数据。本轮把默认路径从 SynthFaces 换成真实公开数据集。
