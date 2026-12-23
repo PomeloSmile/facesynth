@@ -117,7 +117,7 @@ LFW 无民族标注，所有身份记为 `unspecified`，切片落在 `unspecifi
 .\.venv\Scripts\python.exe -m facesynth datasets
 
 # 2) 真实亚洲主数据：Clean & Augmented CASIA-FaceV5（约 138 MB）
-huggingface-cli download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type dataset --local-dir data\raw\casia_hf
+hf download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type dataset --local-dir data\raw\casia_hf
 #    mini 先走通（16 已知 + 8 未知 × 5 张 = 120 张）
 .\.venv\Scripts\python.exe -m facesynth import --source casia_facev5_hf --root data\raw\casia_hf --preset casia-hf-mini --allow-real-faces
 #    正式 400 身份 / 2,000 张：
@@ -139,7 +139,7 @@ huggingface-cli download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type d
 .\.venv\Scripts\python.exe -m facesynth eval --manifest data\raw\rfw\manifest.json --model arcface_r50 --max-impostor-pairs 100000 --run-id rfw-asian
 
 # 7) 可选：合成对照（不需要时跳过）
-huggingface-cli download shredder67/synthfaces-faces-balanced --repo-type dataset --local-dir data\raw\synthfaces
+hf download shredder67/synthfaces-faces-balanced --repo-type dataset --local-dir data\raw\synthfaces
 .\.venv\Scripts\python.exe -m facesynth import --source synthfaces --root data\raw\synthfaces --out data\synthfaces-asian-mini --preset synthfaces-asian-mini
 
 # 8) 启服务看页面

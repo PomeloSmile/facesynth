@@ -503,7 +503,7 @@ python -m facesynth validate --manifest data/stub-mini/manifest.json
 python -m facesynth eval --manifest data/stub-mini/manifest.json --out artifacts/runs/demo \
   --target-far 0.2 --bootstrap 500 --run-id stub-demo
 # 真实亚洲主数据：CASIA-FaceV5 HF 镜像（约 138 MB，只用 5 张基础图/身份）
-huggingface-cli download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type dataset --local-dir data/raw/casia_hf
+hf download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type dataset --local-dir data/raw/casia_hf
 python -m facesynth import --source casia_facev5_hf --root data/raw/casia_hf --preset casia-hf-mini --allow-real-faces
 python scripts/fetch_models.py
 python -m facesynth eval --manifest data/raw/casia_hf/manifest.json --model arcface_r50 \

@@ -37,12 +37,14 @@
 
 ### 下载与导入（真实数据优先，按顺序做）
 
+> 说明：huggingface_hub 2.x 的命令是 `hf download`（旧版是 `huggingface-cli download`）。若终端里因为会话代理导致 502/超时，先在当前终端清空代理环境变量（`HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` 置空）再重试，或设置 `HF_ENDPOINT=https://hf-mirror.com` 走镜像；仍不行就用浏览器打开数据集页手动下载压缩包，解压到 `data\raw\casia_hf\`（导入器认 `000`、`001` 这类数字文件夹，多一层 `Cleaned_CASIA_FaceV5\` 也可以）。ArcFace 权重同理：浏览器下 `https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip` 存到 `models\buffalo_l.zip`，再跑 `scripts\fetch_models.py`（发现 zip 会跳过下载直接解压）。
+
 ```powershell
 # 0) 需要 huggingface_hub（仅 Hugging Face 下载用）
 .\.venv\Scripts\python.exe -m pip install huggingface_hub
 
 # 1) 真实亚洲主数据：Clean & Augmented CASIA-FaceV5（约 138 MB，只下这一个包）
-huggingface-cli download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type dataset --local-dir data\raw\casia_hf
+hf download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type dataset --local-dir data\raw\casia_hf
 #    解压后可能是 data\raw\casia_hf\Cleaned_CASIA_FaceV5\000\...（导入器两种层级都认）
 .\.venv\Scripts\python.exe -m facesynth import --source casia_facev5_hf --root data\raw\casia_hf --preset casia-hf-mini --allow-real-faces
 .\.venv\Scripts\python.exe -m facesynth eval --manifest data\raw\casia_hf\manifest.json --model arcface_r50 --model-path models\buffalo_l\w600k_r50.onnx --run-id casia-hf-mini
@@ -57,7 +59,7 @@ huggingface-cli download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type d
 .\.venv\Scripts\python.exe -m facesynth eval --manifest data\raw\rfw\manifest.json --model arcface_r50 --max-impostor-pairs 100000 --run-id rfw-asian
 
 # 4) 可选：合成对照（不需要时跳过）
-huggingface-cli download shredder67/synthfaces-faces-balanced --repo-type dataset --local-dir data\raw\synthfaces
+hf download shredder67/synthfaces-faces-balanced --repo-type dataset --local-dir data\raw\synthfaces
 .\.venv\Scripts\python.exe -m facesynth import --source synthfaces --root data\raw\synthfaces --out data\synthfaces-asian-mini --preset synthfaces-asian-mini
 ```
 

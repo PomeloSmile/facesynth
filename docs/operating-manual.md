@@ -347,7 +347,7 @@ cd apps\web; npm ci; npm run build; cd ..\..
    `.venv\Scripts\python.exe -m pip install -e ".[dev,ml,api]" huggingface_hub`
 2. **确认数据源与预设**：`.venv\Scripts\python.exe -m facesynth datasets`（能看到 `casia_facev5_hf`、`lfw`、`rfw` 等）。
 3. **下载真实亚洲主数据（约 138 MB，只需这一个包）**：
-   `huggingface-cli download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type dataset --local-dir data\raw\casia_hf`
+   `hf download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type dataset --local-dir data\raw\casia_hf`
    解压后目录可能是 `data\raw\casia_hf\000\...` 或 `data\raw\casia_hf\Cleaned_CASIA_FaceV5\000\...`，导入器两种都认。
 4. **导入 mini 清单（16 已知 + 8 未知 × 5 张 = 120 张；只用 5 张基础图，增强副本自动排除）**：
    `.venv\Scripts\python.exe -m facesynth import --source casia_facev5_hf --root data\raw\casia_hf --preset casia-hf-mini --allow-real-faces`
