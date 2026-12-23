@@ -114,6 +114,10 @@ def validate_manifest(manifest: Mapping[str, Any]) -> None:
         if split not in ALLOWED_SPLITS:
             raise ManifestError(f"{prefix}.split must be one of {ALLOWED_SPLITS}, got {split!r}")
         actual[split].append(label)
+        if "ethnicity" in identity:
+            ethnicity = identity["ethnicity"]
+            if not isinstance(ethnicity, str) or not ethnicity.strip():
+                raise ManifestError(f"{prefix}.ethnicity must be a non-empty string when present")
 
         images = identity.get("images")
         if not isinstance(images, list) or not images:

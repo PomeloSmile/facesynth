@@ -196,3 +196,7 @@
 | 图 C-14 | `E6-M4-eval-YYYYMMDD.png` | E6-S14 | 【】 | 评测中心 | M4 | 【】 |
 | 图 C-15 | `E6-M4-tests-YYYYMMDD.png` | E6-S15 | 【】 | 测试与覆盖率 | M4 | 【】 |
 | 图 C-16 | `E6-M4-release-YYYYMMDD.png` | E6-S16 | 【】 | Release 与全新复跑 | M4 | 【】 |
+| 图 C-17 | `E6-v02-overview-YYYYMMDD.png` | E6-S17 | 【】 | `/app/` 评测总览（指标卡 + 亚洲切片表 + 1:N） | M3（v0.2） | 【】 |
+| 图 C-18 | `E6-v02-gallery-YYYYMMDD.png` | E6-S18 | 【】 | 误判画廊（FA/FR/复核按钮） | M3（v0.2） | 【】 |
+| 图 C-19 | `E4-v02-import-YYYYMMDD.png` | E4-S19 | 【】 | `facesynth datasets` / `import` 终端输出（SynthFaces 亚洲预设） | M3（v0.2） | 【】 |
+| 图 C-20 | `E5-v02-pr-YYYYMMDD.png` | E5-S20 | 【】 | v0.2 功能 PR 与 CI（108 tests） | M3（v0.2） | 【】 |

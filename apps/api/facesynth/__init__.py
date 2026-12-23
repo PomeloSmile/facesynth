@@ -1,7 +1,8 @@
-"""FaceSynth: synthetic-sample face verification demo with calibration and review.
+"""FaceSynth: synthetic-sample face recognition demo with calibration and review.
 
-Skeleton version: the domain/KC-1 layer and a deterministic stub pipeline are
-runnable; real model backends and the web UI are wired in M3.
+v0.2 provides Asian-face dataset importers (SynthFaces, RFW, CASIA-FaceV5...),
+ArcFace ONNX inference, verification + identification evaluation with ethnicity
+slices, a FastAPI backend and a Vue web UI.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

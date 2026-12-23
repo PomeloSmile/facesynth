@@ -2,36 +2,39 @@
 
 > 任务书题目 07：基于深度学习的人脸识别系统  
 > 任务书给出的可验收成果示例：用合成样本演示匹配及误判  
-> 文档版本：v1.0（2026-12-22）  
-> 代码状态：v0.1.0 骨架（2026-12-23）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
+> 文档版本：v1.1（2026-12-23）  
+> 代码状态：v0.2.0 初始完整版（亚洲人脸数据集 + ArcFace 推理 + 切片/1:N + API/UI）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
 > 仓库地址（占位，提交前替换）：`https://github.com/<你的GitHub用户名>/facesynth`  
-> 配套文档：[操作手册](docs/operating-manual.md) · [数据集来源](docs/dataset-sources.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md) · [原理与行动清单](docs/principles-and-action-guide.md)
+> 配套文档：[操作手册](docs/operating-manual.md) · [数据集来源](docs/dataset-sources.md) · [亚洲人脸数据方案](docs/asian-dataset-design.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md) · [原理与行动清单](docs/principles-and-action-guide.md)
 
 ## 0. 先看结论
 
-FaceSynth 是一个可离线运行、可复现的人脸识别演示与评测系统。它不做真实门禁，也不使用真实人脸数据。系统以公开合成人脸数据集为基础，构造身份不重叠的标定集与测试集，提供 1:1 比对和 1:N 识别两种模式，并把每一次判定分成"接受、拒绝、灰区复检"三类，最后把误接受（不同人被判为同一人）和误拒绝（同一人被拒）的样本单独筛出来，逐张展示、标注原因、交给人工复核。
+FaceSynth 是一个可离线运行、可复现的人脸识别演示与评测系统。它不做真实门禁，也不使用真实人脸数据。系统以公开合成人脸数据集为基础（v0.2 起主评测使用带民族标注的合成亚洲人脸 SynthFaces，真实亚洲数据集只在授权后做外部验证），构造身份不重叠的标定集与测试集，提供 1:1 比对和 1:N 识别两种模式，并把每一次判定分成"接受、拒绝、灰区复检"三类，最后把误接受（不同人被判为同一人）和误拒绝（同一人被拒）的样本单独筛出来，逐张展示、标注原因、交给人工复核。
 
-项目要回答三个问题：
+项目要回答四个问题：
 
 1. 给定两张合成人脸，深度模型给出的相似度是否足以支持"同一人"的判断，阈值应该怎么定。
 2. 在不同姿态、光照、模糊、遮挡和"A 像 B"的相似身份之间，模型在哪些地方会出错，错误长什么样。
-3. 对一个两周的课程项目，把"合成数据—深度学习特征—阈值与复检—结果分析"这条链路做扎实，需要哪些设计取舍，哪些环节必须由人负责。
+3. 换成亚洲人脸切片后，同一冻结阈值下的 FAR/FRR、跨族异人对和 1:N 误识率有什么差异（`slices.json`、`identification.json`）。
+4. 对一个两周的课程项目，把"合成数据—深度学习特征—阈值与复检—结果分析"这条链路做扎实，需要哪些设计取舍，哪些环节必须由人负责。
 
-验收时能看到的直接结果：一条命令生成或校验数据集清单，一条命令跑完评测，网页上能选两张图做比对，能打开误判画廊看到误接受/误拒绝样本、分数、阈值和人工复核结论；仓库里有总体设计、详细设计、测试记录、CI 记录、里程碑和 AI 协作记录。
+验收时能看到的直接结果：一条命令导入并校验数据集清单，一条命令跑完评测（1:1 + 民族切片 + 1:N），网页上能选两张图做比对、看误判画廊与复核记录；仓库里有总体设计、详细设计、测试记录、CI 记录、里程碑和 AI 协作记录。
 
-**当前仓库状态（v0.1.0 骨架）**
+**当前仓库状态（v0.2.0 初始完整版）**
 
-- 已实现 KC-1：身份级划分与泄漏断言、按目标 FAR 取最小阈值、灰区选择、三态/1:N 判定、按身份聚类 bootstrap、指标函数；配 56 条通过的测试。
-- 已实现 stub 闭环：确定性 stub 数据 + stub 嵌入 → 标定 → 冻结评估 → 产物（`run.json`、`calibration.json`、`metrics.json`、`pairs.csv`、`errors.json`、`report.md`）。示例产物在 `artifacts/runs/demo/`，**只用于验证工程链路，不能写进报告第 6 章**。
-- 已实现 FastAPI 壳（`/health`、`/api/v1/meta`）与 Vue 3 占位页；真实模型（ArcFace / facenet / Dlib）、DigiFace-1M 读取、完整 API/界面/数据库在 M3 接入。
-- 常用命令：`python -m facesynth synth --preset stub-mini --out data/stub-mini`；`python -m facesynth eval --manifest data/stub-mini/manifest.json --out artifacts/runs/demo --target-far 0.2`；`python -m pytest`。
+- **数据层**：数据源注册表（SynthFaces 合成亚洲主源、DigiFace-1M、RFW、CASIA-FaceV5、CASIA-WebFace、Asian-Celeb、FairFace、SynthPar-Zero）+ 三类导入器（SynthFaces tar、身份文件夹、RFW 目录）；真实人脸必须 `--allow-real-faces` 显式放行。
+- **算法层**：ArcFace R50 ONNX 推理（`w600k_r50.onnx`，sha256 锁定，`scripts/fetch_models.py` 获取）；可选 OpenCV 4.x Haar 检测/中心裁剪；质量软标志（亮度/模糊/分辨率）。
+- **评测层**：KC-1 身份级划分、按目标 FAR 取最小阈值、灰区预算、冻结测试、身份聚类 bootstrap；新增民族切片（asian / non_asian / 跨族异人对）、1:N 开集识别评测、异人对上限抽样。
+- **服务层**：完整 FastAPI（runs / errors / images / verify / identify / reviews，SQLite 复核库）+ Vue 3 页面（评测总览、比对与识别、误判画廊、复核记录）。
+- **示例产物**：`artifacts/runs/demo/` 是 stub 运行样例（含 `slices.json`、`identification.json`、`embeddings.npy`），**只用于验证工程链路，不能写进报告第 6 章**；真实指标需按 [亚洲人脸数据方案](docs/asian-dataset-design.md) §6 下载数据与模型后跑出。
+- 常用命令：`python -m facesynth datasets`；`python -m facesynth import --source synthfaces --root data/raw/synthfaces --preset synthfaces-asian-mini`；`python -m facesynth eval --manifest … --model arcface_r50`；`python -m facesynth serve`；`python -m pytest`（108 passed）。
 
 **明确不做什么**
 
-- 不采集、不上传、不保存真实人脸；实验室摄像头只用于可选的实时演示，默认不落盘，也不写入评测集。
+- 不采集摄像头画面、不上传、不保存真实人脸；真实公开数据集只在获得授权后做离线外部验证，原图不进 Git。
 - 不做生产级门禁：没有消防联动、防尾随、活体模型训练和硬件冗余设计，报告里也不会把它写成可上线的安防产品。
 - v1.0 不从零训练人脸识别主干网络，不做大规模分布式训练；深度学习部分以预训练模型推理和系统级评测为主，训练只作为后续扩展讨论。
-- 不做人脸属性推断（年龄、性别、情绪、种族），这类输出与本题目无关，也容易带来伦理问题。
+- 不给人脸打年龄/性别/情绪标签；民族分组只取自数据集自带标注，不调用属性分类器去推断。
 
 ## 1. 题目拆解与范围边界
 
@@ -285,11 +288,15 @@ v1.0 的评测对象是离线合成数据集，相机只用于可选的实时演
 
 ### 6.1 数据来源
 
-主数据源选择 DigiFace-1M，原因有四个：它是公开论文配套数据，身份标签清晰；单个身份有 72 张图（4 套配饰设定 × 每套 18 张渲染），足够做同人变体；全部为合成渲染，不涉及真实个人；许可明确限制在非商业研究用途，课程实训符合这一范围，但不能再分发或商用。
+**v0.2 起的主评测数据源：SynthFaces 亚洲合成子集。** DigiFace-1M 没有民族标注，无法回答亚洲人脸与跨族偏差的问题。SynthFaces（`shredder67/synthfaces-faces-balanced`，BMVC 2026，数据集卡 MIT）提供 15,054 个合成身份 × 10 张 512×512 图，每个身份带 [age, race, gender] 标注（FairFace 7 类，其中 East Asian 20,700 张、Southeast Asian 21,260 张、Indian 18,790 张）。默认预设 `synthfaces-asian-1200`：东亚/东南亚 100 已知 + 20 未知身份 × 10 张 = 1,200 张，身份级 70/30 划分；`synthfaces-mixed-1200` 不筛民族，用作 asian/non_asian 切片与跨族异人对参考。真实亚洲数据集（RFW-Asian、CASIA-FaceV5 等）只在获得授权后通过 `--allow-real-faces` 导入做外部验证，原图不进 Git。
+
+**原合成基线：DigiFace-1M。** 选择它是因为公开论文配套、身份标签清晰、单身份 72 张图、全部为合成渲染、许可限定非商业研究；但无民族标注，所以只作对照与可选压力样本来源。
 
 - 引用：Bae et al., *DigiFace-1M: 1 Million Digital Face Images for Face Recognition*, WACV 2023。
 - 使用方式：下载包含 72 图/身份的分卷中的 1 个即可（P1 覆盖 `0–1999` 共 2,000 个身份，足够抽 120 个身份；第 2 个分卷只在需要更多身份时再下），从中按固定 seed 抽 120 个身份（100 个入主评测，20 个作为 1:N 的未知身份）。单卷解压后约 14.4 万张图，压缩包大小与校内下载速度需要【实测确认】。
-- 仓库只保存：下载脚本、选择清单、SHA256、许可说明、少量低分辨率预览样例（如许可允许；否则只放清单，首次运行自动下载）。不把原始数据提交进 Git。
+- 仓库只保存：下载/导入脚本、选择清单、SHA256、许可说明、少量低分辨率预览样例（如许可允许；否则只放清单，首次运行自动下载）。不把原始数据提交进 Git。
+
+数据源对比、许可、预设规模、切片口径与命令详见 [亚洲人脸数据方案](docs/asian-dataset-design.md) 与 [数据集来源](docs/dataset-sources.md)。
 
 ### 6.2 FaceSynth-1200 规格
 
@@ -483,34 +490,36 @@ facesynth/
 - 关键依赖：FastAPI、SQLAlchemy、Pydantic、NumPy、Pandas、PyArrow、DuckDB、OpenCV（headless）、Pillow、onnxruntime、insightface（按模型许可使用）、pytest、ruff。可选：torch、facenet-pytorch、dlib。
 - 具体版本以 `requirements.lock` 为准，不在这里写死；升级依赖要跑回归并更新 lock。
 
-### 9.2 命令（区分当前骨架与 M3 目标）
-
-**当前已可用（v0.1.0 骨架，仅 stub）**
+### 9.2 命令（v0.2 已实现）
 
 ```bash
 # 首次准备（Windows 下把 python 换成本地 .venv/Scripts/python.exe）
-python -m pip install -e ".[dev]"
-# 生成并校验 stub 数据集（6 个身份 × 3 张；仅用于链路验证）
+python -m pip install -e ".[dev,ml,api]"
+# 查看数据源、许可与预设
+python -m facesynth datasets
+# stub 链路：6 个身份 × 3 张，仅验证工程
 python -m facesynth synth --preset stub-mini --out data/stub-mini --seed 7
 python -m facesynth validate --manifest data/stub-mini/manifest.json
-# stub 评测：目标 FAR 0.2 只是为了让小样本产生可观察结果
 python -m facesynth eval --manifest data/stub-mini/manifest.json --out artifacts/runs/demo \
   --target-far 0.2 --bootstrap 500 --run-id stub-demo
+# 亚洲人脸（合成）：导入 → 取模型 → 评测（1:1 + 切片 + 1:N）
+python -m facesynth import --source synthfaces --root data/raw/synthfaces \
+  --out data/synthfaces-asian-mini --preset synthfaces-asian-mini
+python scripts/fetch_models.py
+python -m facesynth eval --manifest data/synthfaces-asian-mini/manifest.json \
+  --model arcface_r50 --model-path models/buffalo_l/w600k_r50.onnx --run-id sf-asian-mini
+# 真实亚洲数据（确认授权后；以 RFW 为例）
+python -m facesynth import --source rfw --root data/raw/rfw --preset rfw-asian --allow-real-faces
+python -m facesynth eval --manifest data/raw/rfw/manifest.json --model arcface_r50 \
+  --max-impostor-pairs 100000 --run-id rfw-asian
+# 服务与页面
+python -m facesynth serve --port 8000        # 页面 http://127.0.0.1:8000/app/ ，接口文档 /docs
 # 测试与静态检查
 python -m pytest
 ruff check apps/api scripts && ruff format --check apps/api scripts
 ```
 
-**M3 计划命令（设计契约，当前未实现，运行会提示只支持 stub-mini）**
-
-```bash
-python scripts/download_digiface.py --part 1 --dest data/raw/digiface
-python -m facesynth synth --preset facesynth-1200 --source data/raw/digiface --seed 20261012
-python -m facesynth synth --preset stress-240 --seed 20261012
-python -m facesynth eval --protocol verification --model arcface_r50 --target-far 0.01
-python -m facesynth eval --protocol identification --model arcface_r50 --target-far 0.01
-python -m uvicorn facesynth.api.app:app --port 8000
-```
+更细的下载、预设规模与口径见 [亚洲人脸数据方案](docs/asian-dataset-design.md) §6 与 [操作手册](docs/operating-manual.md)。`eval --model auto` 时 `stub-mini` 走 stub，其余走 `arcface_r50`；真实模型目标 FAR 默认 0.01。
 
 ### 9.3 分支、提交与发布
 

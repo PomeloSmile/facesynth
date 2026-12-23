@@ -7,8 +7,8 @@
 | field | value |
 |---|---|
 | run_id | `stub-demo` |
-| created_at | 2026-12-22T16:33:32Z |
-| git_commit | - |
+| created_at | 2026-12-23T14:19:04Z |
+| git_commit | 162d9e7 |
 | dataset | `stub-mini-v1` |
 | model | `stub` (48-d) |
 | protocol | verification |
@@ -55,4 +55,26 @@
 | review rate | 0.0000 |
 | auto FAR / auto FRR | 0.0000 / 0.0000 |
 
-Artifacts: `run.json`, `calibration.json`, `metrics.json`, `pairs.csv`, `errors.json`.
+## Ethnicity slices (frozen threshold tau)
+
+| slice | genuine pairs | FRR@tau | impostor pairs | FAR@tau | AUC | TAR@FAR=1% |
+|---|---|---|---|---|---|---|
+| all | 6 | 0.0000 | 9 | 0.0000 | 1.0000 | 1.0000 |
+| asian | 0 | - | 0 | - | - | - |
+| non_asian | 0 | - | 0 | - | - | - |
+| unspecified | 6 | 0.0000 | 9 | 0.0000 | 1.0000 | 1.0000 |
+
+## Identification 1:N (frozen tau, margin=0.0500)
+
+| item | value |
+|---|---|
+| gallery identities | 6 |
+| known probes / unknown probes | 4 / 0 |
+| closed-set Rank-1 / Rank-5 | 1.0000 / 1.0000 |
+| known identification rate | 0.0000 |
+| known misidentification rate | 0.0000 |
+| known review / not identified | 4 / 0 |
+| unknown false-identify rate | - |
+| unknown review / not identified | 0 / 0 |
+
+Artifacts: `run.json`, `calibration.json`, `metrics.json`, `pairs.csv`, `errors.json`, `slices.json`, `identification.json`, embeddings.

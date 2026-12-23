@@ -22,7 +22,9 @@ apps/web/dist/
 # Data: raw datasets, processed caches, uploads and DB files never enter Git
 data/
 *.db
+*.sqlite
 *.sqlite3
+artifacts/*.sqlite*
 *.npy
 
 # Models: weights never enter Git; only the lock file belongs in the repo

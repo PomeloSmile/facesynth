@@ -1,7 +1,8 @@
-"""End-to-end verification runner for the stub pipeline.
+"""End-to-end evaluation runner.
 
 Flow: manifest -> embeddings -> calibration pairs -> KC-1 calibration -> frozen
-test evaluation -> identity-cluster bootstrap -> artifacts.
+test evaluation -> identity-cluster bootstrap -> ethnicity slices -> 1:N
+identification -> artifacts.
 """
 
 from __future__ import annotations
@@ -29,7 +30,9 @@ from ..domain.metrics import (
     tar_at_far,
 )
 from .artifacts import write_verification_artifacts
+from .identification import evaluate_identification
 from .pairs import Pair, pairs_for_split
+from .slices import pair_slice, summarize_slices
 
 
 def cosine_similarity(vector_a: Sequence[float], vector_b: Sequence[float]) -> float:
@@ -57,23 +60,58 @@ def cosine_similarity(vector_a: Sequence[float], vector_b: Sequence[float]) -> f
 def embed_manifest(
     manifest: Mapping[str, Any], data_root: str | Path, embedder: Any
 ) -> dict[str, tuple[float, ...]]:
+    """Embed every image of the manifest; batches when the embedder supports it."""
+
     root = Path(data_root)
-    embeddings: dict[str, tuple[float, ...]] = {}
+    image_ids: list[str] = []
+    paths: list[Path] = []
     for identity in manifest["identities"]:
         for image in identity["images"]:
-            embeddings[image["image_id"]] = tuple(embedder.embed_file(root / image["rel_path"]))
-    return embeddings
+            image_ids.append(image["image_id"])
+            paths.append(root / image["rel_path"])
+    if hasattr(embedder, "embed_many"):
+        vectors = list(embedder.embed_many(paths))
+    else:
+        vectors = [embedder.embed_file(path) for path in paths]
+    if len(vectors) != len(image_ids):
+        raise ValueError(f"embedder returned {len(vectors)} vectors for {len(image_ids)} images")
+    return {
+        image_id: tuple(float(value) for value in vector)
+        for image_id, vector in zip(image_ids, vectors, strict=True)
+    }
 
 
 def _score_pairs(
     pairs: Sequence[Pair], embeddings: Mapping[str, Sequence[float]]
 ) -> list[tuple[Pair, float]]:
-    scored: list[tuple[Pair, float]] = []
+    """Cosine similarity for each pair, vectorised with NumPy when available."""
+
+    if not pairs:
+        return []
     for pair in pairs:
         if pair.image_a not in embeddings or pair.image_b not in embeddings:
             raise KeyError(f"missing embedding for pair {pair.pair_id}")
-        scored.append((pair, cosine_similarity(embeddings[pair.image_a], embeddings[pair.image_b])))
-    return scored
+    try:
+        import numpy as np
+    except ImportError:  # pragma: no cover - numpy is a declared dependency
+        return [
+            (pair, cosine_similarity(embeddings[pair.image_a], embeddings[pair.image_b]))
+            for pair in pairs
+        ]
+    used = sorted({pair.image_a for pair in pairs} | {pair.image_b for pair in pairs})
+    index = {image_id: row for row, image_id in enumerate(used)}
+    matrix = np.asarray([embeddings[image_id] for image_id in used], dtype=np.float64)
+    if matrix.ndim != 2 or matrix.shape[1] == 0:
+        raise ValueError("embeddings must be non-empty vectors of equal length")
+    norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+    if np.any(norms == 0):
+        raise ValueError("cosine similarity is undefined for a zero vector")
+    matrix = matrix / norms
+    left = np.fromiter((index[pair.image_a] for pair in pairs), dtype=np.int64, count=len(pairs))
+    right = np.fromiter((index[pair.image_b] for pair in pairs), dtype=np.int64, count=len(pairs))
+    scores = np.einsum("ij,ij->i", matrix[left], matrix[right])
+    scores = np.clip(scores, -1.0, 1.0)
+    return [(pair, float(score)) for pair, score in zip(pairs, scores, strict=True)]
 
 
 def run_verification(
@@ -90,6 +128,11 @@ def run_verification(
     run_id: str | None = None,
     created_at: str | None = None,
     git_commit: str | None = None,
+    max_impostor_pairs: int | None = None,
+    include_slices: bool = True,
+    include_identification: bool = True,
+    margin: float = 0.05,
+    manifest_path: str | None = None,
 ) -> dict[str, Any]:
     """Run calibration + frozen test evaluation and write artifacts.
 
@@ -104,10 +147,16 @@ def run_verification(
     delta_list = [float(item) for item in delta_candidates]
     if not delta_list or any(not math.isfinite(item) or item < 0 for item in delta_list):
         raise CalibrationError("delta_candidates must contain finite values >= 0")
+    if not math.isfinite(float(margin)) or float(margin) < 0:
+        raise CalibrationError("margin must be finite and >= 0")
 
     embeddings = embed_manifest(manifest, data_root, embedder)
-    calib_pairs = pairs_for_split(dict(manifest), "calib")
-    test_pairs = pairs_for_split(dict(manifest), "test")
+    calib_pairs = pairs_for_split(
+        dict(manifest), "calib", max_impostor_pairs=max_impostor_pairs, seed=seed
+    )
+    test_pairs = pairs_for_split(
+        dict(manifest), "test", max_impostor_pairs=max_impostor_pairs, seed=seed
+    )
     calib_genuine = _score_pairs(calib_pairs.genuine, embeddings)
     calib_impostor = _score_pairs(calib_pairs.impostor, embeddings)
     test_genuine = _score_pairs(test_pairs.genuine, embeddings)
@@ -136,6 +185,11 @@ def run_verification(
     tar_001 = tar_at_far(genuine_scores, impostor_scores, 0.01)
     tar_010 = tar_at_far(genuine_scores, impostor_scores, 0.10)
 
+    ethnicity_by_identity = {
+        identity["label"]: str(identity.get("ethnicity") or "unspecified")
+        for identity in manifest["identities"]
+    }
+
     pair_rows: list[dict[str, Any]] = []
     false_accepts: list[dict[str, Any]] = []
     false_rejects: list[dict[str, Any]] = []
@@ -151,11 +205,16 @@ def run_verification(
 
     def handle(pair: Pair, score: float, genuine: bool) -> None:
         decision = decide_verify(score, tau, delta).decision
+        eth_a = ethnicity_by_identity.get(pair.identity_a, "unspecified")
+        eth_b = ethnicity_by_identity.get(pair.identity_b, "unspecified")
         row = {
             "pair_id": pair.pair_id,
             "same_identity": genuine,
             "identity_a": pair.identity_a,
             "identity_b": pair.identity_b,
+            "ethnicity_a": eth_a,
+            "ethnicity_b": eth_b,
+            "slice": pair_slice(same_identity=genuine, ethnicity_a=eth_a, ethnicity_b=eth_b),
             "image_a": pair.image_a,
             "image_b": pair.image_b,
             "score": score,
@@ -210,6 +269,13 @@ def run_verification(
         seed=seed,
     )
 
+    slices = summarize_slices(pair_rows, tau) if include_slices else None
+    identification_full = (
+        evaluate_identification(manifest, embeddings, tau=tau, delta=delta, margin=float(margin))
+        if include_identification
+        else None
+    )
+
     model_meta = dict(embedder.meta())
     model_meta["is_stub"] = getattr(embedder, "model_id", None) == "stub"
     now = created_at or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -247,14 +313,29 @@ def run_verification(
         "bootstrap": bootstrap.to_dict(),
     }
     metrics: dict[str, Any] = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "run_id": run_id,
         "created_at": now,
         "git_commit": git_commit,
         "protocol": "verification",
         "stub": bool(model_meta["is_stub"]),
         "model": model_meta,
-        "dataset": {"dataset_id": manifest["dataset_id"], "manifest_sha256": dataset_hash},
+        "dataset": {
+            "dataset_id": manifest["dataset_id"],
+            "manifest_sha256": dataset_hash,
+            "source": manifest.get("source", {}),
+            "selection": manifest.get("selection", {}),
+        },
+        "pair_protocol": {
+            "calib_genuine": len(calib_genuine),
+            "calib_impostor": len(calib_impostor),
+            "test_genuine": len(test_genuine),
+            "test_impostor_used": len(test_impostor),
+            "test_impostor_total": test_pairs.impostor_total,
+            "impostor_sampled": test_pairs.impostor_sampled,
+            "max_impostor_pairs": max_impostor_pairs,
+            "seed": int(seed),
+        },
         "calibration": calibration.to_dict(),
         "test": test_section,
         "error_summary": {
@@ -269,8 +350,20 @@ def run_verification(
             "pairs": "pairs.csv",
             "errors": "errors.json",
             "report": "report.md",
+            **({"slices": "slices.json"} if slices is not None else {}),
+            **(
+                {"identification": "identification.json"} if identification_full is not None else {}
+            ),
         },
     }
+    if slices is not None:
+        metrics["slices"] = slices
+    if identification_full is not None:
+        metrics["identification"] = {
+            key: value for key, value in identification_full.items() if key != "errors"
+        }
+
+    resolved_root = str(Path(data_root).resolve())
     run_meta = {
         "run_id": run_id,
         "created_at": now,
@@ -278,6 +371,8 @@ def run_verification(
         "protocol": "verification",
         "dataset_id": manifest["dataset_id"],
         "manifest_sha256": dataset_hash,
+        "data_root": resolved_root,
+        "manifest_path": manifest_path,
         "model": model_meta,
         "config": {
             "target_far": float(target_far),
@@ -285,6 +380,10 @@ def run_verification(
             "max_review_rate": float(max_review_rate),
             "seed": int(seed),
             "n_boot": int(n_boot),
+            "max_impostor_pairs": max_impostor_pairs,
+            "include_slices": bool(include_slices),
+            "include_identification": bool(include_identification),
+            "margin": float(margin),
         },
     }
 
@@ -297,5 +396,8 @@ def run_verification(
         false_accepts,
         false_rejects,
         reviews,
+        embeddings=embeddings,
+        slices=slices,
+        identification=identification_full,
     )
     return metrics

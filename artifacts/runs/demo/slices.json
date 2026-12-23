@@ -1,0 +1,95 @@
+{
+  "threshold": 0.8864228812845052,
+  "note": "All slices use the threshold frozen from the calibration split; no threshold is re-fitted per slice.",
+  "all": {
+    "threshold": 0.8864228812845052,
+    "genuine": {
+      "n_pairs": 6,
+      "frr_at_tau": 0.0,
+      "auto_frr": 0.0,
+      "review_rate": 0.0,
+      "mean_score": 0.9836960929758317,
+      "min_score": 0.9680889578038169
+    },
+    "impostor": {
+      "n_pairs": 9,
+      "far_at_tau": 0.0,
+      "auto_far": 0.0,
+      "review_rate": 0.0,
+      "mean_score": 0.8667852232149316,
+      "max_score": 0.8808844430892763
+    },
+    "auc": 1.0,
+    "tar_at_far_1pct": {
+      "target_far": 0.01,
+      "tar": 1.0,
+      "far": 0.0,
+      "threshold": 0.9680889578038169
+    }
+  },
+  "asian": {
+    "threshold": 0.8864228812845052,
+    "genuine": {
+      "n_pairs": 0
+    },
+    "impostor": {
+      "n_pairs": 0
+    }
+  },
+  "non_asian": {
+    "threshold": 0.8864228812845052,
+    "genuine": {
+      "n_pairs": 0
+    },
+    "impostor": {
+      "n_pairs": 0
+    }
+  },
+  "cross_ethnicity_impostor": {
+    "n_pairs": 0
+  },
+  "unspecified": {
+    "threshold": 0.8864228812845052,
+    "genuine": {
+      "n_pairs": 6,
+      "frr_at_tau": 0.0,
+      "auto_frr": 0.0,
+      "review_rate": 0.0,
+      "mean_score": 0.9836960929758317,
+      "min_score": 0.9680889578038169
+    },
+    "impostor": {
+      "n_pairs": 9,
+      "far_at_tau": 0.0,
+      "auto_far": 0.0,
+      "review_rate": 0.0,
+      "mean_score": 0.8667852232149316,
+      "max_score": 0.8808844430892763
+    },
+    "auc": 1.0,
+    "tar_at_far_1pct": {
+      "target_far": 0.01,
+      "tar": 1.0,
+      "far": 0.0,
+      "threshold": 0.9680889578038169
+    }
+  },
+  "by_slice": {
+    "genuine_unspecified": {
+      "n_pairs": 6,
+      "frr_at_tau": 0.0,
+      "auto_frr": 0.0,
+      "review_rate": 0.0,
+      "mean_score": 0.9836960929758317,
+      "min_score": 0.9680889578038169
+    },
+    "impostor_with_unspecified": {
+      "n_pairs": 9,
+      "far_at_tau": 0.0,
+      "auto_far": 0.0,
+      "review_rate": 0.0,
+      "mean_score": 0.8667852232149316,
+      "max_score": 0.8808844430892763
+    }
+  }
+}

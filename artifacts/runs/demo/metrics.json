@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "run_id": "stub-demo",
-  "created_at": "2026-12-22T16:33:32Z",
-  "git_commit": null,
+  "created_at": "2026-12-23T14:19:04Z",
+  "git_commit": "162d9e7",
   "protocol": "verification",
   "stub": true,
   "model": {
@@ -14,13 +14,34 @@
   },
   "dataset": {
     "dataset_id": "stub-mini-v1",
-    "manifest_sha256": "9df196ad47626f655ded5435f673d6f6d6909711aaf7327ea77602b1beb135f6"
+    "manifest_sha256": "9df196ad47626f655ded5435f673d6f6d6909711aaf7327ea77602b1beb135f6",
+    "source": {
+      "name": "facesynth.dataset.stub",
+      "license": "project code; synthetic colour blobs, no personal data",
+      "citation": "none"
+    },
+    "selection": {
+      "identities": 6,
+      "images_per_identity": 3,
+      "split": "identity-level",
+      "purpose": "CI and pipeline smoke tests only; never report accuracy from this data"
+    }
+  },
+  "pair_protocol": {
+    "calib_genuine": 12,
+    "calib_impostor": 54,
+    "test_genuine": 6,
+    "test_impostor_used": 9,
+    "test_impostor_total": 9,
+    "impostor_sampled": false,
+    "max_impostor_pairs": null,
+    "seed": 20261012
   },
   "calibration": {
     "target_far": 0.2,
-    "tau": 0.886422881284505,
-    "tau_hi": 0.886422881284505,
-    "tau_lo": 0.886422881284505,
+    "tau": 0.8864228812845052,
+    "tau_hi": 0.8864228812845052,
+    "tau_lo": 0.8864228812845052,
     "delta": 0.0,
     "achieved_calib_far": 0.18518518518518517,
     "achieved_calib_frr": 0.0,
@@ -43,9 +64,9 @@
       "impostor": 9
     },
     "thresholds": {
-      "tau": 0.886422881284505,
-      "tau_hi": 0.886422881284505,
-      "tau_lo": 0.886422881284505,
+      "tau": 0.8864228812845052,
+      "tau_hi": 0.8864228812845052,
+      "tau_lo": 0.8864228812845052,
       "delta": 0.0
     },
     "threshold_metrics": {
@@ -90,7 +111,7 @@
       "review_impostor": 0
     },
     "bootstrap": {
-      "threshold": 0.886422881284505,
+      "threshold": 0.8864228812845052,
       "far": {
         "point": 0.0,
         "low": 0.0,
@@ -119,6 +140,144 @@
     "metrics": "metrics.json",
     "pairs": "pairs.csv",
     "errors": "errors.json",
-    "report": "report.md"
+    "report": "report.md",
+    "slices": "slices.json",
+    "identification": "identification.json"
+  },
+  "slices": {
+    "threshold": 0.8864228812845052,
+    "note": "All slices use the threshold frozen from the calibration split; no threshold is re-fitted per slice.",
+    "all": {
+      "threshold": 0.8864228812845052,
+      "genuine": {
+        "n_pairs": 6,
+        "frr_at_tau": 0.0,
+        "auto_frr": 0.0,
+        "review_rate": 0.0,
+        "mean_score": 0.9836960929758317,
+        "min_score": 0.9680889578038169
+      },
+      "impostor": {
+        "n_pairs": 9,
+        "far_at_tau": 0.0,
+        "auto_far": 0.0,
+        "review_rate": 0.0,
+        "mean_score": 0.8667852232149316,
+        "max_score": 0.8808844430892763
+      },
+      "auc": 1.0,
+      "tar_at_far_1pct": {
+        "target_far": 0.01,
+        "tar": 1.0,
+        "far": 0.0,
+        "threshold": 0.9680889578038169
+      }
+    },
+    "asian": {
+      "threshold": 0.8864228812845052,
+      "genuine": {
+        "n_pairs": 0
+      },
+      "impostor": {
+        "n_pairs": 0
+      }
+    },
+    "non_asian": {
+      "threshold": 0.8864228812845052,
+      "genuine": {
+        "n_pairs": 0
+      },
+      "impostor": {
+        "n_pairs": 0
+      }
+    },
+    "cross_ethnicity_impostor": {
+      "n_pairs": 0
+    },
+    "unspecified": {
+      "threshold": 0.8864228812845052,
+      "genuine": {
+        "n_pairs": 6,
+        "frr_at_tau": 0.0,
+        "auto_frr": 0.0,
+        "review_rate": 0.0,
+        "mean_score": 0.9836960929758317,
+        "min_score": 0.9680889578038169
+      },
+      "impostor": {
+        "n_pairs": 9,
+        "far_at_tau": 0.0,
+        "auto_far": 0.0,
+        "review_rate": 0.0,
+        "mean_score": 0.8667852232149316,
+        "max_score": 0.8808844430892763
+      },
+      "auc": 1.0,
+      "tar_at_far_1pct": {
+        "target_far": 0.01,
+        "tar": 1.0,
+        "far": 0.0,
+        "threshold": 0.9680889578038169
+      }
+    },
+    "by_slice": {
+      "genuine_unspecified": {
+        "n_pairs": 6,
+        "frr_at_tau": 0.0,
+        "auto_frr": 0.0,
+        "review_rate": 0.0,
+        "mean_score": 0.9836960929758317,
+        "min_score": 0.9680889578038169
+      },
+      "impostor_with_unspecified": {
+        "n_pairs": 9,
+        "far_at_tau": 0.0,
+        "auto_far": 0.0,
+        "review_rate": 0.0,
+        "mean_score": 0.8667852232149316,
+        "max_score": 0.8808844430892763
+      }
+    }
+  },
+  "identification": {
+    "protocol": "identification",
+    "thresholds": {
+      "tau": 0.8864228812845052,
+      "tau_lo": 0.8864228812845052,
+      "delta": 0.0,
+      "margin": 0.05
+    },
+    "gallery": {
+      "identities": 6,
+      "images": 6,
+      "rule": "first image (by index) of every known identity (calib + test splits)"
+    },
+    "probes": {
+      "known": 4,
+      "unknown": 0
+    },
+    "counts": {
+      "known_probes": 4,
+      "known_identified_correct": 0,
+      "known_identified_wrong": 0,
+      "known_review": 4,
+      "known_not_identified": 0,
+      "unknown_probes": 0,
+      "unknown_false_identify": 0,
+      "unknown_review": 0,
+      "unknown_not_identified": 0
+    },
+    "metrics": {
+      "closed_set_rank1": 1.0,
+      "closed_set_rank5": 1.0,
+      "known_identification_rate": 0.0,
+      "known_misidentification_rate": 0.0,
+      "known_review_rate": 1.0,
+      "known_not_identified_rate": 0.0,
+      "unknown_false_identify_rate": null,
+      "unknown_review_rate": null,
+      "unknown_not_identified_rate": null,
+      "open_set_accuracy": 0.0
+    }
   }
 }

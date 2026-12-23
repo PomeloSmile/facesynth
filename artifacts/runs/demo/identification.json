@@ -1,0 +1,107 @@
+{
+  "protocol": "identification",
+  "thresholds": {
+    "tau": 0.8864228812845052,
+    "tau_lo": 0.8864228812845052,
+    "delta": 0.0,
+    "margin": 0.05
+  },
+  "gallery": {
+    "identities": 6,
+    "images": 6,
+    "rule": "first image (by index) of every known identity (calib + test splits)"
+  },
+  "probes": {
+    "known": 4,
+    "unknown": 0
+  },
+  "counts": {
+    "known_probes": 4,
+    "known_identified_correct": 0,
+    "known_identified_wrong": 0,
+    "known_review": 4,
+    "known_not_identified": 0,
+    "unknown_probes": 0,
+    "unknown_false_identify": 0,
+    "unknown_review": 0,
+    "unknown_not_identified": 0
+  },
+  "metrics": {
+    "closed_set_rank1": 1.0,
+    "closed_set_rank5": 1.0,
+    "known_identification_rate": 0.0,
+    "known_misidentification_rate": 0.0,
+    "known_review_rate": 1.0,
+    "known_not_identified_rate": 0.0,
+    "unknown_false_identify_rate": null,
+    "unknown_review_rate": null,
+    "unknown_not_identified_rate": null,
+    "open_set_accuracy": 0.0
+  },
+  "errors": [
+    {
+      "image_id": "stub_id_01_1",
+      "true_identity": "stub_id_01",
+      "known": true,
+      "split": "test",
+      "ethnicity": "unspecified",
+      "decision": "REVIEW",
+      "predicted_label": null,
+      "top1_label": "stub_id_01",
+      "top1": 0.9922250509262085,
+      "top2": 0.950025737285614,
+      "gap": 0.04219931364059448,
+      "reason_codes": [
+        "MARGIN_TOO_SMALL"
+      ]
+    },
+    {
+      "image_id": "stub_id_01_2",
+      "true_identity": "stub_id_01",
+      "known": true,
+      "split": "test",
+      "ethnicity": "unspecified",
+      "decision": "REVIEW",
+      "predicted_label": null,
+      "top1_label": "stub_id_01",
+      "top1": 0.9726468920707703,
+      "top2": 0.9344799518585205,
+      "gap": 0.038166940212249756,
+      "reason_codes": [
+        "MARGIN_TOO_SMALL"
+      ]
+    },
+    {
+      "image_id": "stub_id_02_1",
+      "true_identity": "stub_id_02",
+      "known": true,
+      "split": "test",
+      "ethnicity": "unspecified",
+      "decision": "REVIEW",
+      "predicted_label": null,
+      "top1_label": "stub_id_02",
+      "top1": 0.9912444353103638,
+      "top2": 0.9560509324073792,
+      "gap": 0.03519350290298462,
+      "reason_codes": [
+        "MARGIN_TOO_SMALL"
+      ]
+    },
+    {
+      "image_id": "stub_id_02_2",
+      "true_identity": "stub_id_02",
+      "known": true,
+      "split": "test",
+      "ethnicity": "unspecified",
+      "decision": "REVIEW",
+      "predicted_label": null,
+      "top1_label": "stub_id_02",
+      "top1": 0.9680890440940857,
+      "top2": 0.9333882927894592,
+      "gap": 0.034700751304626465,
+      "reason_codes": [
+        "MARGIN_TOO_SMALL"
+      ]
+    }
+  ]
+}

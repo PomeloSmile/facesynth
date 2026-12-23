@@ -339,10 +339,38 @@ cd apps\web; npm ci; npm run build; cd ..\..
 
 ---
 
-## 13. 接下来最值得让我帮你做的
+## 13. v0.2.0 已落地后的最短路径（替代上一节的旧计划）
 
-1. **DigiFace 读取器 + mini-12 / facesynth-1200 清单生成**（依赖你下载后的实际目录结构，可先按通用结构写成自动识别）。
-2. **ArcFace ONNX 特征适配器 + NumPy 相似度矩阵**，把真实评测跑起来。
-3. **最小 API（`/verify`、`/evaluations`）+ 比对/误判/评测三个页面**。
+上一节的"数据 → 模型 → 接口"三件事已在 v0.2.0 写好代码（`dataset/registry.py`、`builders.py`、`ml/arcface.py`、`eval/slices.py`、`eval/identification.py`、`api/app.py`、`apps/web`），你**不再需要写代码**，只需要在有网环境按顺序执行：
 
-按顺序做，第一步做完再走第二步，不要并行开三条战线。
+1. **装依赖**（在 `facesynth` 目录，PowerShell）：
+   `.\\.venv\\Scripts\\python.exe -m pip install -e ".[dev,ml,api]" huggingface_hub`
+2. **确认数据源与预设**：`.\\.venv\\Scripts\\python.exe -m facesynth datasets`
+3. **下载 SynthFaces（合成亚洲人脸）**：
+   `huggingface-cli download shredder67/synthfaces-faces-balanced --repo-type dataset --local-dir data\\raw\\synthfaces`
+   校园网慢就分批下或换镜像，但不要改文件名结构（根目录要有 `labels.jsonl` 与 `data\\*.tar`）。
+4. **导入 mini 集先走通**：
+   `.\\.venv\\Scripts\\python.exe -m facesynth import --source synthfaces --root data\\raw\\synthfaces --out data\\synthfaces-asian-mini --preset synthfaces-asian-mini`
+5. **取 ArcFace R50**：`.\\.venv\\Scripts\\python.exe scripts\\fetch_models.py`（生成 `models\\buffalo_l\\w600k_r50.onnx` 与 `models.lock.json`；把 sha256 填进报告环境表）。
+6. **stub 冒烟**（确认装完没坏）：`synth` → `validate` → `eval` 三条命令见 `docs/implementation-status.md` §3。
+7. **真实 mini 评测**：
+   `.\\.venv\\Scripts\\python.exe -m facesynth eval --manifest data\\synthfaces-asian-mini\\manifest.json --model arcface_r50 --model-path models\\buffalo_l\\w600k_r50.onnx --out artifacts\\runs\\sf-asian-mini --run-id sf-asian-mini`
+   看输出里的 `asian slice` 与 `identification` 行；打开 `artifacts\\runs\\sf-asian-mini\\report.md` 核对。
+8. **正式 120 身份预设**：把第 4 步的 `--out/--preset` 换成 `data\\synthfaces-asian-1200` / `synthfaces-asian-1200` 重跑导入与评测（`--run-id sf-asian-1200`）。这一步的数字才能写进报告第 6 章。
+9. **跨族参考**：`--preset synthfaces-mixed-1200` → `--run-id sf-mixed-1200`，对比 `slices.json` 的 `asian` 与 `non_asian`。
+10. **真实外部验证（可选，需授权）**：RFW 申请通过后 `import --source rfw --preset rfw-asian --allow-real-faces`，评测加 `--max-impostor-pairs 100000`；CASIA-FaceV5 同理。
+11. **看页面并截图**：`.\\.venv\\Scripts\\python.exe -m facesynth serve --port 8000` → 浏览器打开 `http://127.0.0.1:8000/app/`，依次截"评测总览/比对与识别/误判画廊/复核记录"四张图（E6），再在"误判画廊"点一次"确认误判"证明复核写入 SQLite。
+12. **证据与报告**：每个 run 的 `run.json` 已记录 `git_commit`、`manifest_sha256`、`data_root`；把 `metrics.json`、`slices.json`、`identification.json` 的数字回填 `docs/report-chapters.md` 的【实测值】占位，并给每个数字标 run_id。
+
+排障：
+
+- `import` 报 "no labels.jsonl and no data/*.tar" → 下载不完整或目录层级不对，检查 `data\\raw\\synthfaces\\labels.jsonl` 是否存在。
+- `import` 报 "only N eligible identities" → 种族筛选后数量不够，确认 `race_name` 列正常；mini 预设只需要 12 个东亚/东南亚身份。
+- `eval` 报 "ArcFace model not found" → 先跑 `scripts/fetch_models.py` 或检查 `--model-path`。
+- `eval` 报 "REAL faces ... allow_real_faces" → 真实人脸需要 `--allow-real-faces`，确认已获授权再传。
+- `Haar` 检测很慢或检不出 → 加 `--detector center` 需要改 `ml/factory.py` 默认或在代码里设 `detector="center"`；SynthFaces 是居中人脸，中心裁剪可用。
+- 页面空白 → 先 `npm run build`（`apps/web`），或开发时 `npm run dev` 走 5173 代理；`/app/` 需要 `apps/web/dist` 已构建。
+
+---
+
+## 14. 接下来最值得让我帮你做的

@@ -1,10 +1,36 @@
 # 数据集来源与下载（网络检索结果）
 
-> 更新：2026-12-23
-> 原则：**不自行生成数据集**。本项目只使用公开的合成人脸数据集；主数据集为 DigiFace-1M，可选补充为 Arc2Face。
-> 本文件只记录来源、许可、下载方式与样例出处；不包含原始数据。
+> 更新：2026-12-23（v0.2 增加亚洲人脸数据集）  
+> 原则：**不自行生成数据集**。所有图片来自公开数据集；合成人脸用于主评测，真实人脸只在获得授权后做外部验证。  
+> 本文件只记录来源、许可、下载方式与样例出处；不包含原始数据。  
+> 亚洲数据源的选型理由、预设规模与切片口径见 [亚洲人脸数据方案](asian-dataset-design.md)。
 
-## 1. 主数据集：DigiFace-1M（GitHub / 论文公开）
+## 0. 亚洲人脸数据集一览（v0.2 新增）
+
+| 数据源 | 类型 | 规模 | 身份 / 民族标签 | 许可与获取 | 角色 |
+|---|---|---|---|---|---|
+| **SynthFaces** | 合成 | 15,054 身份 × 10 张 = 150,540 张，512×512 PNG（WebDataset tar 分卷） | 有身份；每身份带 [age, race, gender]，race 为 FairFace 7 类（East Asian / Southeast Asian / Indian / White / Black / Latino_Hispanic / Middle Eastern） | 数据集卡 MIT；Hugging Face `shredder67/synthfaces-faces-balanced`；代码 `github.com/ControlGenAI/SynthFaces`；论文 arXiv:2610.40119（BMVC 2026）；生成链 Arc2Face/SD1.5 权重另有条款 | **亚洲切片主数据源（默认）** |
+| RFW | 真实 | 25K 身份 / 625K 张；每个测试子集约 3,000 身份、6,000 对 | 有身份；四个测试子集 Asian / Caucasian / African / Indian | 非商业研究；需向作者申请 `http://www.whdeng.cn/RFW/testing.html` | 真实域外部验证（Asian / 四族对比） |
+| CASIA-FaceV5 | 真实 | 500 身份 × 5 张 = 2,500 张，640×480 BMP（另有 Crop 版） | 有身份；亚洲（中国人） | 需在 CBSR 网站申请授权 `http://www.cbsr.ia.ac.cn/english/Face%20Databases.asp` | 小规模真实外部验证（需人脸裁剪） |
+| CASIA-WebFace | 真实 | 10,575 身份 / 494,414 张 | 有身份；以亚洲人为主（无官方民族标注） | 仅研究用途，作者/镜像获取 | 大库抽样子集（可选） |
+| Asian-Celeb | 真实 | 94K 身份 / 2.8M 张 | 有身份；亚洲名人 | 源自 MS-Celeb-1M（已被微软下线） | 仅登记备查，不建议主用 |
+| DigiFace-1M | 合成 | 1.22M 张 / 110K 身份 | 有身份；**无民族标注** | R-UDA 非商业研究 | 原合成基线；不能充当亚洲切片 |
+| FairFace | 真实 | 108,501 张，7 个族裔组 | 无身份标签，仅图像级种族/性别/年龄 | CC BY 4.0，`github.com/joojs/fairface` | 图像级属性参考，不进入身份配对评测 |
+| SynthPar-Zero | 合成 | 80,000 张，4 族 × 2 性别均衡 | 无身份标签，仅图像级 | MIT，`github.com/pravsels/SynthPar-Zero` | 图像级分布参考 |
+
+只下你要用的：默认路径只需要 SynthFaces（合成、免申请）。
+
+```powershell
+# 需要先装 huggingface_hub；下载到 data\raw\synthfaces（labels.jsonl + data\*.tar）
+.\.venv\Scripts\python.exe -m pip install huggingface_hub
+huggingface-cli download shredder67/synthfaces-faces-balanced --repo-type dataset --local-dir data\raw\synthfaces
+# 导入成 FaceSynth 清单（只解出选中身份的图片）
+.\.venv\Scripts\python.exe -m facesynth import --source synthfaces --root data\raw\synthfaces --out data\synthfaces-asian-mini --preset synthfaces-asian-mini
+```
+
+RFW 申请通过后：解压得到 `test/data/<Group>/<identity>/<image>`，然后 `import --source rfw --root data\raw\rfw --preset rfw-asian --allow-real-faces`。CASIA-FaceV5 解压得到 `000..499/<id>_<k>.bmp`，然后 `import --source casia_facev5 --root data\raw\casia_facev5 --preset casia-v5-500 --allow-real-faces`。真实人脸必须授权后使用，原图不进 Git、不进报告附录。
+
+## 1. 原主数据集：DigiFace-1M（GitHub / 论文公开）
 
 | 项 | 内容 |
 |---|---|

@@ -1,24 +1,27 @@
-"""FaceSynth command line interface (skeleton stage)."""
+"""FaceSynth command line interface."""
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from . import __version__
 from .config import current_git_commit
+from .dataset.builders import DatasetImportError, describe_sources, import_dataset
 from .dataset.manifest import ManifestError, load_manifest
 from .dataset.stub import make_stub_dataset
 from .domain.calibration import CalibrationError
 from .eval.runner import run_verification
-from .ml.stub_backend import StubEmbedder
+from .ml.arcface import ModelFileError
+from .ml.factory import SUPPORTED_MODELS, create_embedder
 
 
 def _cmd_synth(args: argparse.Namespace) -> int:
     if args.preset != "stub-mini":
-        print("only --preset stub-mini is implemented in the skeleton", file=sys.stderr)
+        print("only --preset stub-mini is available for synthetic stubs", file=sys.stderr)
         return 2
     try:
         manifest = make_stub_dataset(args.out, seed=args.seed)
@@ -51,7 +54,57 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         f"{counts['test_identities']} test / {counts['unknown_identities']} unknown"
     )
     print(f"images: {counts['images_total']}")
+    ethnicities: dict[str, int] = {}
+    for identity in manifest["identities"]:
+        key = str(identity.get("ethnicity") or "unspecified")
+        ethnicities[key] = ethnicities.get(key, 0) + 1
+    print("ethnicity: " + ", ".join(f"{key}={value}" for key, value in sorted(ethnicities.items())))
     print(f"sha256: {manifest['manifest_sha256']}")
+    return 0
+
+
+def _cmd_datasets(args: argparse.Namespace) -> int:
+    sources = describe_sources()
+    if args.json:
+        print(json.dumps(sources, ensure_ascii=False, indent=2))
+        return 0
+    for spec in sources:
+        state = "supported" if spec["supported"] else "reference-only"
+        print(f"[{spec['key']}] {spec['name']} — {spec['kind']} / {spec['role']} ({state})")
+        print(f"  identities: {spec['identities']} | images: {spec['images']}")
+        print(f"  ethnicity: {spec['ethnicity_labels']}")
+        print(f"  license: {spec['license']}")
+        print(f"  url: {spec['url']}")
+        if spec["presets"]:
+            print("  presets: " + ", ".join(spec["presets"]))
+        if spec["real_faces"]:
+            print("  gate: requires --allow-real-faces (real faces, evaluation only)")
+    return 0
+
+
+def _cmd_import(args: argparse.Namespace) -> int:
+    try:
+        result = import_dataset(
+            args.source,
+            args.root,
+            args.out or args.root,
+            preset=args.preset,
+            allow_real_faces=args.allow_real_faces,
+            seed=args.seed,
+        )
+    except (DatasetImportError, KeyError, OSError, ValueError) as exc:
+        print(f"import failed: {exc}", file=sys.stderr)
+        return 1
+    print(result.summary())
+    counts = result.manifest["counts"]
+    print(
+        f"ethnicity: {', '.join(sorted({str(i.get('ethnicity')) for i in result.manifest['identities']}))} "
+        f"| calib identities {counts['calib_identities']} / test {counts['test_identities']}"
+    )
+    print(
+        "next: python -m facesynth eval --manifest "
+        f"{result.manifest_path} --model arcface_r50 --target-far 0.01"
+    )
     return 0
 
 
@@ -61,27 +114,45 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     except ManifestError as exc:
         print(f"invalid manifest: {exc}", file=sys.stderr)
         return 1
-    if manifest.get("preset") != "stub-mini":
+    model = args.model
+    if model == "auto":
+        model = "stub" if manifest.get("preset") == "stub-mini" else "arcface_r50"
+    if model == "stub" and manifest.get("preset") != "stub-mini":
         print(
-            "skeleton supports --preset stub-mini only; "
-            "the ArcFace/facenet backends are wired in M3",
+            "warning: stub embedder on a non-stub manifest only exercises the pipeline; "
+            "do not report these numbers",
+            file=sys.stderr,
+        )
+    if model not in SUPPORTED_MODELS and model != "auto":
+        print(
+            f"unknown --model {model!r}; supported: {', '.join(SUPPORTED_MODELS)} (or auto)",
             file=sys.stderr,
         )
         return 2
+    target_far = args.target_far
+    if target_far is None:
+        target_far = 0.2 if model == "stub" else 0.01
+    data_root = Path(args.data_root) if args.data_root else Path(args.manifest).parent
     try:
+        embedder = create_embedder(model, args.model_path)
         metrics = run_verification(
             manifest,
-            Path(args.manifest).parent,
+            data_root,
             args.out,
-            StubEmbedder(),
-            target_far=args.target_far,
+            embedder,
+            target_far=target_far,
             max_review_rate=args.max_review_rate,
             seed=args.seed,
             n_boot=args.bootstrap,
             run_id=args.run_id,
             git_commit=current_git_commit(),
+            max_impostor_pairs=args.max_impostor_pairs,
+            include_slices=not args.skip_slices,
+            include_identification=not args.skip_identification,
+            margin=args.margin,
+            manifest_path=str(Path(args.manifest).resolve()),
         )
-    except (CalibrationError, ValueError, OSError) as exc:
+    except (CalibrationError, ModelFileError, ValueError, OSError, RuntimeError) as exc:
         print(f"evaluation failed: {exc}", file=sys.stderr)
         return 1
 
@@ -93,6 +164,7 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         "STUB PIPELINE RUN — not face-recognition accuracy" if metrics["stub"] else "run complete"
     )
     print(f"run_id: {metrics['run_id']} -> {args.out}")
+    print(f"model: {metrics['model']['model_id']} ({metrics['model']['dim']}-d)")
     print(
         f"calibration: tau={calibration['tau']:.6f} delta={calibration['delta']:.4f} "
         f"tau_lo={calibration['tau_lo']:.6f} "
@@ -112,6 +184,44 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         f"FR={metrics['error_summary']['false_rejects']} "
         f"review={metrics['error_summary']['review_pairs']}"
     )
+    slices = metrics.get("slices")
+    if slices:
+        asian = slices.get("asian", {})
+        non_asian = slices.get("non_asian", {})
+        if asian.get("genuine", {}).get("n_pairs"):
+            print(
+                "asian slice: "
+                f"genuine={asian['genuine']['n_pairs']} FRR={asian['genuine'].get('frr_at_tau')} "
+                f"impostor={asian['impostor'].get('n_pairs', 0)} "
+                f"FAR={asian['impostor'].get('far_at_tau')}"
+            )
+        if non_asian.get("genuine", {}).get("n_pairs"):
+            print(
+                "non-asian slice: "
+                f"genuine={non_asian['genuine']['n_pairs']} "
+                f"FRR={non_asian['genuine'].get('frr_at_tau')} "
+                f"impostor={non_asian['impostor'].get('n_pairs', 0)} "
+                f"FAR={non_asian['impostor'].get('far_at_tau')}"
+            )
+    identification = metrics.get("identification")
+    if identification:
+        ident_metrics = identification["metrics"]
+        print(
+            "identification: "
+            f"rank1={ident_metrics.get('closed_set_rank1')} "
+            f"known_id_rate={ident_metrics.get('known_identification_rate')} "
+            f"unknown_false_id_rate={ident_metrics.get('unknown_false_identify_rate')}"
+        )
+    return 0
+
+
+def _cmd_serve(args: argparse.Namespace) -> int:
+    try:
+        import uvicorn
+    except ImportError:
+        print("uvicorn is required: pip install -e '.[api]'", file=sys.stderr)
+        return 1
+    uvicorn.run("facesynth.api.app:app", host=args.host, port=args.port, reload=False)
     return 0
 
 
@@ -123,7 +233,7 @@ def _cmd_version(_args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="facesynth",
-        description="FaceSynth skeleton CLI: stub pipeline + KC-1 calibration helpers",
+        description="FaceSynth: synthetic-sample face verification demo with calibration and review",
     )
     parser.add_argument("--version", action="version", version=f"facesynth {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -138,22 +248,64 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument("--manifest", required=True)
     validate.set_defaults(func=_cmd_validate)
 
+    datasets = subparsers.add_parser("datasets", help="list supported dataset sources")
+    datasets.add_argument("--json", action="store_true")
+    datasets.set_defaults(func=_cmd_datasets)
+
+    importer = subparsers.add_parser(
+        "import", help="build a manifest from a local public dataset (SynthFaces, RFW, CASIA...)"
+    )
+    importer.add_argument("--source", required=True, help="dataset key, see `facesynth datasets`")
+    importer.add_argument("--root", required=True, help="local dataset directory")
+    importer.add_argument(
+        "--out", default=None, help="manifest output directory (default: the dataset root)"
+    )
+    importer.add_argument("--preset", default=None, help="preset name, see `facesynth datasets`")
+    importer.add_argument("--seed", type=int, default=20261012)
+    importer.add_argument(
+        "--allow-real-faces",
+        action="store_true",
+        help="required for real-face datasets after confirming authorisation",
+    )
+    importer.set_defaults(func=_cmd_import)
+
     evaluate = subparsers.add_parser(
-        "eval", help="calibrate on calib split, freeze, evaluate test split (stub only)"
+        "eval", help="calibrate on calib split, freeze, evaluate test split, slices, 1:N"
     )
     evaluate.add_argument("--manifest", required=True)
     evaluate.add_argument("--out", default="artifacts/runs/demo")
+    evaluate.add_argument("--data-root", default=None, help="default: the manifest's directory")
+    evaluate.add_argument(
+        "--model",
+        default="auto",
+        help="stub | arcface_r50 | auto (stub for stub-mini, else arcface)",
+    )
+    evaluate.add_argument("--model-path", default=None, help="path to w600k_r50.onnx")
     evaluate.add_argument(
         "--target-far",
         type=float,
-        default=0.2,
-        help="stub demo default 0.2; the protocol default for real data is 0.01",
+        default=None,
+        help="default: 0.2 for stub, 0.01 for real models",
     )
     evaluate.add_argument("--max-review-rate", type=float, default=0.10)
     evaluate.add_argument("--bootstrap", type=int, default=1000)
     evaluate.add_argument("--seed", type=int, default=20261012)
     evaluate.add_argument("--run-id", default=None)
+    evaluate.add_argument("--margin", type=float, default=0.05, help="1:N top1-top2 margin")
+    evaluate.add_argument(
+        "--max-impostor-pairs",
+        type=int,
+        default=None,
+        help="cap impostor pairs with deterministic sampling (e.g. 100000 for RFW)",
+    )
+    evaluate.add_argument("--skip-slices", action="store_true")
+    evaluate.add_argument("--skip-identification", action="store_true")
     evaluate.set_defaults(func=_cmd_eval)
+
+    serve = subparsers.add_parser("serve", help="run the FastAPI server (API + built web UI)")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.set_defaults(func=_cmd_serve)
 
     version = subparsers.add_parser("version", help="print version")
     version.set_defaults(func=_cmd_version)
