@@ -2,14 +2,14 @@
 
 > 任务书题目 07：基于深度学习的人脸识别系统  
 > 任务书给出的可验收成果示例：用合成样本演示匹配及误判  
-> 文档版本：v1.1（2026-12-23）  
-> 代码状态：v0.2.0 初始完整版（亚洲人脸数据集 + ArcFace 推理 + 切片/1:N + API/UI）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
+> 文档版本：v1.2（2026-12-23）  
+> 代码状态：v0.2.1（**真实公开人脸数据集优先** + ArcFace 推理 + 切片/1:N + API/UI）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
 > 仓库地址（占位，提交前替换）：`https://github.com/<你的GitHub用户名>/facesynth`  
 > 配套文档：[操作手册](docs/operating-manual.md) · [数据集来源](docs/dataset-sources.md) · [亚洲人脸数据方案](docs/asian-dataset-design.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md) · [原理与行动清单](docs/principles-and-action-guide.md)
 
 ## 0. 先看结论
 
-FaceSynth 是一个可离线运行、可复现的人脸识别演示与评测系统。它不做真实门禁，也不使用真实人脸数据。系统以公开合成人脸数据集为基础（v0.2 起主评测使用带民族标注的合成亚洲人脸 SynthFaces，真实亚洲数据集只在授权后做外部验证），构造身份不重叠的标定集与测试集，提供 1:1 比对和 1:N 识别两种模式，并把每一次判定分成"接受、拒绝、灰区复检"三类，最后把误接受（不同人被判为同一人）和误拒绝（同一人被拒）的样本单独筛出来，逐张展示、标注原因、交给人工复核。
+FaceSynth 是一个可离线运行、可复现的人脸识别演示与评测系统。它不做真实门禁，也不使用摄像头采集、不使用同学老师照片。v0.2.1 起，系统以**真实公开人脸数据集**为基础做评测：默认主数据是 Clean & Augmented CASIA-FaceV5（500 名亚洲受试者，只用每身份 5 张基础图，忽略增强副本），LFW funneled 作真实通用基准，RFW 作亚洲 + 跨族对比基准；所有真实数据必须经 `--allow-real-faces` 显式放行、原图不进 Git。合成数据（SynthFaces / DigiFace-1M）退为可选对照；项目代码从不程序生成人脸（`stub` 彩色色块只是 CI 测试夹具，不进入任何报告指标）。系统构造身份不重叠的标定集与测试集，提供 1:1 比对和 1:N 识别两种模式，并把每一次判定分成"接受、拒绝、灰区复检"三类，最后把误接受（不同人被判为同一人）和误拒绝（同一人被拒）的样本单独筛出来，逐张展示、标注原因、交给人工复核。
 
 项目要回答四个问题：
 
@@ -20,14 +20,14 @@ FaceSynth 是一个可离线运行、可复现的人脸识别演示与评测系�
 
 验收时能看到的直接结果：一条命令导入并校验数据集清单，一条命令跑完评测（1:1 + 民族切片 + 1:N），网页上能选两张图做比对、看误判画廊与复核记录；仓库里有总体设计、详细设计、测试记录、CI 记录、里程碑和 AI 协作记录。
 
-**当前仓库状态（v0.2.0 初始完整版）**
+**当前仓库状态（v0.2.1：真实数据优先）**
 
-- **数据层**：数据源注册表（SynthFaces 合成亚洲主源、DigiFace-1M、RFW、CASIA-FaceV5、CASIA-WebFace、Asian-Celeb、FairFace、SynthPar-Zero）+ 三类导入器（SynthFaces tar、身份文件夹、RFW 目录）；真实人脸必须 `--allow-real-faces` 显式放行。
+- **数据层**：数据源注册表（12 个源）。真实且可直接导入：Clean & Augmented CASIA-FaceV5（HF 镜像，默认亚洲主源，`casia-hf-500` / `casia-hf-mini`）、LFW funneled（`lfw-verify-200` / `lfw-mini`）、RFW（Asian / 四族）、CASIA-FaceV5 原始版、CASIA-WebFace、Asian-Celeb；已登记待布局核验：AgeDB、CelebA；无身份标签仅参考：AFAD、FairFace；合成备选：SynthFaces、DigiFace-1M、SynthPar-Zero。导入器 4 类（`casia_hf_folder` 只取基础图并记录排除的增强副本数、`identity_folder`、`rfw_dir`、`synthfaces_tar`）；真实人脸必须 `--allow-real-faces`。
 - **算法层**：ArcFace R50 ONNX 推理（`w600k_r50.onnx`，sha256 锁定，`scripts/fetch_models.py` 获取）；可选 OpenCV 4.x Haar 检测/中心裁剪；质量软标志（亮度/模糊/分辨率）。
-- **评测层**：KC-1 身份级划分、按目标 FAR 取最小阈值、灰区预算、冻结测试、身份聚类 bootstrap；新增民族切片（asian / non_asian / 跨族异人对）、1:N 开集识别评测、异人对上限抽样。
+- **评测层**：KC-1 身份级划分、按目标 FAR 取最小阈值、灰区预算、冻结测试、身份聚类 bootstrap；民族切片（asian / non_asian / 跨族异人对）、1:N 开集识别评测、异人对上限抽样。
 - **服务层**：完整 FastAPI（runs / errors / images / verify / identify / reviews，SQLite 复核库）+ Vue 3 页面（评测总览、比对与识别、误判画廊、复核记录）。
-- **示例产物**：`artifacts/runs/demo/` 是 stub 运行样例（含 `slices.json`、`identification.json`、`embeddings.npy`），**只用于验证工程链路，不能写进报告第 6 章**；真实指标需按 [亚洲人脸数据方案](docs/asian-dataset-design.md) §6 下载数据与模型后跑出。
-- 常用命令：`python -m facesynth datasets`；`python -m facesynth import --source synthfaces --root data/raw/synthfaces --preset synthfaces-asian-mini`；`python -m facesynth eval --manifest … --model arcface_r50`；`python -m facesynth serve`；`python -m pytest`（108 passed）。
+- **示例产物**：`artifacts/runs/demo/` 是 stub 运行样例（含 `slices.json`、`identification.json`、`embeddings.npy`），**只用于验证工程链路，不能写进报告第 6 章**；真实指标需按 [亚洲人脸数据方案](docs/asian-dataset-design.md) §6 下载真实数据与模型后跑出。
+- 常用命令：`python -m facesynth datasets`；`python -m facesynth import --source casia_facev5_hf --root data/raw/casia_hf --preset casia-hf-mini --allow-real-faces`；`python -m facesynth eval --manifest … --model arcface_r50`；`python -m facesynth serve`；`python -m pytest`（112 passed）。
 
 **明确不做什么**
 
@@ -288,15 +288,15 @@ v1.0 的评测对象是离线合成数据集，相机只用于可选的实时演
 
 ### 6.1 数据来源
 
-**v0.2 起的主评测数据源：SynthFaces 亚洲合成子集。** DigiFace-1M 没有民族标注，无法回答亚洲人脸与跨族偏差的问题。SynthFaces（`shredder67/synthfaces-faces-balanced`，BMVC 2026，数据集卡 MIT）提供 15,054 个合成身份 × 10 张 512×512 图，每个身份带 [age, race, gender] 标注（FairFace 7 类，其中 East Asian 20,700 张、Southeast Asian 21,260 张、Indian 18,790 张）。默认预设 `synthfaces-asian-1200`：东亚/东南亚 100 已知 + 20 未知身份 × 10 张 = 1,200 张，身份级 70/30 划分；`synthfaces-mixed-1200` 不筛民族，用作 asian/non_asian 切片与跨族异人对参考。真实亚洲数据集（RFW-Asian、CASIA-FaceV5 等）只在获得授权后通过 `--allow-real-faces` 导入做外部验证，原图不进 Git。
+**v0.2.1 起：真实公开人脸数据集优先（不自行生成数据）。**
 
-**原合成基线：DigiFace-1M。** 选择它是因为公开论文配套、身份标签清晰、单身份 72 张图、全部为合成渲染、许可限定非商业研究；但无民族标注，所以只作对照与可选压力样本来源。
+- **默认亚洲主评测：Clean & Augmented CASIA-FaceV5（Hugging Face 镜像）**。500 名亚洲（中国）受试者，每身份 65 张 112×112 JPG（5 张基础图 + 60 张对齐/增强副本），约 138 MB。数据集卡标 Apache-2.0，但上游 CASIA-FaceV5 是 CBSR 研究/授权数据，课程使用需引用并注明"仅评测、未再分发"。本项目**只用 5 张基础图** `000_0.jpg…000_4.jpg`，忽略 `_blured/_flip/_rotated` 等增强副本（避免近似副本抬高同人分数），manifest 的 `selection.augmented_images_excluded` 会记录排除数量。默认预设 `casia-hf-500`（300 已知 + 100 未知 × 5 张 = 2,000 张）与 `casia-hf-mini`（16 + 8 × 5 张）。
+- **真实通用基准：LFW funneled**（5,749 身份 / 13,233 张；1,680 个身份有 ≥2 张）。预设 `lfw-verify-200`（200 身份 × 2 张）与 `lfw-mini`；无民族标注，切片落在 `unspecified`。
+- **真实亚洲 + 跨族基准：RFW**（Asian / Caucasian / African / Indian 四子集，需申请），预设 `rfw-asian` / `rfw-four-groups`；RFW 为测试集，本项目自行切 70/30，引用需写明偏离。CASIA-FaceV5 原始版（需 CBSR 授权，640×480 需人脸裁剪）同样支持。
+- **已登记待/仅参考**：AgeDB、CelebA（有身份但布局/CSV 需专用导入器，暂未实现）、AFAD（真实亚洲但无身份标签）、FairFace（图像级属性）、SynthPar-Zero（合成、图像级）。
+- **合成备选**：SynthFaces（带民族标注，`synthfaces-asian-1200` 等）、DigiFace-1M（无民族标注），只作可选对照。
 
-- 引用：Bae et al., *DigiFace-1M: 1 Million Digital Face Images for Face Recognition*, WACV 2023。
-- 使用方式：下载包含 72 图/身份的分卷中的 1 个即可（P1 覆盖 `0–1999` 共 2,000 个身份，足够抽 120 个身份；第 2 个分卷只在需要更多身份时再下），从中按固定 seed 抽 120 个身份（100 个入主评测，20 个作为 1:N 的未知身份）。单卷解压后约 14.4 万张图，压缩包大小与校内下载速度需要【实测确认】。
-- 仓库只保存：下载/导入脚本、选择清单、SHA256、许可说明、少量低分辨率预览样例（如许可允许；否则只放清单，首次运行自动下载）。不把原始数据提交进 Git。
-
-数据源对比、许可、预设规模、切片口径与命令详见 [亚洲人脸数据方案](docs/asian-dataset-design.md) 与 [数据集来源](docs/dataset-sources.md)。
+真实人脸必须 `--allow-real-faces` 显式放行；原图与模型权重都不进 Git。完整对比、许可与命令见 [数据集来源](docs/dataset-sources.md) 与 [亚洲人脸数据方案](docs/asian-dataset-design.md)。
 
 ### 6.2 FaceSynth-1200 规格
 
@@ -490,25 +490,28 @@ facesynth/
 - 关键依赖：FastAPI、SQLAlchemy、Pydantic、NumPy、Pandas、PyArrow、DuckDB、OpenCV（headless）、Pillow、onnxruntime、insightface（按模型许可使用）、pytest、ruff。可选：torch、facenet-pytorch、dlib。
 - 具体版本以 `requirements.lock` 为准，不在这里写死；升级依赖要跑回归并更新 lock。
 
-### 9.2 命令（v0.2 已实现）
+### 9.2 命令（v0.2.1 已实现，真实数据优先）
 
 ```bash
 # 首次准备（Windows 下把 python 换成本地 .venv/Scripts/python.exe）
-python -m pip install -e ".[dev,ml,api]"
+python -m pip install -e ".[dev,ml,api]" huggingface_hub
 # 查看数据源、许可与预设
 python -m facesynth datasets
-# stub 链路：6 个身份 × 3 张，仅验证工程
+# stub 链路：仅验证工程（不是人脸数据，不进报告）
 python -m facesynth synth --preset stub-mini --out data/stub-mini --seed 7
 python -m facesynth validate --manifest data/stub-mini/manifest.json
 python -m facesynth eval --manifest data/stub-mini/manifest.json --out artifacts/runs/demo \
   --target-far 0.2 --bootstrap 500 --run-id stub-demo
-# 亚洲人脸（合成）：导入 → 取模型 → 评测（1:1 + 切片 + 1:N）
-python -m facesynth import --source synthfaces --root data/raw/synthfaces \
-  --out data/synthfaces-asian-mini --preset synthfaces-asian-mini
+# 真实亚洲主数据：CASIA-FaceV5 HF 镜像（约 138 MB，只用 5 张基础图/身份）
+huggingface-cli download JustinLeee/Cleaned_Augmented_CASIA_FaceV5 --repo-type dataset --local-dir data/raw/casia_hf
+python -m facesynth import --source casia_facev5_hf --root data/raw/casia_hf --preset casia-hf-mini --allow-real-faces
 python scripts/fetch_models.py
-python -m facesynth eval --manifest data/synthfaces-asian-mini/manifest.json \
-  --model arcface_r50 --model-path models/buffalo_l/w600k_r50.onnx --run-id sf-asian-mini
-# 真实亚洲数据（确认授权后；以 RFW 为例）
+python -m facesynth eval --manifest data/raw/casia_hf/manifest.json --model arcface_r50 \
+  --model-path models/buffalo_l/w600k_r50.onnx --run-id casia-hf-mini
+# 真实通用基准：LFW funneled（下 lfw-funneled.tgz 解压到 data/raw/lfw）
+python -m facesynth import --source lfw --root data/raw/lfw --preset lfw-verify-200 --allow-real-faces
+python -m facesynth eval --manifest data/raw/lfw/manifest.json --model arcface_r50 --run-id lfw-verify-200
+# 真实亚洲+跨族：RFW（申请通过后）
 python -m facesynth import --source rfw --root data/raw/rfw --preset rfw-asian --allow-real-faces
 python -m facesynth eval --manifest data/raw/rfw/manifest.json --model arcface_r50 \
   --max-impostor-pairs 100000 --run-id rfw-asian
@@ -519,7 +522,7 @@ python -m pytest
 ruff check apps/api scripts && ruff format --check apps/api scripts
 ```
 
-更细的下载、预设规模与口径见 [亚洲人脸数据方案](docs/asian-dataset-design.md) §6 与 [操作手册](docs/operating-manual.md)。`eval --model auto` 时 `stub-mini` 走 stub，其余走 `arcface_r50`；真实模型目标 FAR 默认 0.01。
+更细的下载、预设规模与口径见 [亚洲人脸数据方案](docs/asian-dataset-design.md) §6 与 [操作手册](docs/operating-manual.md) §13。`eval --model auto` 时 `stub-mini` 走 stub，其余走 `arcface_r50`；真实模型目标 FAR 默认 0.01。要跑正式 400 身份，把 `casia-hf-mini` 换成 `casia-hf-500`。
 
 ### 9.3 分支、提交与发布
 

@@ -1,8 +1,8 @@
-"""FaceSynth: synthetic-sample face recognition demo with calibration and review.
+"""FaceSynth: face recognition demo with real public datasets, calibration and review.
 
-v0.2 provides Asian-face dataset importers (SynthFaces, RFW, CASIA-FaceV5...),
-ArcFace ONNX inference, verification + identification evaluation with ethnicity
-slices, a FastAPI backend and a Vue web UI.
+v0.2.1 makes real public human-face datasets the default (Clean & Augmented
+CASIA-FaceV5 primary for Asian faces, LFW as a real general benchmark, RFW for
+Asian + cross-ethnicity comparison); synthetic sources remain optional controls.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"

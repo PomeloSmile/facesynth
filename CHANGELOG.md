@@ -14,6 +14,33 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
   `pairs.csv`, `errors.json`, `report.md` (stub-only, not for accuracy reporting).
 - Skeleton FastAPI app with `/health` and `/api/v1/meta`.
 
+## [0.2.1] - 2026-12-23
+
+### Added
+- Real-face-first dataset support (no programmatically generated faces):
+  - `casia_facev5_hf`: Clean & Augmented CASIA-FaceV5 Hugging Face mirror (500
+    identities, 112x112 JPG, ~138 MB); dedicated importer `casia_hf_folder` that
+    uses ONLY the 5 base images per identity (`000_0.jpg..000_4.jpg`) and excludes
+    augmented copies (`_blured/_flip/_rotated`), recording the excluded count in
+    `selection.augmented_images_excluded`.
+  - `lfw`: LFW funneled via the `identity_folder` importer (single-image identities
+    skipped automatically), presets `lfw-verify-200` and `lfw-mini`.
+  - Registered reference entries: AgeDB (568 subjects / 16,488 images), CelebA
+    (10,177 / 202,599), AFAD (160,000+ Asian images, no identity labels).
+- Presets `casia-hf-500` (300 known + 100 unknown x 5 base images) and
+  `casia-hf-mini` (16 + 8 x 5).
+- Tests for CASIA-HF base-image filtering, nested extracted folders, LFW import and
+  real-face opt-in gate (112 tests total).
+
+### Changed
+- Docs, README and the operating manual now lead with real public datasets; synthetic
+  sources (SynthFaces, DigiFace-1M) are optional controls only.
+- `module docstring / version` bumped to 0.2.1.
+
+### Notes
+- Real datasets and ArcFace weights are still not downloadable from this environment
+  (proxy blocks Hugging Face / GitHub); all real-data metrics remain to be measured.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added

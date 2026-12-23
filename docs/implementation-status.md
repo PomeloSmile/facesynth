@@ -1,8 +1,24 @@
-# 实现状态（v0.2.0：亚洲人脸数据集 + 完整初版）
+# 实现状态（v0.2.1：真实人脸数据集优先 + 完整初版）
 
 > 更新：2026-12-23  
-> 对应版本：v0.2.0（任务书里程碑 M2–M3 的初始完整版；KC-1 已在 v0.1.0 落地）  
+> 对应版本：v0.2.1（任务书里程碑 M2–M3 的初始完整版；KC-1 已在 v0.1.0 落地）  
 > 原则：stub 管线只验证工程链路，**不得**把它的指标写进报告第 6 章。真实数据/模型的运行数字以 `artifacts/runs/<run_id>/metrics.json` 为准。
+
+## 0. v0.2.1 增量（真实人脸数据集优先，2026-12-23）
+
+> 用户明确要求：自行搜索真实人脸数据集，不自行生成数据。本轮把默认路径从 SynthFaces 换成真实公开数据集。
+
+| 项 | 内容 | 测试 |
+|---|---|---|
+| 数据源注册表 | 新增 `casia_facev5_hf`（HF 镜像，500 身份，112×112，~138 MB，默认亚洲主源）、`lfw`（真实通用基准）、`agedb`、`celeba`、`afad`（后三者 reference-only）；共 13 个源 | `tests/unit/test_registry.py` |
+| CASIA-HF 导入器 | `dataset/builders.py::_import_casia_hf`：只匹配 `\d+_[0-4]\.(jpg|jpeg|png)` 基础图，忽略 `_blured/_flip/_rotated` 等增强副本；支持解压多一层 `Cleaned_CASIA_FaceV5/`；`selection.augmented_images_excluded` 记录排除数 | `test_casia_hf_uses_only_base_images_not_augmented_copies`、`test_casia_hf_handles_nested_extracted_folder`、`test_casia_hf_requires_real_face_opt_in` |
+| LFW 导入 | 复用 `identity_folder` 导入器，自动过滤只有 1 张图的身份（5,749 → 1,680 可用）；预设 `lfw-verify-200` / `lfw-mini` | `test_lfw_import_skips_single_image_identities_and_needs_opt_in` |
+| 预设 | `casia-hf-500`（300 已知 + 100 未知 × 5 = 2,000 张；标定 210/测试 90 身份）、`casia-hf-mini`（16 + 8 × 5 = 120 张） | 同上 |
+| 文档 | `docs/dataset-sources.md`（真实优先三梯队，下载命令）、`docs/asian-dataset-design.md`（§0 修订、§2 表、§3 预设、§6 命令、§7 合规）、README §0/§6.1/§9.2、`docs/operating-manual.md` §13 | — |
+
+**为什么只用基础图**：CASIA HF 镜像每身份 65 张 = 5 张原图 + 60 张增强副本。增强副本与原图高度相似，若混入探针会使同人对分数虚高、掩盖真实误拒；因此导入器只取 `NNN_0..4.jpg`，并在 manifest 记录被排除的增强图数量。**stub 彩色色块仍只用于 CI 测试夹具，不是数据集，不进入报告；项目代码不生成人脸。**
+
+**未完成**：真实数据与 ArcFace 权重在本环境仍无法下载（代理封锁 HF/GitHub），所以 `casia-hf-*`、`lfw-*`、`rfw-*` 的真实指标仍为空；AgeDB/CelebA 的导入器（布局/CSV 适配）未实现；AFAD/FairFace 仅属性级参考。
 
 ## 1. 本轮（v0.2）新增
 
@@ -70,7 +86,7 @@ ruff check apps/api scripts && ruff format --check apps/api scripts
 ## 5. 本轮自测记录
 
 - `ruff check`：通过；`ruff format --check`：通过。
-- `pytest`：**108 passed**（`-W ignore` 下无警告；默认有一条 TestClient 第三方弃用警告）。
+- `pytest`：**112 passed**（v0.2.1 新增 4 条真实数据集导入测试）（`-W ignore` 下无警告；默认有一条 TestClient 第三方弃用警告）。
 - CLI：`synth` / `validate` / `eval` / `datasets` 返回 0；`import` 由 3 个导入器集成测试（合成 tar、RFW、CASIA-FaceV5 夹具）覆盖；`serve` 启动后 `/health`、`/api/v1/runs`、`/app/` 已实测。
 - 前端：`npm run build` 通过（Vite 6，`vue-tsc` 无错）。
 - 可选依赖实装：`onnxruntime 1.32.0`、`opencv-python-headless 4.14.0`（4.x 才有 Haar 级联）、`numpy 2.5.5`、`uvicorn`（本机另装）。

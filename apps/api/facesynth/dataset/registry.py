@@ -246,6 +246,51 @@ REGISTRY: dict[str, DatasetSpec] = {
             "and documents that deviation in the report."
         ),
     ),
+    "casia_facev5_hf": DatasetSpec(
+        key="casia_facev5_hf",
+        name="Clean & Augmented CASIA-FaceV5 (Hugging Face mirror)",
+        kind="real",
+        role="asian-real-primary",
+        adapter="casia_hf_folder",
+        identities="500 identities",
+        images="32,500 images (65 per identity: 5 base + 60 aligned/augmented), 112x112 JPG",
+        images_per_identity="5 base images used for evaluation (augmented copies excluded)",
+        ethnicity_labels="Asian (Chinese) by construction",
+        license="Dataset card lists Apache-2.0; derived from CASIA-FaceV5 (CBSR) whose terms are research-only / authorisation-based",
+        license_note=(
+            "Provenance is the CASIA-FaceV5 protocol: research use, no redistribution. The "
+            "Hugging Face uploader (JustinLeee) re-aligned images with RetinaFace and added "
+            "flip/rotate/blur/occlusion copies; this project only uses the 5 base images per "
+            "identity so augmented copies cannot inflate genuine scores."
+        ),
+        url="https://huggingface.co/datasets/JustinLeee/Cleaned_Augmented_CASIA_FaceV5",
+        citation="Cleaned_Augmented_CASIA_FaceV5 (Hugging Face, 2025); original: CASIA Face Image Database v5.0, CBSR",
+        layout=(
+            "<root>/<000..499>/<folder>_<0..4>.jpg (base) plus augmented copies such as "
+            "<folder>_0_blured.jpg / _flip / _rotated; ~138 MB download"
+        ),
+        requires_authorization=True,
+        real_faces=True,
+        presets={
+            "casia-hf-500": {
+                "n_known": 300,
+                "n_unknown": 100,
+                "images_per_identity": 5,
+                "calib_ratio": 0.70,
+            },
+            "casia-hf-mini": {
+                "n_known": 16,
+                "n_unknown": 8,
+                "images_per_identity": 5,
+                "calib_ratio": 0.75,
+            },
+        },
+        notes=(
+            "Most practical REAL Asian dataset for coursework: one ~138 MB Hugging Face "
+            "download, 500 identities, already aligned to 112x112, identity-per-folder, and "
+            "only 5 base images per identity are selected (augmented copies ignored)."
+        ),
+    ),
     "casia_facev5": DatasetSpec(
         key="casia_facev5",
         name="CASIA-FaceV5",
@@ -328,6 +373,115 @@ REGISTRY: dict[str, DatasetSpec] = {
         real_faces=True,
         presets={"asian-celeb-1200": _twelve_hundred(12)},
         notes="Registered for completeness and comparison only; not recommended as primary.",
+    ),
+    "lfw": DatasetSpec(
+        key="lfw",
+        name="LFW (Labeled Faces in the Wild)",
+        kind="real",
+        role="real-general-eval",
+        adapter="identity_folder",
+        identities="5,749 identities (1,680 with 2+ images)",
+        images="13,233 images, 250x250 JPG",
+        images_per_identity="2-3 for 1,680 identities (mostly 1)",
+        ethnicity_labels="none (unlabelled mix, majority Caucasian celebrities/news photos)",
+        license="Research use only (images collected from Yahoo News; cite Huang et al., 2007)",
+        license_note=(
+            "Standard academic evaluation dataset. Do not redistribute or use commercially; "
+            "original and funneled archives contain real people, evaluation only."
+        ),
+        url="https://vis-www.cs.umass.edu/lfw/",
+        citation=(
+            "Huang et al., Labeled Faces in the Wild: A Database for Studying Face Recognition "
+            "in Unconstrained Environments, 2007"
+        ),
+        layout=(
+            "<root>/<Name>/<Name>_0001.jpg from lfw-funneled.tgz (or lfw.tgz); the funneled "
+            "archive is the aligned variant recommended for evaluation"
+        ),
+        requires_authorization=False,
+        real_faces=True,
+        presets={
+            "lfw-verify-200": {
+                "n_known": 200,
+                "n_unknown": 0,
+                "images_per_identity": 2,
+                "calib_ratio": 0.70,
+            },
+            "lfw-mini": {
+                "n_known": 24,
+                "n_unknown": 0,
+                "images_per_identity": 2,
+                "calib_ratio": 0.75,
+            },
+        },
+        notes=(
+            "Classic real-face verification benchmark; not Asian-labelled, so it is the "
+            "real-domain general reference (not an Asian slice). Uses the identity-folder "
+            "importer; the 1-image identities are skipped automatically."
+        ),
+    ),
+    "agedb": DatasetSpec(
+        key="agedb",
+        name="AgeDB (age-invariant face verification)",
+        kind="real",
+        role="real-general-eval",
+        adapter=None,
+        identities="568 subjects",
+        images="16,488 images, average ~29 per subject, ages 1-101",
+        images_per_identity="~29",
+        ethnicity_labels="none (celebrities)",
+        license="Research use (Imperial College London / iBUG); request via project page",
+        license_note="Real faces of celebrities; evaluation only, no redistribution.",
+        url="https://ibug.doc.ic.ac.uk/resources/agedb/",
+        citation="Moschoglou et al., AgeDB: The First Manually Collected, In-the-Wild Age Database, CVPRW 2017",
+        layout="Official archive / OpenDataLab mirror; directory layout must be checked before import",
+        requires_authorization=False,
+        real_faces=True,
+        presets={},
+        notes="Registered for reference; adapter not implemented until the archive layout is verified.",
+    ),
+    "celeba": DatasetSpec(
+        key="celeba",
+        name="CelebA (CelebFaces Attributes)",
+        kind="real",
+        role="real-general-eval",
+        adapter=None,
+        identities="10,177 identities",
+        images="202,599 aligned images (178x218), 40 attribute labels",
+        images_per_identity="~20",
+        ethnicity_labels="none (image-level attributes only)",
+        license="Non-commercial research agreement (MMLab, CUHK)",
+        license_note="Real celebrity faces; research only, no redistribution; requires signing the agreement.",
+        url="https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html",
+        citation="Liu et al., Deep Learning Face Attributes in the Wild, ICCV 2015",
+        layout="img_align_celeba.zip (flat files) + identity_CelebA.txt mapping file -> needs CSV adapter",
+        requires_authorization=False,
+        real_faces=True,
+        presets={},
+        notes="Registered for reference; flat-file layout keyed by identity_CelebA.txt needs a dedicated adapter.",
+    ),
+    "afad": DatasetSpec(
+        key="afad",
+        name="AFAD (Asian Face Age Dataset)",
+        kind="real",
+        role="attribute-slice",
+        adapter=None,
+        identities="no identity labels (age/gender only)",
+        images="160,000+ Asian face images with age (15-40) and gender labels",
+        images_per_identity="1",
+        ethnicity_labels="all Asian by construction; age/gender labels, no identity grouping",
+        license="Research use (see original paper / project page); mirrors exist on community hubs",
+        license_note=(
+            "Images collected for age estimation; without identity labels it cannot form "
+            "genuine/impostor pairs, so it is reference-only for this project."
+        ),
+        url="https://openaccess.thecvf.com/content_cvpr_2016/html/Niu_Ordinal_Regression_With_CVPR_2016_paper.html",
+        citation="Niu et al., Ordinal Regression with Multiple Output CNN for Age Estimation, CVPR 2016 (AFAD)",
+        layout="community mirrors (e.g. AFAD tarball.zip) with age/gender labels, no identity folders",
+        requires_authorization=False,
+        real_faces=True,
+        presets={},
+        notes="Real Asian images but attribute-level only; not usable for verification pairs.",
     ),
     "synthpar_zero": DatasetSpec(
         key="synthpar_zero",

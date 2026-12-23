@@ -1,5 +1,6 @@
 import io
 import json
+import re
 import tarfile
 from pathlib import Path
 
@@ -299,3 +300,106 @@ def test_imported_asian_manifest_runs_slices_and_identification(tmp_path):
     run_meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     assert run_meta["data_root"] == str(out.resolve())
     assert run_meta["manifest_path"] == str(result.manifest_path.resolve())
+
+
+# ---------------------------------------------------------------------------
+# Cleaned_Augmented_CASIA_FaceV5 fixture: <000..>/<id>_<0..4>.jpg + augmented copies
+# ---------------------------------------------------------------------------
+
+
+def _make_casia_hf(root: Path, *, n_identities: int = 26, augmented_per_id: int = 2) -> None:
+    for index in range(n_identities):
+        folder = f"{index:03d}"
+        directory = root / folder
+        for k in range(5):
+            _write(directory / f"{folder}_{k}.jpg", (index * 9 % 255, 100, 60 + k), "JPEG")
+        for a in range(augmented_per_id):
+            _write(directory / f"{folder}_{a}_blured.jpg", (index * 9 % 255, 120, 40), "JPEG")
+            _write(directory / f"{folder}_{a}_flip.jpg", (index * 9 % 255, 80, 90), "JPEG")
+
+
+def test_casia_hf_requires_real_face_opt_in(tmp_path):
+    raw = tmp_path / "casia_hf"
+    _make_casia_hf(raw)
+    with pytest.raises(DatasetImportError, match="REAL faces"):
+        import_dataset("casia_facev5_hf", raw, raw, preset="casia-hf-mini")
+    assert not (raw / "manifest.json").exists()
+
+
+def test_casia_hf_uses_only_base_images_not_augmented_copies(tmp_path):
+    raw = tmp_path / "casia_hf"
+    _make_casia_hf(raw)
+    result = import_dataset(
+        "casia_facev5_hf", raw, raw, preset="casia-hf-mini", allow_real_faces=True, seed=7
+    )
+    manifest = result.manifest
+    assert manifest["counts"]["identities_total"] == 24
+    assert manifest["counts"]["calib_identities"] == 12
+    assert manifest["counts"]["test_identities"] == 4
+    assert manifest["counts"]["unknown_identities"] == 8
+    assert manifest["counts"]["images_total"] == 120
+    assert manifest["selection"]["augmented_images_excluded"] == 26 * 4
+    assert {identity["ethnicity"] for identity in manifest["identities"]} == {"asian"}
+    assert all(identity["label"].startswith("cfvhf_") for identity in manifest["identities"])
+    assert result.data_root == raw
+    for identity in manifest["identities"]:
+        assert len(identity["images"]) == 5
+        names = [Path(image["rel_path"]).name for image in identity["images"]]
+        assert all(re.match(r"^\d{3}_[0-4]\.jpg$", name) for name in names)
+        assert not any("blured" in name or "flip" in name for name in names)
+        for image in identity["images"]:
+            assert (raw / image["rel_path"]).is_file()
+
+
+def test_casia_hf_handles_nested_extracted_folder(tmp_path):
+    root = tmp_path / "casia"
+    _make_casia_hf(root / "Cleaned_CASIA_FaceV5")
+    result = import_dataset(
+        "casia_facev5_hf", root, root, preset="casia-hf-mini", allow_real_faces=True, seed=2
+    )
+    assert result.manifest["counts"]["identities_total"] == 24
+    rel = result.manifest["identities"][0]["images"][0]["rel_path"]
+    assert rel.startswith("Cleaned_CASIA_FaceV5/")
+    assert (root / rel).is_file()
+
+
+# ---------------------------------------------------------------------------
+# LFW fixture: <Name>/<Name>_0001.jpg (identity_folder adapter)
+# ---------------------------------------------------------------------------
+
+
+def _make_lfw(root: Path, *, n_multi: int = 44, n_single: int = 3) -> None:
+    for index in range(n_multi):
+        name = f"Person_{index:03d}"
+        for k in (1, 2):
+            _write(root / name / f"{name}_{k:04d}.jpg", (index * 5 % 255, 130, 70), "JPEG")
+    for index in range(n_single):
+        name = f"Solo_{index:03d}"
+        _write(root / name / f"{name}_0001.jpg", (10, 10 + index, 10), "JPEG")
+
+
+def test_lfw_import_skips_single_image_identities_and_needs_opt_in(tmp_path):
+    raw = tmp_path / "lfw"
+    _make_lfw(raw)
+    with pytest.raises(DatasetImportError, match="REAL faces"):
+        import_dataset("lfw", raw, raw, preset="lfw-mini")
+    result = import_dataset(
+        "lfw",
+        raw,
+        raw,
+        preset="lfw-verify-200",
+        allow_real_faces=True,
+        seed=5,
+        overrides={"n_known": 40, "n_unknown": 0},
+    )
+    manifest = result.manifest
+    assert manifest["counts"]["identities_total"] == 40
+    assert manifest["counts"]["calib_identities"] == 28
+    assert manifest["counts"]["test_identities"] == 12
+    assert manifest["counts"]["images_total"] == 80
+    assert {identity["ethnicity"] for identity in manifest["identities"]} == {"unspecified"}
+    assert all(identity["label"].startswith("lfw_") for identity in manifest["identities"])
+    assert all("Solo" not in identity["label"] for identity in manifest["identities"])
+    sample = manifest["identities"][0]["images"][0]["rel_path"]
+    assert sample.endswith("_0001.jpg") or sample.endswith("_0002.jpg")
+    assert (raw / sample).is_file()

@@ -3,7 +3,8 @@
 Adapters:
 
 * ``synthfaces_tar``   - SynthFaces Hugging Face snapshot (labels.jsonl + tar shards)
-* ``identity_folder``  - one folder per identity (DigiFace-1M, CASIA-FaceV5, ...)
+* ``identity_folder``  - one folder per identity (LFW, DigiFace-1M, CASIA-FaceV5, ...)
+* ``casia_hf_folder``  - Cleaned_Augmented_CASIA_FaceV5 mirror, base images only
 * ``rfw_dir``          - RFW ``test/data/<Group>/<identity>/*.jpg`` layout
 
 Every adapter produces the same manifest contract: identity-level split,
@@ -16,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+import re
 import shutil
 import tarfile
 from collections import defaultdict
@@ -41,6 +43,7 @@ IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".ppm"}
 # Default ethnicity for real datasets whose group membership is implied by the source.
 DEFAULT_ETHNICITY: dict[str, str] = {
     "casia_facev5": "asian",
+    "casia_facev5_hf": "asian",
     "casia_webface": "asian",
     "asian_celeb": "asian",
     "digiface": ETHNICITY_UNSPECIFIED,
@@ -494,6 +497,117 @@ def _import_identity_folder(
 
 
 # ---------------------------------------------------------------------------
+# Adapter: Cleaned_Augmented_CASIA_FaceV5 (Hugging Face, 112x112, folder per identity)
+# ---------------------------------------------------------------------------
+
+_BASE_IMAGE_RE = re.compile(r"^\d+_(\d+)\.(?:jpg|jpeg|png)$", re.IGNORECASE)
+
+
+def _resolve_casia_hf_base(root: Path) -> Path:
+    candidates = [
+        root,
+        root / "Cleaned_CASIA_FaceV5",
+        root / "Cleaned_Augmented_CASIA_FaceV5",
+        root / "archive",
+    ]
+    for candidate in candidates:
+        if not candidate.is_dir():
+            continue
+        numeric = [
+            child for child in candidate.iterdir() if child.is_dir() and child.name.isdigit()
+        ]
+        if len(numeric) >= 2:
+            return candidate
+    raise DatasetImportError(f"cannot locate <000..499>/ identity folders under {root}")
+
+
+def _import_casia_hf(
+    spec: DatasetSpec,
+    root: Path,
+    out_dir: Path,
+    preset: str,
+    params: dict[str, Any],
+    seed: int,
+) -> ImportResult:
+    """Import the Hugging Face CASIA-FaceV5 mirror using only base images.
+
+    The mirror stores 5 base images per identity (``000_0.jpg`` .. ``000_4.jpg``)
+    plus augmented copies (``000_0_blured.jpg``, flips, rotations, ...). Using the
+    augmented copies as independent probes would create near-duplicate genuine
+    pairs and inflate FRR/TAR, so only ``<folder>_<k>.<ext>`` files are selected.
+    """
+
+    n_known = int(params["n_known"])
+    n_unknown = int(params["n_unknown"])
+    images_per_identity = int(params["images_per_identity"])
+    calib_ratio = float(params.get("calib_ratio", 0.70))
+    if not root.is_dir():
+        raise DatasetImportError(f"dataset root does not exist: {root}")
+    base = _resolve_casia_hf_base(root)
+
+    folders: dict[str, list[Path]] = {}
+    skipped_augmented = 0
+    for child in sorted(base.iterdir()):
+        if not child.is_dir():
+            continue
+        base_images: list[Path] = []
+        for path in sorted(child.iterdir()):
+            if not path.is_file():
+                continue
+            match = _BASE_IMAGE_RE.match(path.name)
+            if match:
+                base_images.append(path)
+            elif path.suffix.lower() in IMAGE_EXTS:
+                skipped_augmented += 1
+        if len(base_images) >= images_per_identity:
+            base_images.sort(key=lambda item: int(_BASE_IMAGE_RE.match(item.name).group(1)))  # type: ignore[union-attr]
+            folders[child.name] = base_images
+
+    assignment, _ = _select_identities(
+        list(folders),
+        n_known=n_known,
+        n_unknown=n_unknown,
+        calib_ratio=calib_ratio,
+        seed=seed,
+    )
+    identities: list[dict[str, Any]] = []
+    for identity, split in assignment:
+        label = _sanitize(f"cfvhf_{identity}")
+        entries: list[tuple[Path, str, int]] = []
+        for index, path in enumerate(folders[identity][:images_per_identity]):
+            entries.append((path, path.relative_to(root).as_posix(), index))
+        identities.append(
+            _build_identity(label=label, split=split, ethnicity="asian", images=entries)
+        )
+
+    selection = {
+        "preset": preset,
+        "n_known": n_known,
+        "n_unknown": n_unknown,
+        "images_per_identity": images_per_identity,
+        "calib_ratio": calib_ratio,
+        "split": "identity-level",
+        "ethnicity_assigned": "asian",
+        "augmented_images_excluded": skipped_augmented,
+        "note": (
+            "Only base images <folder>_<0..4>.* are used; augmented copies "
+            "(_blured/_flip/_rotated...) are excluded so near-duplicate augmentations "
+            "cannot inflate genuine scores. Real faces: evaluation only, do not redistribute."
+        ),
+    }
+    return _finalize(
+        spec=spec,
+        preset=preset,
+        seed=seed,
+        dataset_id=f"{preset}-v1",
+        selection=selection,
+        identities=identities,
+        out_dir=out_dir,
+        data_root=root,
+    )
+
+
+# ---------------------------------------------------------------------------
 # Adapter: RFW (test/data/<Group>/<identity>/*.jpg)
 # ---------------------------------------------------------------------------
 
@@ -629,6 +743,8 @@ def import_dataset(
         return _import_synthfaces(spec, root_path, out_path, preset, params, seed)
     if spec.adapter == "identity_folder":
         return _import_identity_folder(spec, root_path, out_path, preset, params, seed)
+    if spec.adapter == "casia_hf_folder":
+        return _import_casia_hf(spec, root_path, out_path, preset, params, seed)
     if spec.adapter == "rfw_dir":
         return _import_rfw(spec, root_path, out_path, preset, params, seed)
     raise DatasetImportError(f"unsupported adapter {spec.adapter!r}")  # pragma: no cover

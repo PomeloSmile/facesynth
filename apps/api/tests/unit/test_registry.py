@@ -11,7 +11,16 @@ from facesynth.dataset.registry import (
 
 
 def test_asian_sources_are_registered_with_licenses_and_presets():
-    for key in ("synthfaces", "rfw", "casia_facev5", "casia_webface", "asian_celeb", "digiface"):
+    for key in (
+        "synthfaces",
+        "rfw",
+        "casia_facev5",
+        "casia_facev5_hf",
+        "lfw",
+        "casia_webface",
+        "asian_celeb",
+        "digiface",
+    ):
         spec = get_spec(key)
         assert spec.url.startswith("http")
         assert spec.license
@@ -28,9 +37,22 @@ def test_asian_sources_are_registered_with_licenses_and_presets():
     assert preset["n_known"] == 100 and preset["n_unknown"] == 20
     assert preset["images_per_identity"] == 10
 
-    for key in ("rfw", "casia_facev5", "casia_webface", "asian_celeb"):
+    for key in ("rfw", "casia_facev5", "casia_facev5_hf", "lfw", "casia_webface", "asian_celeb"):
         assert get_spec(key).real_faces is True
     assert get_spec("rfw").presets["rfw-asian"]["groups"] == ["Asian"]
+
+    casia_hf = get_spec("casia_facev5_hf")
+    assert casia_hf.adapter == "casia_hf_folder"
+    assert casia_hf.requires_authorization is True
+    assert "JustinLeee/Cleaned_Augmented_CASIA_FaceV5" in casia_hf.url
+    assert casia_hf.presets["casia-hf-500"]["n_known"] == 300
+    assert casia_hf.presets["casia-hf-500"]["images_per_identity"] == 5
+
+    lfw = get_spec("lfw")
+    assert lfw.adapter == "identity_folder"
+    assert lfw.real_faces is True
+    assert lfw.presets["lfw-verify-200"]["n_known"] == 200
+    assert lfw.presets["lfw-verify-200"]["images_per_identity"] == 2
 
 
 def test_fairface_is_reference_only_without_adapter():
