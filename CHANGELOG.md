@@ -14,6 +14,28 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
   `pairs.csv`, `errors.json`, `report.md` (stub-only, not for accuracy reporting).
 - Skeleton FastAPI app with `/health` and `/api/v1/meta`.
 
+## [0.2.2] - 2026-12-23
+
+### Added
+- `att_orl` dataset source (AT&T / ORL face database, 40 identities x 10 images,
+  92x112 grayscale PGM) with presets `orl-40` (28 known + 12 unknown) and `orl-mini`;
+  `.pgm` added to importer image extensions.
+- CLI `eval --detector auto|center|none` (pre-cropped datasets such as ORL use `none`).
+- API image endpoint trans-codes `.pgm` to PNG like `.ppm`, so real ORL images render in the UI.
+- Web UI: `?run=<run_id>` query parameter; generic "民族切片" table title.
+- First REAL-FACE run: `artifacts/runs/orl-40` (ArcFace R50, tau=0.171781, FAR 0.64%,
+  FRR 0%, AUC 1.0, 1:N rank-1 100%, unknown false-identify 17.5% at margin 0.05) and
+  `orl-40-margin` (margin 0.15 -> unknown false-identify 1.67%, review 45.8%).
+
+### Changed
+- `ArcFaceOnnxEmbedder` sets ONNX Runtime log severity to ERROR (silences batch>1
+  shape warnings from the fixed batch-1 graph declaration).
+- CLI `eval --out` defaults to `artifacts/runs/<run-id>` when `--run-id` is given
+  (previously always `artifacts/runs/demo`, which could overwrite the stub demo).
+- `models.lock.json` records the ModelScope mirror used when GitHub was unreachable
+  (sha256 4c06341c...c619e43 matches the official w600k_r50.onnx).
+- Tests: 113 passing (ORL registry + PGM importer test).
+
 ## [0.2.1] - 2026-12-23
 
 ### Added

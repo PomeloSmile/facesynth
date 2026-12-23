@@ -289,6 +289,10 @@ onMounted(async () => {
   }
   try {
     await loadRuns();
+    const requestedRun = params.get("run");
+    if (requestedRun && runs.value.some((run) => run.run_id === requestedRun)) {
+      runId.value = requestedRun;
+    }
     if (runId.value) await loadRun();
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : String(error);
@@ -300,7 +304,7 @@ onMounted(async () => {
   <main class="shell">
     <header class="top">
       <div>
-        <p class="eyebrow">FaceSynth · 基于深度学习的人脸识别演示（合成样本 · 亚洲人脸切片）</p>
+        <p class="eyebrow">FaceSynth · 基于深度学习的人脸识别演示（真实公开数据集优先 · 亚洲人脸切片 · 误判复核）</p>
         <h1>匹配与误判工作台</h1>
       </div>
       <label class="run-picker">
@@ -369,7 +373,7 @@ onMounted(async () => {
         </article>
       </div>
 
-      <h2>亚洲人脸切片（同一冻结阈值）</h2>
+      <h2>民族切片（同一冻结阈值）</h2>
       <p class="hint">
         切片只按身份的民族标注分组，不重新选阈值。genuine_* 是同类身份的同人对，impostor_within_* 是同族异人对，
         impostor_cross_* 是跨族异人对（检查“跨族更像”的偏差）。

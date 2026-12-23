@@ -483,6 +483,51 @@ REGISTRY: dict[str, DatasetSpec] = {
         presets={},
         notes="Real Asian images but attribute-level only; not usable for verification pairs.",
     ),
+    "att_orl": DatasetSpec(
+        key="att_orl",
+        name="AT&T / ORL face database (Olivetti faces)",
+        kind="real",
+        role="real-general-eval",
+        adapter="identity_folder",
+        identities="40 identities",
+        images="400 images (10 per identity), 92x112 grayscale PGM",
+        images_per_identity="10",
+        ethnicity_labels="none (1992 Cambridge lab cohort, grayscale frontal faces)",
+        license="Research use (AT&T Laboratories Cambridge / ORL; mirror repo adds an MIT file, original terms govern)",
+        license_note=(
+            "Classic small research database; free for research/non-commercial use with citation. "
+            "Grayscale 92x112 images are tightly cropped frontal faces with pose/expression/glasses "
+            "variation, suitable for a real-face smoke run, not for modern accuracy claims."
+        ),
+        url="https://www.cl.cam.ac.uk/research/dtg/attarchive/facedatabase.html",
+        citation=(
+            "Samaria & Harter, Parameterisation of a Stochastic Model for Human Face Identification, "
+            "WACV 1994 (AT&T Laboratories Cambridge / ORL database)"
+        ),
+        layout="<root>/<01..40>/*.pgm (10 images each); our copy is nested under train_faces/train_faces/",
+        requires_authorization=False,
+        real_faces=True,
+        presets={
+            "orl-40": {
+                "n_known": 28,
+                "n_unknown": 12,
+                "images_per_identity": 10,
+                "calib_ratio": 0.70,
+            },
+            "orl-mini": {
+                "n_known": 16,
+                "n_unknown": 8,
+                "images_per_identity": 10,
+                "calib_ratio": 0.75,
+            },
+        },
+        notes=(
+            "Small real human-face dataset already placed under E:/ShiXun/deeplearn/shuju. "
+            "Images are pre-cropped and 92x112, so run evaluation with --detector none "
+            "(no extra cropping); 40 identities x 10 images give 360 test genuine pairs and "
+            "2,800 test impostor pairs under orl-40."
+        ),
+    ),
     "synthpar_zero": DatasetSpec(
         key="synthpar_zero",
         name="SynthPar-Zero (synthetic faces with demographic parity)",

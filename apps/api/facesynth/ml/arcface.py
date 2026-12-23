@@ -65,7 +65,14 @@ class ArcFaceOnnxEmbedder:
                 f"model sha256 mismatch: expected {expected_sha256}, got {self.model_sha256}"
             )
         try:
-            self._session = ort.InferenceSession(str(self.model_path), providers=[provider])
+            # The exported graph declares a fixed batch-1 output shape; batching with
+            # a larger batch still works but onnxruntime logs a warning per batch.
+            # Set log severity to ERROR so CLI output stays readable.
+            options = ort.SessionOptions()
+            options.log_severity_level = 3
+            self._session = ort.InferenceSession(
+                str(self.model_path), sess_options=options, providers=[provider]
+            )
         except Exception as exc:  # noqa: BLE001 - surface SDK errors clearly
             raise ModelFileError(f"failed to load ONNX model {self.model_path}: {exc}") from exc
         inputs = self._session.get_inputs()

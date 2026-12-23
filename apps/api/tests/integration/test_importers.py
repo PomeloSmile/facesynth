@@ -403,3 +403,37 @@ def test_lfw_import_skips_single_image_identities_and_needs_opt_in(tmp_path):
     sample = manifest["identities"][0]["images"][0]["rel_path"]
     assert sample.endswith("_0001.jpg") or sample.endswith("_0002.jpg")
     assert (raw / sample).is_file()
+
+
+# ---------------------------------------------------------------------------
+# ORL / AT&T fixture: <01..40>/<k>.pgm grayscale, 10 per identity
+# ---------------------------------------------------------------------------
+
+
+def _make_orl(root: Path, *, n_identities: int = 26) -> None:
+    for index in range(n_identities):
+        folder = f"{index + 1:02d}"
+        for k in range(1, 11):
+            path = root / folder / f"{k}.pgm"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("L", (24, 24), (index * 9 + k * 3) % 256).save(path)
+
+
+def test_orl_identity_folder_imports_pgm_grayscale(tmp_path):
+    raw = tmp_path / "orl"
+    _make_orl(raw)
+    with pytest.raises(DatasetImportError, match="REAL faces"):
+        import_dataset("att_orl", raw, raw, preset="orl-mini")
+    result = import_dataset("att_orl", raw, raw, preset="orl-mini", allow_real_faces=True, seed=3)
+    manifest = result.manifest
+    assert manifest["counts"]["identities_total"] == 24
+    assert manifest["counts"]["calib_identities"] == 12
+    assert manifest["counts"]["test_identities"] == 4
+    assert manifest["counts"]["unknown_identities"] == 8
+    assert manifest["counts"]["images_total"] == 240
+    assert {identity["ethnicity"] for identity in manifest["identities"]} == {"unspecified"}
+    assert all(identity["label"].startswith("att_orl_") for identity in manifest["identities"])
+    sample = manifest["identities"][0]["images"][0]
+    assert sample["rel_path"].endswith(".pgm")
+    assert (raw / sample["rel_path"]).is_file()
+    assert sample["width"] == 24 and sample["height"] == 24

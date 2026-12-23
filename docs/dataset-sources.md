@@ -12,6 +12,7 @@
 | 数据源 | 类型 | 规模 | 身份 / 民族标签 | 许可与获取 | 角色 |
 |---|---|---|---|---|---|
 | **Clean & Augmented CASIA-FaceV5**（HF 镜像） | 真实 | 500 身份 × 65 张 = 32,500 张（5 张基础图 + 60 张对齐/增强副本），112×112 JPG，约 138 MB | 有身份；亚洲（中国人） | 数据集卡标 Apache-2.0，但血统是 CASIA-FaceV5（CBSR：仅研究、需授权）；Hugging Face `JustinLeee/Cleaned_Augmented_CASIA_FaceV5` | **真实亚洲主数据源（默认，单包最小）**；本项目只用 5 张基础图 `000_0.jpg…000_4.jpg`，忽略 `_blured/_flip/_rotated` 等增强副本 |
+| **AT&T / ORL**（`att_orl`） | 真实 | 40 身份 × 10 张 = 400 张，92×112 灰度 PGM（P5） | 有身份；无民族标注 | 研究用途（AT&T Laboratories Cambridge / ORL；需引用）；本地已放在 `E:\ShiXun\deeplearn\shuju\02ae2-main\train_faces\train_faces` | **本地已有、可直接跑的真实人脸**：`orl-40` / `orl-mini`，评测加 `--detector none` |
 | **LFW** | 真实 | 5,749 身份 / 13,233 张，250×250 JPG（1,680 个身份有 ≥2 张） | 有身份；无民族标注（以名人/新闻图为主） | 仅研究用途；`lfw-funneled.tgz` 来自 `vis-www.cs.umass.edu/lfw`；引用 Huang et al. 2007 | **真实通用验证基准**（非亚洲切片），`identity_folder` 直接导入 |
 | **RFW** | 真实 | 25K 身份 / 625K 张；每个测试子集约 3,000 身份、6,000 对 | 有身份；四个测试子集 Asian / Caucasian / African / Indian | 非商业研究；需向作者申请 `http://www.whdeng.cn/RFW/testing.html` | 真实亚洲 + 跨族对比基准 |
 | CASIA-FaceV5（原始） | 真实 | 500 身份 × 5 张 = 2,500 张，640×480 BMP（另有 Crop 版） | 有身份；亚洲（中国人） | 需在 CBSR 网站申请授权 `http://www.cbsr.ia.ac.cn/english/Face%20Databases.asp` | 真实亚洲外部验证（需人脸裁剪） |
@@ -36,6 +37,13 @@
 | DigiFace-1M | 合成 | 1.22M 张 / 110K 身份 | 身份，**无民族标注** | R-UDA 非商业研究 | 原合成基线 |
 
 ### 下载与导入（真实数据优先，按顺序做）
+
+> 权重下载备注（2026-12-23 实测）：本会话代理封了 GitHub，`scripts/fetch_models.py` 的 GitHub 直链不可达；改从 ModelScope 镜像 `https://modelscope.cn/api/v1/models/libfishopen/insightface/repo?Revision=master&FilePath=w600k_r50.onnx` 下载同一文件（174,383,860 字节），SHA256 `4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43` 与 InsightFace 官方 `w600k_r50.onnx` 一致；`models.lock.json` 记录了镜像地址与哈希。下载命令（任选其一，哪个通用哪个）：
+>
+> ```powershell
+> curl.exe -L -o models\buffalo_l\w600k_r50.onnx "https://modelscope.cn/api/v1/models/libfishopen/insightface/repo?Revision=master&FilePath=w600k_r50.onnx"
+> .\.venv\Scripts\python.exe scripts\fetch_models.py --sha256 4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43
+> ```
 
 > 说明：huggingface_hub 2.x 的命令是 `hf download`（旧版是 `huggingface-cli download`）。若终端里因为会话代理导致 502/超时，先在当前终端清空代理环境变量（`HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` 置空）再重试，或设置 `HF_ENDPOINT=https://hf-mirror.com` 走镜像；仍不行就用浏览器打开数据集页手动下载压缩包，解压到 `data\raw\casia_hf\`（导入器认 `000`、`001` 这类数字文件夹，多一层 `Cleaned_CASIA_FaceV5\` 也可以）。ArcFace 权重同理：浏览器下 `https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip` 存到 `models\buffalo_l.zip`，再跑 `scripts\fetch_models.py`（发现 zip 会跳过下载直接解压）。
 

@@ -38,7 +38,7 @@ from .registry import (
     normalize_ethnicity,
 )
 
-IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".ppm"}
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".ppm", ".pgm"}
 
 # Default ethnicity for real datasets whose group membership is implied by the source.
 DEFAULT_ETHNICITY: dict[str, str] = {

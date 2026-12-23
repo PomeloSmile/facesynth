@@ -1,8 +1,24 @@
-# 实现状态（v0.2.1：真实人脸数据集优先 + 完整初版）
+# 实现状态（v0.2.2：真实人脸数据集优先 + ORL 真实实测）
 
 > 更新：2026-12-23  
-> 对应版本：v0.2.1（任务书里程碑 M2–M3 的初始完整版；KC-1 已在 v0.1.0 落地）  
+> 对应版本：v0.2.2（任务书里程碑 M2–M3 的初始完整版；KC-1 已在 v0.1.0 落地）  
 > 原则：stub 管线只验证工程链路，**不得**把它的指标写进报告第 6 章。真实数据/模型的运行数字以 `artifacts/runs/<run_id>/metrics.json` 为准。
+
+## 0-a. v0.2.2 增量（ORL 真实人脸首次实测，2026-12-23）
+
+本地真实数据：`E:\ShiXun\deeplearn\shuju\02ae2-main\train_faces\train_faces`（AT&T/ORL，40 身份 × 10 张，92×112 灰度 PGM）。
+权重：`models/buffalo_l/w600k_r50.onnx`（174,383,860 B，SHA256 `4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43`，经 ModelScope 镜像下载，`models.lock.json` 已记录）。
+
+| 项 | 内容 |
+|---|---|
+| 数据源 | 新增 `att_orl`（identity_folder；`.pgm` 加入导入扩展名）；预设 `orl-40`（28 已知 + 12 未知）与 `orl-mini` |
+| 评测参数 | `--model arcface_r50 --model-path models/buffalo_l/w600k_r50.onnx --detector none --target-far 0.01` |
+| 运行 `orl-40` | 标定 20 身份（900 同人 / 19,000 异人）→ τ=0.171781（达成 FAR 1.00%）；测试 8 身份（360 / 2,800）：**FAR 0.64%（18 FA）、FRR 0%（0/360）、AUC 1.0000、EER 0、准确率 0.9943、复核率 0**；同人平均分 0.7458（min 0.3493），异人平均分 0.0188（max 0.2283）；18 个 FA 集中在 5 组相似身份：28↔37(8)、25↔38(4)、22↔25(3)、36↔38(2)、09↔22(1) |
+| 运行 `orl-40-margin` | 同数据同 τ，仅 `--margin 0.15`：1:N 未知探针误识率 **17.50% → 1.67%**（21/120 → 2/120），未知复核率 30.0% → 45.8%，已知探针识别率保持 100%（72/72） |
+| 1:N（`orl-40`，margin 0.05） | 注册库 28 身份；已知探针 72、未知探针 120；Rank-1/Rank-5 100%；已知识别率 100%、误识 0；未知误识 17.5%（21：01→38 ×10、34→32 ×4、04→38 ×3 等）、复核 30.0%、未识别 52.5% |
+| 代码改动 | `att_orl` 注册表项；`.pgm` 导入；`eval --detector auto\|center\|none`；`eval --out` 默认 `artifacts/runs/<run-id>`；API 将 `.pgm` 也转码 PNG；Web 支持 `?run=<run_id>`；ONNX 日志级别调到 ERROR 消除 batch 形状告警 |
+| 截图 | `docs/ui-preview/overview-orl40.png`、`gallery-orl40.png`（真实人脸误接受画廊） |
+| 局限 | ORL 仅 40 人、灰度 92×112、1992 年受控采集；无民族标注，切片全部 `unspecified`，不能替代 CASIA-HF/RFW 作亚洲切片结论；τ 很小（0.17）说明 ORL 与 ArcFace 训练域差异大，分数尺度不可与 LFW 直接比较 |
 
 ## 0. v0.2.1 增量（真实人脸数据集优先，2026-12-23）
 
@@ -86,7 +102,7 @@ ruff check apps/api scripts && ruff format --check apps/api scripts
 ## 5. 本轮自测记录
 
 - `ruff check`：通过；`ruff format --check`：通过。
-- `pytest`：**112 passed**（v0.2.1 新增 4 条真实数据集导入测试）（`-W ignore` 下无警告；默认有一条 TestClient 第三方弃用警告）。
+- `pytest`：**113 passed**（v0.2.1 新增 4 条、v0.2.2 新增 1 条 ORL/PGM 导入测试）（`-W ignore` 下无警告；默认有一条 TestClient 第三方弃用警告）。
 - CLI：`synth` / `validate` / `eval` / `datasets` 返回 0；`import` 由 3 个导入器集成测试（合成 tar、RFW、CASIA-FaceV5 夹具）覆盖；`serve` 启动后 `/health`、`/api/v1/runs`、`/app/` 已实测。
 - 前端：`npm run build` 通过（Vite 6，`vue-tsc` 无错）。
 - 可选依赖实装：`onnxruntime 1.32.0`、`opencv-python-headless 4.14.0`（4.x 才有 Haar 级联）、`numpy 2.5.5`、`uvicorn`（本机另装）。

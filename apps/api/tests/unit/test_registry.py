@@ -17,6 +17,8 @@ def test_asian_sources_are_registered_with_licenses_and_presets():
         "casia_facev5",
         "casia_facev5_hf",
         "lfw",
+        "att_orl",
+        "att_orl",
         "casia_webface",
         "asian_celeb",
         "digiface",
@@ -37,7 +39,16 @@ def test_asian_sources_are_registered_with_licenses_and_presets():
     assert preset["n_known"] == 100 and preset["n_unknown"] == 20
     assert preset["images_per_identity"] == 10
 
-    for key in ("rfw", "casia_facev5", "casia_facev5_hf", "lfw", "casia_webface", "asian_celeb"):
+    for key in (
+        "rfw",
+        "casia_facev5",
+        "casia_facev5_hf",
+        "lfw",
+        "att_orl",
+        "att_orl",
+        "casia_webface",
+        "asian_celeb",
+    ):
         assert get_spec(key).real_faces is True
     assert get_spec("rfw").presets["rfw-asian"]["groups"] == ["Asian"]
 
@@ -47,6 +58,28 @@ def test_asian_sources_are_registered_with_licenses_and_presets():
     assert "JustinLeee/Cleaned_Augmented_CASIA_FaceV5" in casia_hf.url
     assert casia_hf.presets["casia-hf-500"]["n_known"] == 300
     assert casia_hf.presets["casia-hf-500"]["images_per_identity"] == 5
+
+    orl = get_spec("att_orl")
+    assert orl.adapter == "identity_folder"
+    assert orl.real_faces is True
+    assert "400 images" in orl.images
+    assert orl.presets["orl-40"] == {
+        "n_known": 28,
+        "n_unknown": 12,
+        "images_per_identity": 10,
+        "calib_ratio": 0.70,
+    }
+
+    orl = get_spec("att_orl")
+    assert orl.adapter == "identity_folder"
+    assert orl.real_faces is True
+    assert "400 images" in orl.images
+    assert orl.presets["orl-40"] == {
+        "n_known": 28,
+        "n_unknown": 12,
+        "images_per_identity": 10,
+        "calib_ratio": 0.70,
+    }
 
     lfw = get_spec("lfw")
     assert lfw.adapter == "identity_folder"

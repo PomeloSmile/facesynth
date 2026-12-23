@@ -319,8 +319,8 @@ def create_app(
             raise HTTPException(status_code=404, detail=f"unknown image_id: {image_id}") from exc
         except (RunDataError, ManifestError, OSError) as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
-        if path.suffix.lower() == ".ppm":
-            # Stub images are PPM, which browsers cannot render; transcode to PNG for the UI.
+        if path.suffix.lower() in {".ppm", ".pgm"}:
+            # PPM (stub) and PGM (ORL/AT&T) are not browser-renderable; transcode to PNG for the UI.
             import io
 
             from PIL import Image

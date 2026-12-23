@@ -3,7 +3,7 @@
 > 任务书题目 07：基于深度学习的人脸识别系统  
 > 任务书给出的可验收成果示例：用合成样本演示匹配及误判  
 > 文档版本：v1.2（2026-12-23）  
-> 代码状态：v0.2.1（**真实公开人脸数据集优先** + ArcFace 推理 + 切片/1:N + API/UI）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
+> 代码状态：v0.2.2（**真实公开人脸数据集优先** + ArcFace 推理 + 切片/1:N + API/UI；已完成 ORL 真实人脸首次实测）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
 > 仓库地址（占位，提交前替换）：`https://github.com/<你的GitHub用户名>/facesynth`  
 > 配套文档：[操作手册](docs/operating-manual.md) · [数据集来源](docs/dataset-sources.md) · [亚洲人脸数据方案](docs/asian-dataset-design.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md) · [原理与行动清单](docs/principles-and-action-guide.md)
 
@@ -26,8 +26,9 @@ FaceSynth 是一个可离线运行、可复现的人脸识别演示与评测系�
 - **算法层**：ArcFace R50 ONNX 推理（`w600k_r50.onnx`，sha256 锁定，`scripts/fetch_models.py` 获取）；可选 OpenCV 4.x Haar 检测/中心裁剪；质量软标志（亮度/模糊/分辨率）。
 - **评测层**：KC-1 身份级划分、按目标 FAR 取最小阈值、灰区预算、冻结测试、身份聚类 bootstrap；民族切片（asian / non_asian / 跨族异人对）、1:N 开集识别评测、异人对上限抽样。
 - **服务层**：完整 FastAPI（runs / errors / images / verify / identify / reviews，SQLite 复核库）+ Vue 3 页面（评测总览、比对与识别、误判画廊、复核记录）。
-- **示例产物**：`artifacts/runs/demo/` 是 stub 运行样例（含 `slices.json`、`identification.json`、`embeddings.npy`），**只用于验证工程链路，不能写进报告第 6 章**；真实指标需按 [亚洲人脸数据方案](docs/asian-dataset-design.md) §6 下载真实数据与模型后跑出。
-- 常用命令：`python -m facesynth datasets`；`python -m facesynth import --source casia_facev5_hf --root data/raw/casia_hf --preset casia-hf-mini --allow-real-faces`；`python -m facesynth eval --manifest … --model arcface_r50`；`python -m facesynth serve`；`python -m pytest`（112 passed）。
+- **示例产物**：`artifacts/runs/demo/` 是 stub 运行样例（含 `slices.json`、`identification.json`、`embeddings.npy`），**只用于验证工程链路，不能写进报告第 6 章**。
+- **真实人脸实测（v0.2.2）**：`artifacts/runs/orl-40/` 是在 AT&T/ORL 真实人脸（40 身份 × 10 张，92×112 灰度）上用 ArcFace R50 跑出的真实结果：标定 τ=0.171781（目标 FAR 1%），测试 FAR 0.64%（18/2,800）、FRR 0%（0/360）、AUC 1.0；1:N Rank-1 100%，但未知探针误识率 17.5%（margin=0.05）→ 把 margin 调到 0.15 后降到 1.67%（`orl-40-margin`）。ORL 无民族标注，切片落在 `unspecified`；要做到 `asian` 切片，仍需按 §6 跑 CASIA-FaceV5 HF 镜像或 RFW-Asian。
+- 常用命令：`python -m facesynth datasets`；`python -m facesynth import --source att_orl --root <ORL目录> --preset orl-40 --allow-real-faces`；`python -m facesynth eval --manifest … --model arcface_r50 --detector none`；`python -m facesynth serve`；`python -m pytest`（113 passed）。
 
 **明确不做什么**
 
@@ -296,6 +297,8 @@ v1.0 的评测对象是离线合成数据集，相机只用于可选的实时演
 - **已登记待/仅参考**：AgeDB、CelebA（有身份但布局/CSV 需专用导入器，暂未实现）、AFAD（真实亚洲但无身份标签）、FairFace（图像级属性）、SynthPar-Zero（合成、图像级）。
 - **合成备选**：SynthFaces（带民族标注，`synthfaces-asian-1200` 等）、DigiFace-1M（无民族标注），只作可选对照。
 
+- **本地已就绪的真实数据**：AT&T/ORL（`att_orl`，40 身份 × 10 张，98×… 实际 92×112 灰度 PGM）放在 `E:\ShiXun\deeplearn\shuju\02ae2-main\train_faces\train_faces`，预设 `orl-40` / `orl-mini`；图片已紧裁，评测要加 `--detector none`。ORL 无民族标注，只能做真实域通用验证。
+
 真实人脸必须 `--allow-real-faces` 显式放行；原图与模型权重都不进 Git。完整对比、许可与命令见 [数据集来源](docs/dataset-sources.md) 与 [亚洲人脸数据方案](docs/asian-dataset-design.md)。
 
 ### 6.2 FaceSynth-1200 规格
@@ -520,6 +523,15 @@ python -m facesynth serve --port 8000        # 页面 http://127.0.0.1:8000/app/
 # 测试与静态检查
 python -m pytest
 ruff check apps/api scripts && ruff format --check apps/api scripts
+```
+
+# 真实人脸（已放在本地 shuju 的 ORL/AT&T：40 身份 × 10 张，92×112 灰度 PGM）
+python -m facesynth import --source att_orl --root E:/ShiXun/deeplearn/shuju/02ae2-main/train_faces/train_faces --preset orl-40 --allow-real-faces
+python -m facesynth eval --manifest E:/ShiXun/deeplearn/shuju/02ae2-main/train_faces/train_faces/manifest.json \
+  --model arcface_r50 --model-path models/buffalo_l/w600k_r50.onnx --detector none --target-far 0.01 --run-id orl-40
+# 1:N 间隔对比实验（把 margin 从 0.05 提到 0.15）
+python -m facesynth eval --manifest E:/ShiXun/deeplearn/shuju/02ae2-main/train_faces/train_faces/manifest.json \
+  --model arcface_r50 --model-path models/buffalo_l/w600k_r50.onnx --detector none --margin 0.15 --run-id orl-40-margin
 ```
 
 更细的下载、预设规模与口径见 [亚洲人脸数据方案](docs/asian-dataset-design.md) §6 与 [操作手册](docs/operating-manual.md) §13。`eval --model auto` 时 `stub-mini` 走 stub，其余走 `arcface_r50`；真实模型目标 FAR 默认 0.01。要跑正式 400 身份，把 `casia-hf-mini` 换成 `casia-hf-500`。

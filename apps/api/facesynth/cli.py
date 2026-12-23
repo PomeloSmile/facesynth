@@ -133,12 +133,15 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     if target_far is None:
         target_far = 0.2 if model == "stub" else 0.01
     data_root = Path(args.data_root) if args.data_root else Path(args.manifest).parent
+    out_dir = args.out or (
+        f"artifacts/runs/{args.run_id}" if args.run_id else "artifacts/runs/demo"
+    )
     try:
-        embedder = create_embedder(model, args.model_path)
+        embedder = create_embedder(model, args.model_path, detector=args.detector)
         metrics = run_verification(
             manifest,
             data_root,
-            args.out,
+            out_dir,
             embedder,
             target_far=target_far,
             max_review_rate=args.max_review_rate,
@@ -163,7 +166,7 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     print(
         "STUB PIPELINE RUN — not face-recognition accuracy" if metrics["stub"] else "run complete"
     )
-    print(f"run_id: {metrics['run_id']} -> {args.out}")
+    print(f"run_id: {metrics['run_id']} -> {out_dir}")
     print(f"model: {metrics['model']['model_id']} ({metrics['model']['dim']}-d)")
     print(
         f"calibration: tau={calibration['tau']:.6f} delta={calibration['delta']:.4f} "
@@ -273,7 +276,11 @@ def build_parser() -> argparse.ArgumentParser:
         "eval", help="calibrate on calib split, freeze, evaluate test split, slices, 1:N"
     )
     evaluate.add_argument("--manifest", required=True)
-    evaluate.add_argument("--out", default="artifacts/runs/demo")
+    evaluate.add_argument(
+        "--out",
+        default=None,
+        help="output directory (default: artifacts/runs/<run-id>, or artifacts/runs/demo without --run-id)",
+    )
     evaluate.add_argument("--data-root", default=None, help="default: the manifest's directory")
     evaluate.add_argument(
         "--model",
@@ -281,6 +288,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="stub | arcface_r50 | auto (stub for stub-mini, else arcface)",
     )
     evaluate.add_argument("--model-path", default=None, help="path to w600k_r50.onnx")
+    evaluate.add_argument(
+        "--detector",
+        default="auto",
+        choices=["auto", "center", "none"],
+        help="face crop before ArcFace: auto (Haar else centre), center, none (pre-cropped images such as ORL)",
+    )
     evaluate.add_argument(
         "--target-far",
         type=float,
