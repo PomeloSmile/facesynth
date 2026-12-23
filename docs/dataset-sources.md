@@ -33,7 +33,7 @@
 
 | 数据源 | 类型 | 规模 | 标签 | 许可 | 角色 |
 |---|---|---|---|---|---|
-| SynthFaces | 合成 | 15,054 身份 × 10 张 = 150,540 张，512×512 PNG（tar 分卷） | 身份 + FairFace 7 类 race | 数据集卡 MIT；`shredder67/synthfaces-faces-balanced` | 合成亚洲对照（免申请时备用） |
+| SynthFaces | 合成 | 15,054 身份 × 10 张 = 150,540 张，512×512 PNG（61 个 tar 分卷，每卷约 1.0 GB、约 250 身份） | 身份 + FairFace 7 类 race | 数据集卡 MIT；`shredder67/synthfaces-faces-balanced`；单分卷即可跑 `synthfaces-asian-40` / `synthfaces-mixed-80`（`hf download ... --include "labels.jsonl" "data/train-00000-of-00061.tar"`） | 合成亚洲对照（免申请时备用） |
 | DigiFace-1M | 合成 | 1.22M 张 / 110K 身份 | 身份，**无民族标注** | R-UDA 非商业研究 | 原合成基线 |
 
 ### 下载与导入（真实数据优先，按顺序做）

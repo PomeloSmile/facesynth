@@ -105,6 +105,24 @@ def _synthfaces_presets() -> dict[str, dict[str, Any]]:
             "races": None,
             "ethnicity_mode": "all",
         },
+        # Single-shard presets: one SynthFaces tar (data/train-00000-of-00061.tar, ~1.0 GB)
+        # holds ~250 identities of which ~69 are labelled East/Southeast Asian.
+        "synthfaces-asian-40": {
+            "n_known": 24,
+            "n_unknown": 16,
+            "images_per_identity": 10,
+            "calib_ratio": 0.70,
+            "races": asian_only,
+            "ethnicity_mode": "asian-only",
+        },
+        "synthfaces-mixed-80": {
+            "n_known": 50,
+            "n_unknown": 30,
+            "images_per_identity": 10,
+            "calib_ratio": 0.70,
+            "races": None,
+            "ethnicity_mode": "all",
+        },
     }
 
 

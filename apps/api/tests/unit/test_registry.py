@@ -38,6 +38,10 @@ def test_asian_sources_are_registered_with_licenses_and_presets():
     preset = synthfaces.presets["synthfaces-asian-1200"]
     assert preset["n_known"] == 100 and preset["n_unknown"] == 20
     assert preset["images_per_identity"] == 10
+    single_shard = synthfaces.presets["synthfaces-asian-40"]
+    assert single_shard["n_known"] + single_shard["n_unknown"] == 40
+    assert single_shard["races"] == ["East Asian", "Southeast Asian"]
+    assert synthfaces.presets["synthfaces-mixed-80"]["races"] is None
 
     for key in (
         "rfw",
