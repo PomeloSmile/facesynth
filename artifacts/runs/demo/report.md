@@ -7,8 +7,8 @@
 | field | value |
 |---|---|
 | run_id | `stub-demo` |
-| created_at | 2026-12-23T14:19:04Z |
-| git_commit | 162d9e7 |
+| created_at | 2026-12-23T14:51:49Z |
+| git_commit | 9b90fa1 |
 | dataset | `stub-mini-v1` |
 | model | `stub` (48-d) |
 | protocol | verification |
