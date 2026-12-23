@@ -261,6 +261,23 @@ def fetch(
                 errors.append(f"{endpoint}: {exc}")
                 _explain_ssl_error(url, exc)
                 continue
+            except urllib.error.HTTPError as exc:
+                errors.append(f"{endpoint}: HTTP {exc.code} {exc.reason}")
+                print(f"  failed on {endpoint}: HTTP {exc.code} {exc.reason}", file=sys.stderr)
+                if exc.code >= 500:
+                    print(
+                        "  A 502/503/504 means the request reached an HTTP gateway that refused to "
+                        "forward it (campus firewall / blocked network). --insecure does not bypass "
+                        "this; use a proxy (set HTTPS_PROXY), a mobile hotspot, or the mirror endpoint.",
+                        file=sys.stderr,
+                    )
+                elif exc.code in (401, 403, 451):
+                    print(
+                        "  Access denied by the host (401/403/451); the repo or file may be gated "
+                        "or blocked from this network.",
+                        file=sys.stderr,
+                    )
+                continue
             except (urllib.error.URLError, OSError) as exc:
                 reason = getattr(exc, "reason", exc)
                 errors.append(f"{endpoint}: {reason}")
