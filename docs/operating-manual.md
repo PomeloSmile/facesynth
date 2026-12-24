@@ -124,7 +124,15 @@ code .
 例如 P1 完整地址：
 `https://facesyntheticspubwedata.z6.web.core.windows.net/wacv-2023/subjects_0-1999_72_imgs.zip`
 
-**下载命令（推荐，脚本会校验 zip 并解压）**：
+**国内网络首选（OpenXLab 镜像，匿名 + Range，2026-12-24 实测 12 分钟）**：
+
+```powershell
+# 只流式读取 24.7 GB tar.gz 前缀 ~2.7 GiB，解出 subjects_0-1999_72_imgs.zip（CRC 校验）并抽 120 身份 × 12 张
+.\.venv\Scripts\python.exe scripts\fetch_digiface_openxlab.py --verify
+.\.venv\Scripts\python.exe -m facesynth import --source digiface --root data\raw\digiface --preset digiface-1200
+```
+
+**官方直链（若你的网络能直连 Azure；脚本会校验 zip 并解压）**：
 
 ```powershell
 # 在 facesynth 目录下

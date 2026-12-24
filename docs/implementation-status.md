@@ -4,6 +4,27 @@
 > 对应版本：v0.2.2（任务书里程碑 M2–M3 的初始完整版；KC-1 已在 v0.1.0 落地）  
 > 原则：stub 管线只验证工程链路，**不得**把它的指标写进报告第 6 章。真实数据/模型的运行数字以 `artifacts/runs/<run_id>/metrics.json` 为准。
 
+## 0-a-3. 合成样本首次实测：DigiFace-1M via OpenXLab（run `digiface-1200`，2026-12-24 晚）
+
+题目原话"用合成样本演示匹配及误判"已闭环。数据来自 **OpenXLab 国内镜像**（匿名 + Range，解决校园网封锁 HF/Azure）：
+- 数据集 `OpenDataLab/DigiFace1M`，解析地址 `https://openxlab.org.cn/datasets/resolve/5523/main/raw/DigiFace1M.tar.gz`（整包 24,669,205,185 B；tar 首个成员 `DigiFace1M/subjects_0-1999_72_imgs.zip` = 2,938,553,163 B，2,000 身份 × 72 张 112×112 RGBA PNG）。
+- 新增 `scripts/fetch_digiface_openxlab.py`（标准库，流式读 tar.gz 前缀 + Range 续传）：`--verify` 实测 **12m09s**（下载 4.0–7.6 MiB/s，约 2.7 GiB 走完即停；CRC 全过；抽 120 身份 × 12 张均匀抽样 = 1,440 张，32 MB，落到 `data/raw/digiface/<id>/00..11.png`；中间 zip/part 已删）。3 条单测（`tests/unit/test_fetch_digiface_script.py`）。
+
+| 项 | 内容 |
+|---|---|
+| 清单 `digiface-1200-v1` | 120 身份 = 70 标定 + 30 测试 + 20 未知；1,440 张（840 / 360 / 240）；sha `a7cfb055…`；`ethnicity=unspecified`（DigiFace 无族裔标注）；`--detector none`（112×112 已对齐、alpha 全 255） |
+| 标定（目标 FAR 1%） | 70 身份（4,620 同人 / 347,760 异人）→ **τ=0.292715**（达成 FAR 1.00%、FRR 5.87%）；**δ=0.08**（首次出现非零灰区！τ_lo=0.212715，标定复核率 6.78%） |
+| 测试 30 身份（1,980 同人 / 62,640 异人） | **FAR 1.50%（942 FA）**、**FRR 5.96%（118 = 38 硬拒 + 80 复核）**、自动 FAR 1.65% / 自动 FRR 2.00%、AUC **0.9932**、EER 3.59%、准确率 0.9836、TAR@FAR=1% 92.83%、TAR@FAR=10% 98.08%；灰区复核 **5,634 对（8.72%）**，自动覆盖率 91.28% |
+| 分数与误判形态 | 同人平均 0.5364（最低 0.0131）、异人平均 0.1119（最高 0.4334），分布重叠；942 FA 分布 134 组身份对（最高一组 47 对，30/30 身份均涉及；分数 0.2928–0.4334 中位 0.3170）；38 FR 集中 9 个身份（`digiface_72` 11、`digiface_11` 10、`digiface_75` 7；分数 0.0131–0.2110） |
+| 身份级 bootstrap（1000 次） | FAR 95% CI [0.75%, 2.53%]；FRR CI [2.83%, 9.95%] |
+| 切片 | 全 `unspecified`：同人 1,980 FRR 5.96%（auto 2.00%）复核 4.04%；异人 62,640 FAR 1.50%（auto 1.65%）复核 8.87%；`asian`/`non_asian`/跨族 `n_pairs=0` |
+| 1:N（margin 0.05） | 库 100；已知探针 330：正确 295（89.39%）/ 误识 6（1.82%）/ 复核 28（8.48%）/ 未识 1（0.30%）；未知探针 240：误识 40（16.67%）/ 复核 190（79.17%）/ 未识 10（4.17%）；Rank-1 94.24%、Rank-5 99.09%、open-set 准确率 51.75% |
+| margin 扫描（`artifacts/runs/digiface-1200/margin_sweep.json`） | 0.03 / 0.05 / 0.08 / 0.10 / 0.12 / 0.15 / 0.20 → 未知误识 27.9% / 16.7% / 8.75% / 3.75% / 2.92% / 0.83% / 0%；已知识别率 91.2% / 89.4% / 87.6% / 84.9% / 80.0% / 72.4% / 61.2%（margin 0.08 起已知误识 0→0.3%） |
+| 耗时 | 16m05s（1,440 张 ArcFace R50 CPU + 65 万对打分；对比 CASIA 2,000 张 33m45s，本次无 Haar 检测更快） |
+| 文件/截图 | `docs/report-chapters.md` 表 6-8b / 6-9b / 6-9c + 写法示例；`docs/ui-preview/overview-digiface1200.png`、`gallery-digiface1200.png`（真实合成人脸对的 FA 画廊） |
+| 价值 | 第一次让**灰区 δ>0 生效**并把误判形态完整展示：CASIA（对齐受控）AUC=1.0、δ=0；DigiFace 近距渲染+姿态/配饰/遮挡变化导致分数重叠 → 就是"匹配会错在哪"的直接演示；FA/FR 可在网页逐对复核 |
+| 仍缺 | DigiFace **无族裔标注**，无 `non_asian`/跨族异人对（表 6-8 后两行仍空）；带族裔的 SynthFaces、RFW 仍受外网封锁未下（ModelScope 无其镜像） |
+
 ## 0-a-2. 亚洲真实人脸首次实测：CASIA-FaceV5 HF（2026-12-24 凌晨）
 
 数据：`data\raw\casia_hf`（Clean & Augmented CASIA-FaceV5，ModelScope 镜像 zip 138 MB 下载；500 身份 × 5 张基础图 112×112；增强副本由导入器排除；全部 `asian`）。

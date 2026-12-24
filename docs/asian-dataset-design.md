@@ -89,7 +89,7 @@ LFW 无民族标注，所有身份记为 `unspecified`，切片落在 `unspecifi
 ### 3.4 合成对照预设（可选，不再默认）
 
 - `synthfaces-asian-1200`（100 已知 + 20 未知 × 10 张；测试同人 1,350 / 异人 43,500；含 `non_asian` 对照）、`synthfaces-asian-mini`（12 身份）、`synthfaces-mixed-1200`（不筛民族，用于跨族切片对照）。
-- `digiface-1200`（100 + 20 × 12 张；无民族标注，全部 `unspecified`）。
+- `digiface-1200`（100 + 20 × 12 张；无民族标注，全部 `unspecified`）。**国内下载路线（2026-12-24 实测）**：OpenXLab 镜像匿名 + Range → `python scripts\fetch_digiface_openxlab.py --verify`（只流式取 tar.gz 前缀 ~2.7 GiB → 解出 `subjects_0-1999_72_imgs.zip` 并 CRC → 抽 120 身份 × 12 张，12 分钟）；之后 `import --source digiface --root data\raw\digiface --preset digiface-1200` → `eval --detector none --run-id digiface-1200`。DigiFace 无族裔标签，表 6-8 中落在 `unspecified` 行。
 - **单分卷快速预设（只下 1 个 tar）**：SynthFaces 仓库共 61 个分卷（`data/train-00000-of-00061.tar` … `train-00060`，每卷约 1.0 GB、约 250 个身份，其中约 69 个标注为 East/Southeast Asian）；`synthfaces-asian-40`（24 已知 + 16 未知，全 asian，单卷可跑）与 `synthfaces-mixed-80`（50 已知 + 30 未知，全部族裔，单卷可跑，用于跨族切片对照）。只下 `labels.jsonl` + 一个分卷即可：
   ```powershell
   # 首选：自带下载脚本（先试官方，SSL/超时自动换 hf-mirror 镜像，支持断点续传）

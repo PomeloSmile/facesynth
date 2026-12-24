@@ -6,6 +6,15 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
 ## [Unreleased]
 
 ### Added
+- Synthetic-sample demo closed: `scripts/fetch_digiface_openxlab.py` streams only the
+  tar.gz prefix of the OpenXLab DigiFace-1M mirror (anonymous + Range; ~2.7 GiB, 12m09s),
+  verifies the inner `subjects_0-1999_72_imgs.zip` CRC, and extracts 120 identities x 12
+  evenly spaced images (112x112) for `digiface-1200`; run `digiface-1200` (ArcFace R50,
+  `--detector none`) gives tau=0.292715, delta=0.08, test FAR 1.50%, FRR 5.96%, AUC 0.9932,
+  EER 3.59%, gray-zone review 8.72%, 1:N Rank-1 94.24% (unknown false-ID 16.67%, margin
+  sweep in `margin_sweep.json`); report tables 6-8b / 6-9b / 6-9c and UI previews
+  `overview-digiface1200.png` / `gallery-digiface1200.png`; 3 new unit tests for the
+  fetcher (120 tests total).
 - First real Asian-face evaluation: `casia_facev5_hf` runs `casia-hf-mini` (24 identities)
   and `casia-hf-500` (300 known + 100 unknown, 2,000 images; tau=0.259592, test FAR 0.94%,
   FRR 0%, AUC 1.0, 946 FA in 209 identity pairs; 1:N unknown false-identify 22.40% at

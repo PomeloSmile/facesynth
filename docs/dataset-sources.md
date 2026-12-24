@@ -107,16 +107,23 @@ https://facesyntheticspubwedata.z6.web.core.windows.net/wacv-2023/subjects_6000-
 https://facesyntheticspubwedata.z6.web.core.windows.net/wacv-2023/subjects_8000-9999_72_imgs.zip
 ```
 
-### 下载与检查步骤（在你的电脑上执行）
+### 下载与检查步骤（国内网络：OpenXLab 镜像，实测可用）
 
-1. 用浏览器打开 P1 链接，把 zip 存到：
-   `facesynth\data\raw\digiface\subjects_0-1999_72_imgs.zip`
-   （当前会话代理无法直连该域名，脚本未能在这里代下；浏览器/手机热点可以。）
-2. 在 `facesynth` 目录执行（发现 zip 已存在会跳过下载，直接校验 zip 并解压）：
-   `.\\.venv\\Scripts\\python.exe scripts\\download_digiface.py --part 1 --dest data\\raw\\digiface --keep-zip`
-3. 检查目录结构与每个身份的图片数（不假设固定层级）：
-   `.\\.venv\\Scripts\\python.exe scripts\\inspect_digiface.py --root data\\raw\\digiface --min-per-id 12`
-4. 预计解压后为 2,000 个身份文件夹 × 72 张 = 144,000 张图；记下实际目录层级与文件夹名，下一步按实际结构写 `dataset/digiface.py` 读取器（抽 120 个身份，每身份 12 张，按身份 70/30 划分）。
+官方 Azure 直链在校园网超时；OpenXLab（上海 AI Lab）有同数据集镜像，**匿名 + 支持 Range**（2026-12-24 实测）：
+
+- 数据集页：`https://openxlab.org.cn/datasets/OpenDataLab/DigiFace1M`；解析地址（302 到 CDN）：`https://openxlab.org.cn/datasets/resolve/5523/main/raw/DigiFace1M.tar.gz`
+- 整包 24,669,205,185 B；tar 首个成员 `DigiFace1M/subjects_0-1999_72_imgs.zip`（2,938,553,163 B；2,000 个身份 × 72 张 112×112 RGBA PNG = 144,000 张）。
+- 脚本 `scripts/fetch_digiface_openxlab.py` 只流式读 tar.gz 前缀（约 2.7 GiB 压缩流），解出该 zip → CRC 校验（`--verify`）→ 每身份均匀抽 12 张，产出 `data/raw/digiface/<id>/<00..11>.png`：
+
+```powershell
+.\.venv\Scripts\python.exe scripts\fetch_digiface_openxlab.py --verify
+.\.venv\Scripts\python.exe -m facesynth import --source digiface --root data\raw\digiface --preset digiface-1200
+.\.venv\Scripts\python.exe -m facesynth eval --manifest data\raw\digiface\manifest.json --model arcface_r50 --model-path models\buffalo_l\w600k_r50.onnx --detector none --target-far 0.01 --run-id digiface-1200
+```
+
+- 实测耗时 12m09s（4.0→7.6 MiB/s 下载，CRC + 抽取约 1 分钟）；中断后重跑会用 `_DigiFace1M.tar.gz.part` 续传；默认抽完即删 2.9 GB 中间 zip（`--keep-archive` 可留）。E 盘当时空闲 53 GB。
+- 抽出的图 112×112 已对齐（alpha 全 255）→ `--detector none`；无民族标注 → 切片全部 `unspecified`。
+- 官方原链（若你的网络能直连）：`scripts\download_digiface.py --part 1 --dest data\raw\digiface --keep-zip`，或用浏览器下载 zip 后 `scripts\inspect_digiface.py --root data\raw\digiface --min-per-id 12` 检查结构。
 
 ## 2. 可选补充：Arc2Face（身份一致生成，需要 GPU）
 

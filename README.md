@@ -20,15 +20,19 @@ FaceSynth 是一个可离线运行、可复现的人脸识别演示与评测系�
 
 验收时能看到的直接结果：一条命令导入并校验数据集清单，一条命令跑完评测（1:1 + 民族切片 + 1:N），网页上能选两张图做比对、看误判画廊与复核记录；仓库里有总体设计、详细设计、测试记录、CI 记录、里程碑和 AI 协作记录。
 
-**当前仓库状态（v0.2.1：真实数据优先）**
+**当前仓库状态（v0.2.2：真实人脸 + 合成样本均实测）**
 
-- **数据层**：数据源注册表（12 个源）。真实且可直接导入：Clean & Augmented CASIA-FaceV5（HF 镜像，默认亚洲主源，`casia-hf-500` / `casia-hf-mini`）、LFW funneled（`lfw-verify-200` / `lfw-mini`）、RFW（Asian / 四族）、CASIA-FaceV5 原始版、CASIA-WebFace、Asian-Celeb；已登记待布局核验：AgeDB、CelebA；无身份标签仅参考：AFAD、FairFace；合成备选：SynthFaces、DigiFace-1M、SynthPar-Zero。导入器 4 类（`casia_hf_folder` 只取基础图并记录排除的增强副本数、`identity_folder`、`rfw_dir`、`synthfaces_tar`）；真实人脸必须 `--allow-real-faces`。
+- **数据层**：数据源注册表（12 个源）。真实且可直接导入：Clean & Augmented CASIA-FaceV5（国内走 ModelScope 同名镜像，`casia-hf-500` / `casia-hf-mini`，全部 `asian`）、LFW funneled（`lfw-verify-200` / `lfw-mini`）、RFW（Asian / 四族）、CASIA-FaceV5 原始版、CASIA-WebFace、Asian-Celeb；已登记待布局核验：AgeDB、CelebA；无身份标签仅参考：AFAD、FairFace；**合成**：DigiFace-1M（`digiface-1200`，国内走 OpenXLab 镜像 `scripts/fetch_digiface_openxlab.py`，实测已抽 120 身份 × 12 张，无族裔标注）、SynthFaces（带族裔标注，`synthfaces-asian-40` / `synthfaces-mixed-80`，外网受限尚未下载）、SynthPar-Zero。导入器 4 类（`casia_hf_folder` 只取基础图并记录排除的增强副本数、`identity_folder`、`rfw_dir`、`synthfaces_tar`）；真实人脸必须 `--allow-real-faces`。
 - **算法层**：ArcFace R50 ONNX 推理（`w600k_r50.onnx`，sha256 锁定，`scripts/fetch_models.py` 获取）；可选 OpenCV 4.x Haar 检测/中心裁剪；质量软标志（亮度/模糊/分辨率）。
 - **评测层**：KC-1 身份级划分、按目标 FAR 取最小阈值、灰区预算、冻结测试、身份聚类 bootstrap；民族切片（asian / non_asian / 跨族异人对）、1:N 开集识别评测、异人对上限抽样。
 - **服务层**：完整 FastAPI（runs / errors / images / verify / identify / reviews，SQLite 复核库）+ Vue 3 页面（评测总览、比对与识别、误判画廊、复核记录）。
 - **示例产物**：`artifacts/runs/demo/` 是 stub 运行样例（含 `slices.json`、`identification.json`、`embeddings.npy`），**只用于验证工程链路，不能写进报告第 6 章**。
-- **真实人脸实测（v0.2.2）**：`artifacts/runs/orl-40/` 是在 AT&T/ORL 真实人脸（40 身份 × 10 张，92×112 灰度）上用 ArcFace R50 跑出的真实结果：标定 τ=0.171781（目标 FAR 1%），测试 FAR 0.64%（18/2,800）、FRR 0%（0/360）、AUC 1.0；1:N Rank-1 100%，但未知探针误识率 17.5%（margin=0.05）→ 把 margin 调到 0.15 后降到 1.67%（`orl-40-margin`）。ORL 无民族标注，切片落在 `unspecified`；要做到 `asian` 切片，仍需按 §6 跑 CASIA-FaceV5 HF 镜像或 RFW-Asian。
-- 常用命令：`python -m facesynth datasets`；`python -m facesynth import --source att_orl --root <ORL目录> --preset orl-40 --allow-real-faces`；`python -m facesynth eval --manifest … --model arcface_r50 --detector none`；`python -m facesynth serve`；`python -m pytest`（113 passed）。
+- **实测结果（`artifacts/runs/`，均为 ArcFace R50，真实指标可引用）**
+  - `casia-hf-500`（亚洲真实人脸，300 已知 + 100 未知 × 5 张）：τ=0.259592，测试 FAR 0.94%（946 对，95% CI [0.57%, 1.43%]）、FRR 0%、AUC 1.0000、EER 0；亚洲切片 FRR 0% / FAR 0.94%；1:N 已知识别 100%，未知误识 22.40%（500 张），margin 提到 0.15 后 1.40%。
+  - `casia-hf-mini`（24 身份 × 5 张）：τ=0.277389，FAR/FRR 0%。
+  - `digiface-1200`（**合成样本**，DigiFace-1M，120 身份 × 12 张）：τ=0.292715、灰区下界 τ_lo=0.212715（δ=0.08），测试 FAR 1.50%（942 对，CI [0.75%, 2.53%]）、FRR 5.96%（118 对）、AUC 0.9932、EER 3.59%、TAR@FAR=1% 92.83%、灰区复核 8.72%；1:N 闭集 Rank-1 94.24%，未知误识 16.67%，margin 提到 0.10 后 3.75%、已知误识 0。每对 FA/FR/复核都可在误判画廊看到合成人脸原图与分数。
+  - `orl-40` / `orl-40-margin`（AT&T/ORL 真实人脸，28 已知 + 12 未知）：τ=0.171781，测试 FAR 0.64%（18 对）、FRR 0%、AUC 1.0；1:N 未知误识 17.50% → margin 0.15 后 1.67%。ORL 无民族标注，切片 `unspecified`。
+- 常用命令：`python -m facesynth datasets`；`python scripts/fetch_digiface_openxlab.py --verify`；`python -m facesynth import --source digiface --root data/raw/digiface --preset digiface-1200`；`python -m facesynth eval --manifest data/raw/digiface/manifest.json --model arcface_r50 --detector none --run-id digiface-1200`；`python -m facesynth serve`；`python -m pytest`（120 passed）。
 
 **明确不做什么**
 
