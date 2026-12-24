@@ -6,6 +6,15 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
 ## [Unreleased]
 
 ### Added
+- Web UI redesigned in a CS2 (Counter-Strike 2) style: dark tactical palette (#0e1012 with
+  orange #f0a21c / steel-blue #5e9ed6 accents), sticky top nav (slanted brand mark, four
+  uppercase tabs, RUN picker + STUB tag), chamfered buttons/badges, HUD corner brackets on
+  the compare panel, diamond score cursor on a red-orange-green gauge, tabular numerals.
+  Functionality and API fields unchanged; `docs/ui-preview/*.png` retaken with the new UI and
+  the report docx figures rebuilt.
+- Evidence screenshots completed: GitHub commits page, rendered `docs/overall-design.md` and
+  `docs/detailed-design.md`, PR #11 Files changed, and `evidence/ai-collaboration.md`
+  rendered page (S10). S08/S09 (the user's own AI conversation screenshots) remain manual.
 - Stress-240 degraded-probe evaluation: `dataset/stress.py` (8 deterministic degradations
   of each test identity's median image), `eval/stress.py` (frozen tau/delta, gallery-max and
   single-template 1:1 figures, excluding the probe's source image), CLI `stress` subcommand

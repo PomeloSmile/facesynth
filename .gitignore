@@ -41,3 +41,6 @@ artifacts/runs/*
 Thumbs.db
 .idea/
 .vscode/
+
+# Local UI preview scratch (tracked previews live in docs/ui-preview)
+artifacts/ui_preview/

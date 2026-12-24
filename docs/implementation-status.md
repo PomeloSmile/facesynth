@@ -4,6 +4,13 @@
 > 对应版本：v0.2.2（任务书里程碑 M2–M3 的初始完整版；KC-1 已在 v0.1.0 落地）  
 > 原则：stub 管线只验证工程链路，**不得**把它的指标写进报告第 6 章。真实数据/模型的运行数字以 `artifacts/runs/<run_id>/metrics.json` 为准。
 
+## 0-a-5. 前端界面改版为 CS2 风格 + 补拍证据截图（2026-12-25 凌晨）
+
+- **UI 改版**（`apps/web/src/App.vue`、`index.html`、`README.md`）：由原来的浅色卡片式改为 **CS2（Counter-Strike 2）风格**——深色战术面板（`#0e1012` 底 + 橙 `#f0a21c` / 钢蓝 `#5e9ed6` 点缀）、顶部 sticky 导航（品牌斜条标记 + 四个大写标签 + 右侧 RUN 选择器与 STUB 标签）、斜切角按钮与徽章（`clip-path`）、HUD 四角括号的比对面板、菱形分数游标与红-橙-绿刻度条、等宽数字与大写小标题。功能与字段不变（总览 / 比对与识别 / 误判画廊 / 复核记录），`npm run build` 通过（CSS 12.5 kB / JS 90 kB gzip 34 kB）。
+- **预览截图全部用新 UI 重拍**：`docs/ui-preview/` 的 8 张（overview/gallery × digiface1200、casia500、orl40、stub）已覆盖替换；实训报告 docx 里的图 1–4 随之重生成。
+- **补拍 GitHub 证据**（`evidence/screenshots/`）：`E1_github_commits.png`（提交历史）、`E2_github_overall_design.png`（GitHub 渲染总体设计）、`E2_github_detailed_design.png`（详细设计）、`E5_github_pr11_files.png`（PR #11 Files changed）；另把 `evidence/ai-collaboration.md` 渲染为 HTML 截图存为 `E4_ai_records_S10.png`（S10 两次决策记录页）。
+- **仍待人工**：S08/S09 需要使用者在自己 WorkBuddy 界面截取真实 AI 对话（含提示词与回复）；跨家族模型对比（InceptionResnetV1/Dlib）未做。
+
 ## 0-a-4. Stress-240 退化因子、第二对比模型与 CI 真模型冒烟（2026-12-24 深夜）
 
 - **Stress-240**：新增 `dataset/stress.py`（8 个确定性退化：blur/jpeg/dark/bright/occlusion/lowres/rotate/noise；每测试身份取 index=中位的一张原图）与 `eval/stress.py`（对同身份其余原图取 max 作对本人分数、对其他身份取 max 作 top-impostor，阈值沿用 run 的冻结 τ/δ，不重调），CLI `python -m facesynth stress --run-id <id> [--model path] [--factors ...] [--json]`，产物 `artifacts/runs/<run_id>/stress.json` + `stress_probes/<factor>/*.png`（按 run 目录 artifact 忽略，不入 Git）。新增 `tests/unit/test_stress.py` 12 条测试（退化确定性/尺寸/异常因子、生成计数与 calib 跳过、冻结阈值三态、排除源图、baseline）。

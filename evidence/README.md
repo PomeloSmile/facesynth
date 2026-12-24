@@ -218,4 +218,9 @@
 | E6-S15 | `E6_github_ci_modelsmoke.png` | Actions run 51617648682（model-smoke，48s，success） | M3 | 真实模型推理接线在 CI 上验证通过 |
 | E6-S14 | `../docs/ui-preview/overview-digiface1200.png`、`overview-casia500.png`、`overview-orl40.png` | 评测总览（指标卡、切片表、1:N） | M3/M4 | 真实结果可在页面查看 |
 | E6-S13 | `../docs/ui-preview/gallery-digiface1200.png`、`gallery-casia500.png`、`gallery-orl40.png` | 误判画廊（FA/FR 对、分数、阈值、复核按钮） | M3/M4 | 误判可逐对复核 |
-| E4-S08/S09/S10 | 待使用者截图（WorkBuddy 对话界面 + `evidence/ai-collaboration.md` 页面） | AI 提示词、回复、人的判断 | 全程 | AI 建议经测试/数据核验 |
+| E1-S01 | `E1_github_commits.png` | 提交历史（分阶段 feat/docs/fix 提交） | M1–M4 | 开发过程可追溯 |
+| E2-S03 | `E2_github_overall_design.png` | GitHub 渲染 `docs/overall-design.md` | M2 | 总体设计已入库并在网页可读 |
+| E2-S04 | `E2_github_detailed_design.png` | GitHub 渲染 `docs/detailed-design.md` | M2 | 详细设计可读（流水线、阈值、DB） |
+| E5-S11 | `E5_github_pr11_files.png` | PR #11 Files changed（6 files、+345/−2） | M3 | 关键改动可逐文件审阅 |
+| E4-S10 | `E4_ai_records_S10.png` | `evidence/ai-collaboration.md` 渲染页（AI-01/AI-02 两次决策记录表） | 全程 | 两次决策链条完整（工具、提示词、判断、核验、提交） |
+| E4-S08/S09 | 待使用者截图（WorkBuddy 对话界面，含提示词与 AI 回复） | AI 对话原文 | 设计 / 实现测试 | 只能由使用者本人从对话界面截取 |
