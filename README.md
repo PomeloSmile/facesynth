@@ -32,7 +32,7 @@ FaceSynth 是一个可离线运行、可复现的人脸识别演示与评测系�
   - `casia-hf-mini`（24 身份 × 5 张）：τ=0.277389，FAR/FRR 0%。
   - `digiface-1200`（**合成样本**，DigiFace-1M，120 身份 × 12 张）：τ=0.292715、灰区下界 τ_lo=0.212715（δ=0.08），测试 FAR 1.50%（942 对，CI [0.75%, 2.53%]）、FRR 5.96%（118 对）、AUC 0.9932、EER 3.59%、TAR@FAR=1% 92.83%、灰区复核 8.72%；1:N 闭集 Rank-1 94.24%，未知误识 16.67%，margin 提到 0.10 后 3.75%、已知误识 0。每对 FA/FR/复核都可在误判画廊看到合成人脸原图与分数。
   - `orl-40` / `orl-40-margin`（AT&T/ORL 真实人脸，28 已知 + 12 未知）：τ=0.171781，测试 FAR 0.64%（18 对）、FRR 0%、AUC 1.0；1:N 未知误识 17.50% → margin 0.15 后 1.67%。ORL 无民族标注，切片 `unspecified`。
-- 常用命令：`python -m facesynth datasets`；`python scripts/fetch_digiface_openxlab.py --verify`；`python -m facesynth import --source digiface --root data/raw/digiface --preset digiface-1200`；`python -m facesynth eval --manifest data/raw/digiface/manifest.json --model arcface_r50 --detector none --run-id digiface-1200`；`python -m facesynth serve`；`python -m pytest`（120 passed）。
+- 常用命令：`python -m facesynth datasets`；`python scripts/fetch_digiface_openxlab.py --verify`；`python -m facesynth import --source digiface --root data/raw/digiface --preset digiface-1200`；`python -m facesynth eval --manifest data/raw/digiface/manifest.json --model arcface_r50 --detector none --run-id digiface-1200`；`python -m facesynth sweep-margin --run-id digiface-1200`（1:N 间隔扫描，不重算嵌入）；`python -m facesynth serve`；`python -m pytest`（125 passed）。
 
 **明确不做什么**
 

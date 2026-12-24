@@ -6,6 +6,9 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
 ## [Unreleased]
 
 ### Added
+- `sweep-margin` CLI subcommand (`eval/sweep.py`): recomputes 1:N identification over a
+  margin grid from a completed run's stored embeddings and frozen tau/delta (no re-embedding),
+  writes `margin_sweep.json` next to the run artifacts; 5 new unit tests (125 total).
 - Synthetic-sample demo closed: `scripts/fetch_digiface_openxlab.py` streams only the
   tar.gz prefix of the OpenXLab DigiFace-1M mirror (anonymous + Range; ~2.7 GiB, 12m09s),
   verifies the inner `subjects_0-1999_72_imgs.zip` CRC, and extracts 120 identities x 12
