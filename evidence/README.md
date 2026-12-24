@@ -19,7 +19,7 @@
 
 | 项 | 填写 |
 |---|---|
-| 仓库地址 | `https://github.com/<你的GitHub用户名>/facesynth`（占位） |
+| 仓库地址 | `https://github.com/PomeloSmile/facesynth`（公开仓库，已推送） |
 | 可见性 | 公开 / 私有（私有则给指导教师只读权限，或附 `git bundle`） |
 | 默认分支 | `main` |
 | 首个提交 | `<commit hash>`（M1） |

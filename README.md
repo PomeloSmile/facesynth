@@ -4,7 +4,7 @@
 > 任务书给出的可验收成果示例：用合成样本演示匹配及误判  
 > 文档版本：v1.2（2026-12-23）  
 > 代码状态：v0.2.2（**真实公开人脸数据集优先** + ArcFace 推理 + 切片/1:N + API/UI；已完成 ORL 真实人脸首次实测）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
-> 仓库地址（占位，提交前替换）：`https://github.com/<你的GitHub用户名>/facesynth`  
+> 仓库地址：`https://github.com/PomeloSmile/facesynth`  
 > 配套文档：[操作手册](docs/operating-manual.md) · [数据集来源](docs/dataset-sources.md) · [亚洲人脸数据方案](docs/asian-dataset-design.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md) · [原理与行动清单](docs/principles-and-action-guide.md)
 
 ## 0. 先看结论
@@ -658,7 +658,7 @@ python -m facesynth eval --manifest E:/ShiXun/deeplearn/shuju/02ae2-main/train_f
 
 ## 11. 项目真实性证明（E1–E6）
 
-GitHub 仓库说明：仓库地址占位为 `https://github.com/<你的GitHub用户名>/facesynth`。提交前替换为真实地址；如果是私有仓库，在报告里注明"私有仓库，已向指导教师开放只读权限"，并附 `git bundle` 或带 `.git` 的压缩包。仓库应包含：README、docs（本套设计）、evidence、源码、tests、scripts、`models.lock.json`、`requirements.lock`、CHANGELOG、以及一个小的 `artifacts/runs/demo` 摘要；不包含原始数据集、权重文件和真实人脸。仓库首页的 About 写明题目、课程、非商业研究用途。
+GitHub 仓库说明：仓库地址为 `https://github.com/PomeloSmile/facesynth`（公开仓库，教师可直接访问）。若改为私有仓库，在报告里注明"私有仓库，已向指导教师开放只读权限"，并附 `git bundle` 或带 `.git` 的压缩包。仓库应包含：README、docs（本套设计）、evidence、源码、tests、scripts、`models.lock.json`、`requirements.lock`、CHANGELOG、以及一个小的 `artifacts/runs/demo` 摘要；不包含原始数据集、权重文件和真实人脸。仓库首页的 About 写明题目、课程、非商业研究用途。
 
 **重要：示例图片中的"Hero 里程碑树 M1–M178"属于另一个项目，只能作为格式参考，不能当作本项目的证据。** 本项目的截图必须是 FaceSynth 的真实界面，能看到仓库名、提交号或运行号。
 

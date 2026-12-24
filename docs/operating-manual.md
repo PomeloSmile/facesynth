@@ -68,12 +68,12 @@ code .
 1. 在 GitHub 网页新建空仓库 `facesynth`（不勾选 README、不勾选 .gitignore，避免和本地冲突）。建议公开；如果选私有，把教师账号加为 Read 权限的 Collaborator，或最后打 `git bundle`。
 2. 替换占位符（至少 README 与 evidence）：
    ```powershell
-   # 在 facesynth 目录下，把 <你的GitHub用户名> 换成真实用户名（编辑器全局替换更稳）
+   # 在 facesynth 目录下，把 PomeloSmile 换成真实用户名（编辑器全局替换更稳）
    Select-String -Path README.md,evidence\README.md -Pattern "你的GitHub用户名"
    ```
 3. 关联远程并推送：
    ```powershell
-   git remote add origin https://github.com/<你的GitHub用户名>/facesynth.git
+   git remote add origin https://github.com/PomeloSmile/facesynth.git
    git push -u origin main
    ```
    第一次推送如果报认证失败，用 GitHub 的 Personal Access Token 作为密码，或改用 SSH。推送后刷新仓库，确认 `.venv`、`data`、`node_modules` 没被上传。
