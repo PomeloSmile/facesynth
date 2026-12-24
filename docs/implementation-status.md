@@ -4,6 +4,12 @@
 > 对应版本：v0.2.2（任务书里程碑 M2–M3 的初始完整版；KC-1 已在 v0.1.0 落地）  
 > 原则：stub 管线只验证工程链路，**不得**把它的指标写进报告第 6 章。真实数据/模型的运行数字以 `artifacts/runs/<run_id>/metrics.json` 为准。
 
+## 0-a-6. 前端界面改为「印花集（Printstream）」风格（2026-12-25 00:22，替换 CS2 深色版）
+
+- 用户先要 Claude 风、再改 CS2 深色、最后定为 **印花集（Printstream）**：珍珠白纸面（`#e9e9e6` 底 + 白色渐变面板）、黑色油墨线条（1px `#111` 描边、黑底反白表头）、品红 `#e4007f` 点缀（第三个品牌斜条、标签方块、badge.bad、τ 游标、τ−δ 虚线）、顶边 4px CMYK 印刷色标条（`body::before` repeating-linear-gradient：青/品红/黄/黑）、角部裁切标记（composer 四角 8 段渐变 L 形 marks）、右上角半调网点（radial-gradient 8px 栅格）、卡片顶部黑-品红分段色条、hover 硬投影 `4-5px 4-5px 0`。
+- 功能与字段不变；`App.vue` 的 `<style>` 整段替换（约 700 行），`index.html` 主题色改白 + 新 favicon（白底黑条 + 品红第三根）；`apps/web/README.md` 同步描述与变量名（`--ink`、`--accent`、`--bg`、`--line`）。`npm run build` 通过（CSS 13.07 kB / JS 90 kB）。
+- `docs/ui-preview/` 8 张预览再次用新皮肤重拍，实训报告 docx 重生成（图 1–4 为印花集界面）。
+
 ## 0-a-5. 前端界面改版为 CS2 风格 + 补拍证据截图（2026-12-25 凌晨）
 
 - **UI 改版**（`apps/web/src/App.vue`、`index.html`、`README.md`）：由原来的浅色卡片式改为 **CS2（Counter-Strike 2）风格**——深色战术面板（`#0e1012` 底 + 橙 `#f0a21c` / 钢蓝 `#5e9ed6` 点缀）、顶部 sticky 导航（品牌斜条标记 + 四个大写标签 + 右侧 RUN 选择器与 STUB 标签）、斜切角按钮与徽章（`clip-path`）、HUD 四角括号的比对面板、菱形分数游标与红-橙-绿刻度条、等宽数字与大写小标题。功能与字段不变（总览 / 比对与识别 / 误判画廊 / 复核记录），`npm run build` 通过（CSS 12.5 kB / JS 90 kB gzip 34 kB）。

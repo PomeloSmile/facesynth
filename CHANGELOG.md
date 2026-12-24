@@ -6,6 +6,12 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
 ## [Unreleased]
 
 ### Added
+- Web UI restyled to a "Printstream" (印花集) print-sheet look, replacing the CS2 dark
+  variant: pearl-white paper background with white gradient cards, black ink 1px borders
+  and black-inverted table headers, magenta #e4007f accents (brand bar, tags, tau cursor,
+  dashed tau-delta mark), 4px CMYK colour bar along the top edge, print crop marks in the
+  composer corners, halftone dots in the page header, hard offset shadows on hover. DOM,
+  API fields and interactions unchanged; UI previews retaken and the report docx rebuilt.
 - Web UI redesigned in a CS2 (Counter-Strike 2) style: dark tactical palette (#0e1012 with
   orange #f0a21c / steel-blue #5e9ed6 accents), sticky top nav (slanted brand mark, four
   uppercase tabs, RUN picker + STUB tag), chamfered buttons/badges, HUD corner brackets on

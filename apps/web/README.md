@@ -2,8 +2,10 @@
 
 Vue 3 + TypeScript + Vite 单页应用，由 FastAPI 在 `/app/` 下托管构建产物（`dist/`）。
 
-界面采用 **CS2（Counter-Strike 2）风格**：深色战术面板、橙 / 蓝点缀、斜切角按钮与左上角括号标记、等宽数字与
-大写小标题。四个视图共用一条顶部导航与一个 RUN 选择器：
+界面采用 **印花集（Printstream）风格**：珍珠白纸张底 + 黑色油墨线条与黑底反白表头、品红 `#e4007f` 点缀、
+印刷色标条（顶边 CMYK 细带）、角部裁切标记 / 网点半调装饰、等宽数字与小号大写标签。
+
+四个视图共用一条顶部导航与一个 RUN 选择器：
 
 | 视图 | 内容 |
 |---|---|
@@ -15,6 +17,6 @@ Vue 3 + TypeScript + Vite 单页应用，由 FastAPI 在 `/app/` 下托管构建
 - 开发：`npm run dev`（Vite 5173，`/api` 代理到 127.0.0.1:8000）
 - 构建：`npm run build`（`vue-tsc --noEmit && vite build`），产物 `dist/`
 - URL 参数：`?run=<run_id>` 指定运行，`?tab=overview|compare|gallery|reviews` 指定视图
-- 调色板与组件样式在 `src/App.vue` 的 `<style>` 顶部 CSS 变量（`--orange`、`--blue`、`--panel` 等）
+- 调色板与组件样式在 `src/App.vue` 的 `<style>` 顶部 CSS 变量（`--ink`、`--accent`、`--bg`、`--line` 等）
 
 评分重点仍在评测协议、KC-1 与证据链；前端只负责把产物呈现出来。
