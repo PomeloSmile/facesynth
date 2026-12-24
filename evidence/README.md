@@ -215,6 +215,7 @@
 | E5-S11 | `E5_github_pr11.png` | PR #11 页面（+345/−2、1 commit、6 files、2 checks passed、merge 386e3f8） | M3 | 关键改动经 PR 与 CI 后合并 |
 | E6-S15 | `E6_github_ci_pr11.png` | Actions run 51608496037（PR 触发，success） | M3 | CI 真实执行并通过 |
 | E6-S16 | `E6_github_release_v030.png` | Release v0.3.0 页面与说明 | M4 | 交付版本已发布 |
+| E6-S15 | `E6_github_ci_modelsmoke.png` | Actions run 51617648682（model-smoke，48s，success） | M3 | 真实模型推理接线在 CI 上验证通过 |
 | E6-S14 | `../docs/ui-preview/overview-digiface1200.png`、`overview-casia500.png`、`overview-orl40.png` | 评测总览（指标卡、切片表、1:N） | M3/M4 | 真实结果可在页面查看 |
 | E6-S13 | `../docs/ui-preview/gallery-digiface1200.png`、`gallery-casia500.png`、`gallery-orl40.png` | 误判画廊（FA/FR 对、分数、阈值、复核按钮） | M3/M4 | 误判可逐对复核 |
 | E4-S08/S09/S10 | 待使用者截图（WorkBuddy 对话界面 + `evidence/ai-collaboration.md` 页面） | AI 提示词、回复、人的判断 | 全程 | AI 建议经测试/数据核验 |

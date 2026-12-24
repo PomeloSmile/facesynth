@@ -14,6 +14,8 @@
   - `orl-40-r100`：τ=0.195580，FAR 0% / FRR 0% / AUC 1.0，1:N 未知误识 9.17%（R50 17.50%）。
 - **CI 真模型任务**：新增 `.github/workflows/model-smoke.yml`（workflow_dispatch + push paths 触发）与 `scripts/model_smoke.py`（两张程序化纹理图走真实 ONNX 推理，校验 512 维/L2 归一/确定性/有限值/sha256；**只证明推理接线，不声称精度**）。本机对 R50 与 R100 均输出 `model-smoke OK ... dim=512 norm=1.000000 deterministic=True`。
 - **测试**：`pytest` 137 passed；ruff/format 通过；`npm run build` 不变。
+- **CI 实测（2026-12-24 23:45 +08:00，commit 62609ab）**：`ci` run 51617648545 success（python：ruff + pytest 137；web：npm ci + build）；`model-smoke` run 51617648682 success（48s；日志 `models/buffalo_l/w600k_r50.onnx: OK`、`model-smoke OK: model_id=arcface_r50 dim=512 norm=1.000000 deterministic=True finite=True cosine(p0,p1)=0.9474`）；截图 `evidence/screenshots/E6_github_ci_modelsmoke.png`。README/CHANGELOG 已记录。
+- **GitHub 网页截图补拍**：2026-12-24 23:25–23:30 网关于该时段可访问 github.com，已补 6 张（仓库首页、Milestones、Issues、PR #11、CI（PR 触发）、Release v0.3.0）+ model-smoke 运行页 1 张；清单见 `evidence/README.md` §8。S08/S09/S10（AI 对话与决策记录页）仍需在 WorkBuddy 界面自行截取。
 
 ## 0-a-3. 合成样本首次实测：DigiFace-1M via OpenXLab（run `digiface-1200`，2026-12-24 晚）
 
