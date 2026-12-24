@@ -15,6 +15,7 @@ from .dataset.manifest import ManifestError, load_manifest
 from .dataset.stub import make_stub_dataset
 from .domain.calibration import CalibrationError
 from .eval.runner import run_verification
+from .eval.sweep import DEFAULT_MARGINS, render_sweep_table, run_margin_sweep
 from .ml.arcface import ModelFileError
 from .ml.factory import SUPPORTED_MODELS, create_embedder
 
@@ -218,6 +219,32 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sweep_margin(args: argparse.Namespace) -> int:
+    if args.run_dir:
+        run_dir = Path(args.run_dir)
+    elif args.run_id:
+        run_dir = Path("artifacts/runs") / args.run_id
+    else:
+        print("specify --run-id or --run-dir", file=sys.stderr)
+        return 2
+    try:
+        payload = run_margin_sweep(
+            run_dir,
+            manifest_path=args.manifest,
+            margins=args.margins,
+            out_name=args.out,
+        )
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"margin sweep failed: {exc}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        for line in render_sweep_table(payload):
+            print(line)
+    return 0
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     try:
         import uvicorn
@@ -319,6 +346,24 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     serve.set_defaults(func=_cmd_serve)
+
+    sweep = subparsers.add_parser(
+        "sweep-margin",
+        help="recompute 1:N identification over a margin grid from stored embeddings (no re-embedding)",
+    )
+    sweep.add_argument("--run-id", default=None, help="run under artifacts/runs/<run-id>")
+    sweep.add_argument(
+        "--run-dir", default=None, help="explicit run directory (overrides --run-id)"
+    )
+    sweep.add_argument(
+        "--manifest", default=None, help="manifest path override (default: run.json manifest_path)"
+    )
+    sweep.add_argument("--margins", nargs="+", type=float, default=list(DEFAULT_MARGINS))
+    sweep.add_argument(
+        "--out", default="margin_sweep.json", help="output file name inside the run dir"
+    )
+    sweep.add_argument("--json", action="store_true", help="print JSON payload instead of a table")
+    sweep.set_defaults(func=_cmd_sweep_margin)
 
     version = subparsers.add_parser("version", help="print version")
     version.set_defaults(func=_cmd_version)
