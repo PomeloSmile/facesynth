@@ -6,6 +6,15 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
 ## [Unreleased]
 
 ### Added
+- Word report generated from `docs/report-chapters.md` in the layout of
+  `E:/ShiXun/deeplearn/实训报告模板.doc` (cover + 目录 + 一 时间 … 七 指导教师评阅):
+  `docs/实训报告_基于深度学习的人脸识别系统.docx` (14 tables, 5 embedded UI/GitHub
+  screenshots, section 五 > 1500 Chinese characters). Reproducible via
+  `python scripts/build_report_docx.py` (needs `python-docx`).
+- GitHub publication: repo `PomeloSmile/facesynth` (public, main), 4 milestones, 10 issues,
+  PR #11 merged (`386e3f8`, CI run 51608496037 green), release `v0.3.0`; machine-readable
+  snapshot in `evidence/github-state.md`; AI collaboration log in
+  `evidence/ai-collaboration.md`.
 - `sweep-margin` CLI subcommand (`eval/sweep.py`): recomputes 1:N identification over a
   margin grid from a completed run's stored embeddings and frozen tau/delta (no re-embedding),
   writes `margin_sweep.json` next to the run artifacts; 5 new unit tests (125 total).

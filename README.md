@@ -5,7 +5,7 @@
 > 文档版本：v1.2（2026-12-23）  
 > 代码状态：v0.2.2（**真实公开人脸数据集优先** + ArcFace 推理 + 切片/1:N + API/UI；已完成 ORL 真实人脸首次实测）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
 > 仓库地址：`https://github.com/PomeloSmile/facesynth`  
-> 配套文档：[操作手册](docs/operating-manual.md) · [数据集来源](docs/dataset-sources.md) · [亚洲人脸数据方案](docs/asian-dataset-design.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [项目真实性证据清单](evidence/README.md) · [原理与行动清单](docs/principles-and-action-guide.md)
+> 配套文档：[操作手册](docs/operating-manual.md) · [数据集来源](docs/dataset-sources.md) · [亚洲人脸数据方案](docs/asian-dataset-design.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [实训报告 Word（按模板排版）](docs/实训报告_基于深度学习的人脸识别系统.docx) · [项目真实性证据清单](evidence/README.md) · [AI 协作决策记录](evidence/ai-collaboration.md) · [GitHub 状态快照](evidence/github-state.md) · [原理与行动清单](docs/principles-and-action-guide.md)
 
 ## 0. 先看结论
 
