@@ -33,6 +33,7 @@ class ArcFaceOnnxEmbedder:
     model_id = "arcface_r50"
     dim = 512
     input_size = ARCFACE_INPUT_SIZE
+    note = "InsightFace ArcFace R50 (w600k_r50.onnx); inference only, no training"
 
     def __init__(
         self,
@@ -41,11 +42,17 @@ class ArcFaceOnnxEmbedder:
         detector: str = "auto",
         expected_sha256: str | None = None,
         provider: str = "CPUExecutionProvider",
+        model_id: str | None = None,
+        note: str | None = None,
     ) -> None:
         self.model_path = Path(model_path)
         self.detector = detector
         self.provider = provider
         self.crop_methods: dict[str, str] = {}
+        if model_id:
+            self.model_id = model_id
+        if note:
+            self.note = note
         try:
             import numpy as np  # noqa: F401
             import onnxruntime as ort  # type: ignore[import-not-found]
@@ -89,7 +96,7 @@ class ArcFaceOnnxEmbedder:
             "provider": self.provider,
             "detector": self.detector,
             "preprocess": "RGB, 112x112, (x-127.5)/127.5, NCHW float32, L2-normalised",
-            "note": "InsightFace ArcFace R50 (w600k_r50.onnx); inference only, no training",
+            "note": self.note,
         }
 
     def _run(self, batch: Sequence[Any]) -> list[tuple[float, ...]]:

@@ -6,6 +6,23 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
 ## [Unreleased]
 
 ### Added
+- Stress-240 degraded-probe evaluation: `dataset/stress.py` (8 deterministic degradations
+  of each test identity's median image), `eval/stress.py` (frozen tau/delta, gallery-max and
+  single-template 1:1 figures, excluding the probe's source image), CLI `stress` subcommand
+  writing `stress.json`; 12 unit tests. digiface-1200: single-template FRR 10.00% baseline ->
+  lowres 33.33%, jpeg/noise/rotate 23.33%, blur 20.00%, occlusion 13.33%; mean drop order
+  lowres -0.168 > jpeg -0.127 > noise -0.108 > blur -0.065 > rotate -0.061 > occlusion
+  -0.058 > dark -0.011 > bright -0.002.
+- Second comparison backbone `arcface_r100` (GlintR100, 260,665,334 B, sha256 4ab1d643...):
+  `scripts/fetch_glintr100.py`, `models.lock.json.comparison_models`, factory alias.
+  digiface-1200-r100: tau=0.315504, test FAR 1.44% / FRR 5.00%, AUC 0.9947, EER 3.43%,
+  TAR@FAR=1% 94.14%, 1:N Rank-1 95.76%, unknown false-ID 18.33%; orl-40-r100: tau=0.195580,
+  FAR 0% / FRR 0%, unknown false-ID 9.17% (R50 17.50%).
+- `model-smoke` GitHub Actions workflow + `scripts/model_smoke.py`: downloads official
+  buffalo_l, verifies sha256, embeds two procedural textures through the real ONNX model
+  (wiring only; no dataset, no accuracy claim).
+- Evidence screenshots captured from the GitHub web UI: repo home, milestones, issues,
+  PR #11, CI run, release v0.3.0 (`evidence/screenshots/E*.png`).
 - Word report generated from `docs/report-chapters.md` in the layout of
   `E:/ShiXun/deeplearn/实训报告模板.doc` (cover + 目录 + 一 时间 … 七 指导教师评阅):
   `docs/实训报告_基于深度学习的人脸识别系统.docx` (14 tables, 5 embedded UI/GitHub

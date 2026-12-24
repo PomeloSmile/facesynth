@@ -1,0 +1,45 @@
+name: model-smoke
+
+# Real-model wiring smoke test: downloads the official InsightFace buffalo_l weights
+# from the public GitHub release, verifies sha256, then embeds two procedural
+# textures through facesynth.ml.factory. No dataset and no accuracy claim: this job
+# only proves that onnxruntime + preprocessing + model loading work in CI.
+# It is not a required check for PRs (weights download depends on the runner's network).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/facesynth/ml/**"
+      - "scripts/model_smoke.py"
+      - ".github/workflows/model-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  real-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install runtime deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[ml]"
+      - name: Fetch buffalo_l weights (official InsightFace release) and verify sha256
+        run: |
+          mkdir -p models/buffalo_l
+          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/buffalo_l.zip \
+            https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip
+          unzip -o -j /tmp/buffalo_l.zip w600k_r50.onnx -d models/buffalo_l
+          echo "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43  models/buffalo_l/w600k_r50.onnx" | sha256sum -c -
+      - name: Real-model smoke (wiring only; no dataset, no accuracy claim)
+        run: |
+          python scripts/model_smoke.py \
+            --expected-sha256 4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43

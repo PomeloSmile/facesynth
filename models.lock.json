@@ -7,5 +7,19 @@
   "fetched_at": "2026-12-23T15:05:49Z",
   "license_note": "InsightFace buffalo_l weights are released for non-commercial research.",
   "original_url": "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip",
-  "note": "Downloaded from a ModelScope mirror (github.com was blocked in the session); SHA256 matches InsightFace buffalo_l w600k_r50.onnx."
+  "note": "Downloaded from a ModelScope mirror (github.com was blocked in the session); SHA256 matches InsightFace buffalo_l w600k_r50.onnx.",
+  "comparison_models": [
+    {
+      "model_id": "arcface_r100",
+      "alias": "glintr100",
+      "file": "models/glintr100/glintr100.onnx",
+      "sha256": "4ab1d6435d639628a6f3e5008dd4f929edf4c4124b1a7169e1048f9fef534cdf",
+      "size_bytes": 260665334,
+      "source_url": "https://modelscope.cn/api/v1/models/libfishopen/insightface/repo?Revision=master&FilePath=glintr100.onnx",
+      "original_url": "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip",
+      "fetched_at": "2026-12-24T15:24:00Z",
+      "license_note": "InsightFace glintr100 weights, non-commercial research use.",
+      "note": "ResNet100 trained on Glint360K, 512-d, 112x112, same ArcFace preprocessing as w600k_r50; second comparison backbone (script: scripts/fetch_glintr100.py)"
+    }
+  ]
 }

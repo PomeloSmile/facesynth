@@ -4,6 +4,17 @@
 > 对应版本：v0.2.2（任务书里程碑 M2–M3 的初始完整版；KC-1 已在 v0.1.0 落地）  
 > 原则：stub 管线只验证工程链路，**不得**把它的指标写进报告第 6 章。真实数据/模型的运行数字以 `artifacts/runs/<run_id>/metrics.json` 为准。
 
+## 0-a-4. Stress-240 退化因子、第二对比模型与 CI 真模型冒烟（2026-12-24 深夜）
+
+- **Stress-240**：新增 `dataset/stress.py`（8 个确定性退化：blur/jpeg/dark/bright/occlusion/lowres/rotate/noise；每测试身份取 index=中位的一张原图）与 `eval/stress.py`（对同身份其余原图取 max 作对本人分数、对其他身份取 max 作 top-impostor，阈值沿用 run 的冻结 τ/δ，不重调），CLI `python -m facesynth stress --run-id <id> [--model path] [--factors ...] [--json]`，产物 `artifacts/runs/<run_id>/stress.json` + `stress_probes/<factor>/*.png`（按 run 目录 artifact 忽略，不入 Git）。新增 `tests/unit/test_stress.py` 12 条测试（退化确定性/尺寸/异常因子、生成计数与 calib 跳过、冻结阈值三态、排除源图、baseline）。
+  - digiface-1200（30 身份×8=240 探针）：基线 gallery-max 0.6902 / 单模板 0.4990，单模板 FRR 10.00%；退化后单模板 FRR：lowres 33.33% > jpeg/noise/rotate 23.33% > blur 20.00% > occlusion 13.33% > dark/bright 10.00%；平均分下降排序 lowres −0.168 > jpeg −0.127 > noise −0.108 > blur −0.065 > rotate −0.061 > occlusion −0.058 > dark −0.011 > bright −0.002。
+  - casia-hf-500（90 身份×8=720 探针）与 orl-40（8×8=64）：同序下降但 FRR 全 0（受控对齐，阈值余量大）。
+- **第二对比模型**：`ml/factory.py` 新增 `arcface_r100`（别名 glintr100），`ArcFaceOnnxEmbedder` 支持 `model_id/note` 覆盖；`scripts/fetch_glintr100.py` 从 ModelScope 拉 glintr100.onnx（260,665,334 B，sha256 4ab1d643…）；`models.lock.json` 增加 `comparison_models`。同协议评测：
+  - `digiface-1200-r100`：τ=0.315504（δ=0.08），测试 FAR 1.44% / FRR 5.00%，AUC 0.9947 / EER 3.43%，TAR@FAR=1% 94.14%，复核 7.82%，1:N Rank-1 95.76%，未知误识 18.33%，耗时 15m56s（R50：1.50%/5.96%、0.9932/3.59%、92.83%、8.72%、94.24%、16.67%、16m05s）——方向一致、幅度 0.1–0.7pp，瓶颈在数据域而非主干容量。
+  - `orl-40-r100`：τ=0.195580，FAR 0% / FRR 0% / AUC 1.0，1:N 未知误识 9.17%（R50 17.50%）。
+- **CI 真模型任务**：新增 `.github/workflows/model-smoke.yml`（workflow_dispatch + push paths 触发）与 `scripts/model_smoke.py`（两张程序化纹理图走真实 ONNX 推理，校验 512 维/L2 归一/确定性/有限值/sha256；**只证明推理接线，不声称精度**）。本机对 R50 与 R100 均输出 `model-smoke OK ... dim=512 norm=1.000000 deterministic=True`。
+- **测试**：`pytest` 137 passed；ruff/format 通过；`npm run build` 不变。
+
 ## 0-a-3. 合成样本首次实测：DigiFace-1M via OpenXLab（run `digiface-1200`，2026-12-24 晚）
 
 题目原话"用合成样本演示匹配及误判"已闭环。数据来自 **OpenXLab 国内镜像**（匿名 + Range，解决校园网封锁 HF/Azure）：

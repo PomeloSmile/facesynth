@@ -200,3 +200,21 @@
 | 图 C-18 | `E6-v02-gallery-YYYYMMDD.png` | E6-S18 | 【】 | 误判画廊（FA/FR/复核按钮） | M3（v0.2） | 【】 |
 | 图 C-19 | `E4-v02-import-YYYYMMDD.png` | E4-S19 | 【】 | `facesynth datasets` / `import` 终端输出（SynthFaces 亚洲预设） | M3（v0.2） | 【】 |
 | 图 C-20 | `E5-v02-pr-YYYYMMDD.png` | E5-S20 | 【】 | v0.2 功能 PR 与 CI（108 tests） | M3（v0.2） | 【】 |
+
+
+## 8. 已拍摄截图清单（2026-12-24 实际归档）
+
+> 说明：GitHub 网页在 2026-12-24 23:25–23:30 可访问，批量截了 6 张；S08/S09（AI 对话）与 S10（决策记录页）需使用者在 WorkBuddy 界面自行截取；S13/S14 用 `docs/ui-preview/` 的页面截图（已随库提交）。
+
+| 证据 | 文件（本目录 `screenshots/`） | 内容 | 证明的进度 | 结论 |
+|---|---|---|---|---|
+| E1-S01 | `E1_github_repo_home.png` | GitHub 仓库首页（README 顶部、目录、About） | M1/M4 | 仓库 `PomeloSmile/facesynth` 公开，代码与文档已推送 |
+| E2-S03/S04 | 截图对应 GitHub 上 `docs/overall-design.md`、`docs/detailed-design.md` | 若需 GitHub 渲染页可在能访问时另截；本地文件已入库 | M2 | 设计先于编码入库 |
+| E3-S06 | `E2_github_milestones.png` | 4 个 Milestones 的 open/closed issue 数 | M1–M4 | 里程碑与 issue 状态可追踪 |
+| E3-S06 | `E3_github_issues.png` | 10 条 Issue（8 closed、2 open：证据与增强项） | M1–M4 | 进度如实记录，未完成项明确挂在 #9/#10 |
+| E5-S11 | `E5_github_pr11.png` | PR #11 页面（+345/−2、1 commit、6 files、2 checks passed、merge 386e3f8） | M3 | 关键改动经 PR 与 CI 后合并 |
+| E6-S15 | `E6_github_ci_pr11.png` | Actions run 51608496037（PR 触发，success） | M3 | CI 真实执行并通过 |
+| E6-S16 | `E6_github_release_v030.png` | Release v0.3.0 页面与说明 | M4 | 交付版本已发布 |
+| E6-S14 | `../docs/ui-preview/overview-digiface1200.png`、`overview-casia500.png`、`overview-orl40.png` | 评测总览（指标卡、切片表、1:N） | M3/M4 | 真实结果可在页面查看 |
+| E6-S13 | `../docs/ui-preview/gallery-digiface1200.png`、`gallery-casia500.png`、`gallery-orl40.png` | 误判画廊（FA/FR 对、分数、阈值、复核按钮） | M3/M4 | 误判可逐对复核 |
+| E4-S08/S09/S10 | 待使用者截图（WorkBuddy 对话界面 + `evidence/ai-collaboration.md` 页面） | AI 提示词、回复、人的判断 | 全程 | AI 建议经测试/数据核验 |

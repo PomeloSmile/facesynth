@@ -12,9 +12,13 @@ from . import __version__
 from .config import current_git_commit
 from .dataset.builders import DatasetImportError, describe_sources, import_dataset
 from .dataset.manifest import ManifestError, load_manifest
+from .dataset.stress import FACTORS as STRESS_FACTORS
+from .dataset.stress import generate_stress
 from .dataset.stub import make_stub_dataset
 from .domain.calibration import CalibrationError
+from .eval.artifacts import load_embeddings
 from .eval.runner import run_verification
+from .eval.stress import evaluate_stress, render_stress_table
 from .eval.sweep import DEFAULT_MARGINS, render_sweep_table, run_margin_sweep
 from .ml.arcface import ModelFileError
 from .ml.factory import SUPPORTED_MODELS, create_embedder
@@ -245,6 +249,71 @@ def _cmd_sweep_margin(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_stress(args: argparse.Namespace) -> int:
+    if args.run_dir:
+        run_dir = Path(args.run_dir)
+    elif args.run_id:
+        run_dir = Path("artifacts/runs") / args.run_id
+    else:
+        print("specify --run-id or --run-dir", file=sys.stderr)
+        return 2
+    try:
+        run_meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+        calibration = json.loads((run_dir / "calibration.json").read_text(encoding="utf-8"))
+        manifest = load_manifest(Path(args.manifest or run_meta["manifest_path"]))
+        data_root = Path(args.data_root or run_meta["data_root"])
+        embeddings = load_embeddings(run_dir)
+    except (OSError, KeyError, ValueError, ManifestError) as exc:
+        print(f"stress evaluation failed: {exc}", file=sys.stderr)
+        return 1
+
+    run_model = run_meta.get("model") or {}
+    model = args.model or run_model.get("model_id") or "arcface_r50"
+    detector = args.detector or run_model.get("detector") or "auto"
+    probes_dir = Path(args.probes_dir) if args.probes_dir else run_dir / "stress_probes"
+    try:
+        probe_index = generate_stress(
+            manifest, data_root, probes_dir, factors=tuple(args.factors), seed=args.seed
+        )
+        embedder = create_embedder(model, args.model_path, detector=detector)
+        paths = [probes_dir / probe["path"] for probe in probe_index["probes"]]
+        vectors = embedder.embed_files(paths)
+        probe_vectors = {
+            probe["image_id"]: vector
+            for probe, vector in zip(probe_index["probes"], vectors, strict=True)
+        }
+        payload = evaluate_stress(
+            manifest,
+            embeddings,
+            probe_vectors,
+            probe_index["probes"],
+            tau=float(calibration["tau"]),
+            delta=float(calibration.get("delta", 0.0)),
+        )
+    except (ValueError, KeyError, OSError, ModelFileError, RuntimeError) as exc:
+        print(f"stress evaluation failed: {exc}", file=sys.stderr)
+        return 1
+
+    payload["run_id"] = run_meta.get("run_id", run_dir.name)
+    payload["manifest_sha256"] = manifest.get("manifest_sha256")
+    payload["model"] = {
+        "model_id": getattr(embedder, "model_id", model),
+        "model_sha256": getattr(embedder, "model_sha256", None),
+        "detector": detector,
+    }
+    out_path = run_dir / args.out
+    out_path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        for line in render_stress_table(payload):
+            print(line)
+        print(f"written: {out_path}")
+    return 0
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     try:
         import uvicorn
@@ -312,9 +381,9 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument(
         "--model",
         default="auto",
-        help="stub | arcface_r50 | auto (stub for stub-mini, else arcface)",
+        help="stub | arcface_r50 | arcface_r100 (glintr100) | auto (stub for stub-mini, else arcface)",
     )
-    evaluate.add_argument("--model-path", default=None, help="path to w600k_r50.onnx")
+    evaluate.add_argument("--model-path", default=None, help="path to the onnx file to load")
     evaluate.add_argument(
         "--detector",
         default="auto",
@@ -364,6 +433,37 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sweep.add_argument("--json", action="store_true", help="print JSON payload instead of a table")
     sweep.set_defaults(func=_cmd_sweep_margin)
+
+    stress = subparsers.add_parser(
+        "stress",
+        help="generate Stress probes (8 degradations) and score them against the run's original gallery",
+    )
+    stress.add_argument("--run-id", default=None, help="run under artifacts/runs/<run-id>")
+    stress.add_argument(
+        "--run-dir", default=None, help="explicit run directory (overrides --run-id)"
+    )
+    stress.add_argument("--manifest", default=None, help="manifest path override")
+    stress.add_argument("--data-root", default=None, help="data root override")
+    stress.add_argument(
+        "--model", default=None, help="embedder for probes (default: run.json model_id)"
+    )
+    stress.add_argument("--model-path", default=None, help="path to the onnx file to load")
+    stress.add_argument(
+        "--detector",
+        default=None,
+        choices=["auto", "center", "none"],
+        help="face crop before embedding (default: run.json detector)",
+    )
+    stress.add_argument(
+        "--probes-dir",
+        default=None,
+        help="where degraded probes are written (run_dir/stress_probes)",
+    )
+    stress.add_argument("--factors", nargs="+", default=list(STRESS_FACTORS))
+    stress.add_argument("--seed", type=int, default=20261012)
+    stress.add_argument("--out", default="stress.json", help="output file name inside the run dir")
+    stress.add_argument("--json", action="store_true", help="print JSON payload instead of a table")
+    stress.set_defaults(func=_cmd_stress)
 
     version = subparsers.add_parser("version", help="print version")
     version.set_defaults(func=_cmd_version)
