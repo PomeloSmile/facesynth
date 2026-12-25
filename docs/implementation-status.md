@@ -1,8 +1,28 @@
-# 实现状态（v0.2.2：真实人脸数据集优先 + ORL 真实实测）
+# 实现状态（v1.0.0：交付版）
 
-> 更新：2026-12-23  
-> 对应版本：v0.2.2（任务书里程碑 M2–M3 的初始完整版；KC-1 已在 v0.1.0 落地）  
+> 更新：2026-12-25  
+> 对应版本：v1.0.0（课程实训交付版；v0.3.0 为 M3 里程碑，v1.0.0 补齐交付文档与复跑记录）  
 > 原则：stub 管线只验证工程链路，**不得**把它的指标写进报告第 6 章。真实数据/模型的运行数字以 `artifacts/runs/<run_id>/metrics.json` 为准。
+
+## 0-a-7. v1.0.0 交付补全（2026-12-25）
+
+任务书新增要求（AI 工具/智能体/大模型选择、人机分工、项目管理、系统设计、开发管理、质量控制、项目交付、现场答辩验证）逐项补齐，全部有仓库内材料：
+
+| 项目 | 交付物 | 说明 |
+|---|---|---|
+| 进度与偏差 | `docs/progress.md` | M1–M4 计划（任务书模板 10.12–10.23）vs 实际（2026-12-22～12-25）、偏差、阻碍与应对、剩余人工项 |
+| 代码审查与质量 | `docs/code-review.md` | 12 项审查清单、6 个发现并修复的问题、40+ 异常用例清单、137 条回归、结果回算表、局限 |
+| 看板 | `docs/board.md` | Todo / In progress / Done 三列镜像；GitHub Projects 由 `scripts/sync_github_finalize.py` 在可达时创建 |
+| 设计精简版与差异 | `docs/overall-design-brief.md`、`docs/detailed-design-brief.md`、`docs/design-vs-implementation.md` | 计划 vs 实现逐条对齐（SCRFD、ECharts、DuckDB、8 表、跨家族模型等未实现项如实登记） |
+| 答辩准备 | `docs/defense-prep.md` | 现场答辩 5 问成稿 + 现场改需求演练（target-far 0.001 重跑 8.6 s，τ 0.277389→0.428324；margin 0.15 使 ORL 未知误识 17.50%→1.67%） |
+| AI 工具/模型 | `evidence/ai-collaboration.md` §0-A/B/C；报告表 15 | 实际模型 **DeepSeek-V4.1-Flash**；工具四维对比（含成本/耗时）；智能体职责/权限/人工审批；未做双模型同题横评如实说明 |
+| 版本与复跑 | 标签 `v1.0.0`；`evidence/replay-v1.0.0.txt` | 全新目录克隆、新建 venv 安装 `.[ml]`、复制公开数据与权重后复跑 `casia-hf-mini`，τ/δ/FAR/FRR/AUC/EER 与 2026-12-23 入库 run 完全一致（`ALL_EQUAL = True`） |
+| 报告更新 | `docs/实训报告_基于深度学习的人脸识别系统.docx` | 测试数 125→137、表 15 模型名、新增表 17–20（偏差/质量控制/交付/答辩）、修正“第二主干与 Stress-240 未完成”的过时表述 |
+| 同步脚本 | `scripts/sync_github_finalize.py` | 网络可达时：关闭 #10、评论 #9、PR #11 追加作者审查意见、更新里程碑 due date 并关闭 M1–M3、创建 Projects 看板、发布 Release v1.0.0 |
+
+**演练新增运行**：`casia-hf-mini-far0001`（target-far 0.001，τ=0.428324，8.6 s）、`casia-hf-mini-margin015`（margin 0.15）。两者产物在 `artifacts/runs/`（不入 Git）。
+
+**仍待人工**：S08/S09 两张对话截图（`evidence/screenshots/E4_ai_design_S08.png`、`E4_ai_test_S09.png`）；报告封面姓名/学号与本机 CPU/内存 3 处占位；若要求两工具各真实使用一次，需在 VS Code + CodeBuddy 补跑一轮（当前方案 B 未实际调用，已在报告如实说明）。
 
 ## 0-a-6. 前端界面改为「印花集（Printstream）」风格（2026-12-25 00:22，替换 CS2 深色版）
 

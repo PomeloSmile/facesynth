@@ -1005,18 +1005,18 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "Issue",
-                "共 10 条（#1–#10）：#1–#8 与 #10（R100/Stress-240/CI 真模型）已完成关闭；#9 跟踪证据与报告收尾",
+                "共 10 条（#1–#10）：#1–#8 已关闭；#10 增强项（R100/Stress-240/CI 真模型）已完成入库，关闭由同步脚本执行；#9 跟踪证据与报告收尾",
             ],
             [
                 "Pull Request",
-                "#11 feat/margin-sweep-cli → main，1 提交、6 文件、+345/−2，已合并（386e3f8）；补审查清单评论（docs/code-review.md）",
+                "#11 feat/margin-sweep-cli → main，1 提交、6 文件、+345/−2，已合并（386e3f8）；审查清单见 docs/code-review.md",
             ],
-            ["看板", "docs/board.md（Todo / In progress / Done 三列）与 GitHub Projects 同步"],
+            ["看板", "docs/board.md（Todo / In progress / Done 三列镜像）；GitHub Projects 由同步脚本创建"],
             [
                 "CI",
                 "全部 success：ruff、pytest（137 条）、npm build；另有 model-smoke 工作流跑真实 ONNX 推理校验（不声称精度）",
             ],
-            ["Release", "v0.3.0（M3 里程碑版）；v1.0.0（M4 交付版）"],
+            ["Release", "v0.3.0 已发布（M3）；v1.0.0 为交付标签（M4，本地已打，Release 随同步脚本发布）"],
             ["提交信息规范", "feat: / fix: / docs: / test: / style: 前缀；功能走分支 + PR，不直接推 main"],
             ["进度与偏差", "M1–M4 计划 vs 实际、偏差、阻碍与应对见 docs/progress.md"],
         ],
@@ -1230,7 +1230,7 @@ def section_content(doc: Document) -> None:
         doc,
         ["交付项", "内容", "证据"],
         [
-            ["版本标签", "v1.0.0（M4 交付版）；v0.3.0（M3 里程碑版）", "git tag；GitHub Releases"],
+            ["版本标签", "v1.0.0（M4 交付版，本地标签）；v0.3.0（M3 里程碑版，已发布）", "git tag；GitHub Releases"],
             ["全新克隆复跑", "从 v1.0.0 克隆到新目录，按 README 安装并跑 casia-hf-mini，指标与入库 run 一致", "evidence/replay-v1.0.0.txt"],
             ["离线可运行", "CPU-only ONNX Runtime；评测不访问网络；前端构建产物由后端静态托管", "apps/api/facesynth、apps/web/dist"],
             ["可追溯", "run.json 记录 git_commit / manifest_sha256 / model_sha256；报告每个数字标 run_id", "artifacts/runs/*/run.json；报告表 7–13"],
