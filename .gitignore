@@ -47,3 +47,6 @@ artifacts/ui_preview/
 
 # Local design/plot scratch
 *.miora
+
+# Local screenshot staging
+/photo/

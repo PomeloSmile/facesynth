@@ -1313,7 +1313,7 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "E4 AI 使用",
-                "evidence/ai-collaboration.md（§0-A/B/C 工具·智能体·模型）、两次决策记录、S08/S09 对话截图（本人补截）",
+                "evidence/ai-collaboration.md（§0-A/B/C 工具·智能体·模型）、两次决策记录、S08/S09 对话截图（12-26 已归档，图7-2/图7-3）",
                 "全程：AI 建议经过人工判断与验证",
             ],
             [
@@ -1330,6 +1330,25 @@ def section_content(doc: Document) -> None:
         caps="表7-3  项目真实性证据索引（E1–E6）",
         widths=[3.0, 7.0, 7.0],
         font_size=9,
+    )
+    para(
+        doc,
+        "S08/S09 的真实对话截取于 2026-12-26 凌晨（WorkBuddy 对话界面，回执标注“已完成 40s”“已完成 34s”等）：S08 包含"
+        "“需求边界与缺陷判定拆解”“合成数据选型与合规”两轮问答及整理后的两张表；S09 包含“KC-1 实现与测试清单”“指标"
+        "核对与误判定位”两轮问答。分片原图在 evidence/screenshots/ai_dialogue/，完整长图为 evidence/screenshots/"
+        "E4_ai_design_S08.png（1200×8012）与 E4_ai_test_S09.png（1200×8206），正文只嵌入每轮的首屏截图。",
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s08_design_01_defect_boundary_prompt.png",
+        "图7-2  设计环节 AI 对话截图（S08：缺陷判定拆解；完整长图见 E4_ai_design_S08.png）",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s09_test_01_kc1_prompt.png",
+        "图7-3  实现/测试环节 AI 对话截图（S09：KC-1 实现与测试清单；完整长图见 E4_ai_test_S09.png）",
+        width_cm=12.5,
     )
 
     h3(doc, "5. 开发进度：计划与实际偏差")
@@ -1459,8 +1478,8 @@ def section_content(doc: Document) -> None:
                 "本轮实测记录",
             ],
             [
-                "已回填/待人工",
-                "已填：姓名张传宇、学号2023102481、本机 Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB、模型 DeepSeek-V4.1-Flash；待人工：S08/S09 界面截图",
+                "已全部回填",
+                "姓名张传宇、学号2023102481、本机 Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB、模型 DeepSeek-V4.1-Flash；S08/S09 对话截图已于 12-26 归档",
                 "docs/progress.md §5",
             ],
         ],

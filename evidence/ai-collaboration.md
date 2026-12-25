@@ -85,10 +85,10 @@
 | 测试/排错 | 定位 502/证书错误、镜像源切换（ModelScope CASIA、OpenXLab DigiFace）、修诊断 bug | 运行命令并贴回真实输出；核对产物与报告数字；决定是否继续等待/换路 | 对话回执、`artifacts/runs/`（本机，不进 Git）、PR #11 CI |
 | 交付 | 生成报告表格、界面截图、证据清单与命令文档 | 最终确认、课堂答辩解释 | `docs/report-chapters.md`、`evidence/`、GitHub Issues #1–#10 |
 
-## 截图清单（S08 / S09 由你补拍）
+## 截图清单（S08 / S09 已于 2026-12-26 归档）
 
-1. 打开 WorkBuddy 本项目的对话窗口，找到 2026-12-22 的设计需求消息与 AI 的方案回复（以及之后“不要自行生成数据集”的纠正）→ 截图为 `S08_ai_design.png`。
-2. 找到 2026-12-24 晚“现在解决这个功能”及 AI 给出 OpenXLab/DigiFace 方案与实跑结果的对话 → 截图为 `S09_ai_impl_test.png`。
-3. 也可截本文件在预览面板的渲染页作为 `S10_ai_decision_records.png`。
+1. 2026-12-26 归档：`evidence/screenshots/E4_ai_design_S08.png`（设计环节：缺陷判定拆解 + 合成数据选型两轮问答及两张整理表）；分片在 `evidence/screenshots/ai_dialogue/s08_design_*.png`。
+2. 2026-12-26 归档：`evidence/screenshots/E4_ai_test_S09.png`（实现/测试环节：KC-1 实现与测试清单 + digiface-1200 指标核对与误判定位两轮问答）；分片在 `evidence/screenshots/ai_dialogue/s09_test_*.png`。
+3. 决策记录表渲染页：`E4_ai_records_S10.png`（已有）。
 
 > 以上三张截图须包含：工具界面、模型名称（可遮挡账号）、时间、提示词与回复要点；不要用修图或伪造时间。
