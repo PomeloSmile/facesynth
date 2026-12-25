@@ -20,6 +20,10 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
   (DeepSeek-V4.1-Flash) with the no-cross-model-comparison limitation stated explicitly.
 
 ### Changed
+- Report aligned with `实训报告模板.doc`: A4 with 2 cm margins on all sides, template chapter
+  titles (一、实训时间 … 七、指导教师评阅（手写）), dot-numbered 4.1 / 4.1.1 sub-sections, no
+  abstract pages (template has none), TOC still auto-updates; S08/S09 embedded in full as
+  figures 7-2–7-19 (18 screenshots incl. two tables) instead of first-screen excerpts.
 - Report prose humanised (58 body paragraphs, 2026-12-26): rewritten with plainer wording,
   extra function words, fewer mechanical connectives and varied sentence length; all numbers,
   terms, limitations and tables kept unchanged (same numeric token multiset; total text +8.6%).

@@ -50,3 +50,6 @@ artifacts/ui_preview/
 
 # Local screenshot staging
 /photo/
+
+# Local build scratch
+artifacts/tmp/

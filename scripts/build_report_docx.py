@@ -311,10 +311,10 @@ def footer_page_number(section):
 def _setup_page(section) -> None:
     section.page_width = Cm(21.0)
     section.page_height = Cm(29.7)
-    section.top_margin = Cm(2.54)
-    section.bottom_margin = Cm(2.5)
-    section.left_margin = Cm(3.0)
-    section.right_margin = Cm(2.5)
+    section.top_margin = Cm(2.0)
+    section.bottom_margin = Cm(2.0)
+    section.left_margin = Cm(2.0)
+    section.right_margin = Cm(2.0)
     section.header_distance = Cm(1.5)
     section.footer_distance = Cm(1.5)
 
@@ -547,7 +547,7 @@ def section_content(doc: Document) -> None:
     h1(doc, "四、实训内容")
 
     # ---------------- (一) ----------------
-    h2(doc, "（一）选题背景与问题定义")
+    h2(doc, "4.1 选题背景与问题定义")
     para(
         doc,
         "题目 07 的验收表述是“用合成样本演示匹配及误判”。常见的人脸识别演示容易滑向两端：一种是调一个开源库，"
@@ -567,7 +567,7 @@ def section_content(doc: Document) -> None:
     )
 
     # ---------------- (二) ----------------
-    h2(doc, "（二）需求分析")
+    h2(doc, "4.2 需求分析")
     add_table(
         doc,
         ["编号", "功能需求", "验收方式"],
@@ -613,8 +613,8 @@ def section_content(doc: Document) -> None:
     )
 
     # ---------------- (三) ----------------
-    h2(doc, "（三）总体设计")
-    h3(doc, "1. 系统架构")
+    h2(doc, "4.3 总体设计")
+    h3(doc, "4.3.1 系统架构")
     para(
         doc,
         "系统采用单体架构：Python 后端（FastAPI）＋ Vue 3 前端 ＋ SQLite 复核库 ＋ 文件型评测产物（JSON/CSV/NPY）。"
@@ -627,7 +627,7 @@ def section_content(doc: Document) -> None:
         "选择单体的理由是本项目的数据规模很小（最大一次实测 400 个身份、2,000 张图、约 55 万对分数），不需要微服务、"
         "消息队列或向量数据库；单文件 SQLite 与目录型产物让教师在一台电脑上即可复核全部结论。",
     )
-    h3(doc, "2. 技术选型")
+    h3(doc, "4.3.2 技术选型")
     add_table(
         doc,
         ["层", "选型", "主要理由"],
@@ -654,7 +654,7 @@ def section_content(doc: Document) -> None:
         caps="表4-3  技术选型",
         widths=[2.4, 7.0, 7.6],
     )
-    h3(doc, "3. 硬件选型")
+    h3(doc, "4.3.3 硬件选型")
     para(
         doc,
         "本项目实测环境为一台 Windows 11 笔记本：AMD Ryzen 7 6800H 处理器、15.2 GB 可用内存、NVIDIA GeForce RTX 3060 Laptop GPU（6 GB 显存）。为便于复现，本文全部指标均在 CPU 上以 ONNX Runtime 的 CPUExecutionProvider 计算，GPU 未参与评测。"
@@ -702,8 +702,8 @@ def section_content(doc: Document) -> None:
     )
 
     # ---------------- (四) ----------------
-    h2(doc, "（四）详细设计")
-    h3(doc, "1. 数据来源、清洗与划分规则")
+    h2(doc, "4.4 详细设计")
+    h3(doc, "4.4.1 数据来源、清洗与划分规则")
     para(
         doc,
         "项目联网检索并登记了 13 个人脸数据源（含许可与获取方式，主要出处见参考文献[1]、[4]–[7]、[9]、[11]、[12]）。实际用于评测的有三份，均为公开研究数据集，"
@@ -729,7 +729,7 @@ def section_content(doc: Document) -> None:
         "最关键的一条是“划分以身份为单位”：同一个人的全部图片只能出现在标定侧或测试侧，两侧身份若有重叠，"
         "程序直接抛 DatasetSplitError。否则测试集里“见过”的脸会让指标虚高。",
     )
-    h3(doc, "2. 算法流程（八段）")
+    h3(doc, "4.4.2 算法流程（八段）")
     add_table(
         doc,
         ["阶段", "方法", "关键参数 / 失败处置"],
@@ -773,7 +773,7 @@ def section_content(doc: Document) -> None:
         "欺骗缺陷与比对判定。前五类对应质量软标志，最后一类才是相似度与阈值；质量差不等于不是本人，质量好也不保证"
         "不会认错人，这两件事必须分开统计。",
     )
-    h3(doc, "3. 阈值与复检设计")
+    h3(doc, "4.4.3 阈值与复检设计")
     para(
         doc,
         "1:1 判定使用两个阈值：s ≥ τ 接受，s < τ_lo 拒绝，中间为灰区转人工复核，τ_lo = τ − δ。τ 只在标定集上选："
@@ -784,9 +784,9 @@ def section_content(doc: Document) -> None:
     para(
         doc,
         "1:N 识别在 1:1 阈值之外再加 top1 与 top2 的间隔下限 margin：间隔不够就输出“复核/未知”，因为“在 300 人里"
-        "挑最像的一个”会把单对上的误接受概率放大。后文 6.2、6.3 的 margin 扫描就是对这个判断的量化验证。",
+        "挑最像的一个”会把单对上的误接受概率放大。后文 4.6.2、4.6.3 的 margin 扫描就是对这个判断的量化验证。",
     )
-    h3(doc, "4. 关键改动 KC-1：不可绕过的“划分离—标定—复检—冻结”链路")
+    h3(doc, "4.4.4 关键改动 KC-1：不可绕过的“划分离—标定—复检—冻结”链路")
     para(
         doc,
         "KC-1 是把身份隔离划分、标定集选阈值、灰区复检与测试集冻结评估做成一条程序上不可绕过的链路，落在 "
@@ -813,8 +813,8 @@ def section_content(doc: Document) -> None:
     )
 
     # ---------------- (五) ----------------
-    h2(doc, "（五）系统实现与项目管理")
-    h3(doc, "1. 仓库结构与关键命令")
+    h2(doc, "4.5 系统实现与项目管理")
+    h3(doc, "4.5.1 仓库结构与关键命令")
     para(
         doc,
         "仓库 https://github.com/PomeloSmile/facesynth（公开，默认分支 main）采用单仓多目录：apps/api/facesynth 为"
@@ -837,7 +837,7 @@ def section_content(doc: Document) -> None:
         p.paragraph_format.space_after = Pt(0)
         set_run(p.add_run(cmd), ea="Consolas", ascii_font="Consolas", size=9.5)
 
-    h3(doc, "2. Git 工作流、Pull Request 与 CI")
+    h3(doc, "4.5.2 Git 工作流、Pull Request 与 CI")
     para(
         doc,
         "版本管理使用 main 保护 + 特性分支 + Pull Request：功能在 feat/* 分支提交，提交信息用 feat/fix/docs/test 前缀，"
@@ -849,8 +849,8 @@ def section_content(doc: Document) -> None:
     )
 
     # ---------------- (六) ----------------
-    h2(doc, "（六）测试与结果分析")
-    h3(doc, "1. 实验设置")
+    h2(doc, "4.6 测试与结果分析")
+    h3(doc, "4.6.1 实验设置")
     add_table(
         doc,
         ["项", "内容"],
@@ -873,7 +873,7 @@ def section_content(doc: Document) -> None:
         widths=[2.6, 14.4],
     )
 
-    h3(doc, "2. 合成样本：DigiFace-1M（run digiface-1200）")
+    h3(doc, "4.6.2 合成样本：DigiFace-1M（run digiface-1200）")
     para(
         doc,
         "这是直接对应题目“用合成样本演示匹配及误判”的一次运行。标定集 70 个身份（4,620 对同人 / 347,760 对异人）"
@@ -951,7 +951,7 @@ def section_content(doc: Document) -> None:
         "“宁可多复核”的代价比真实受控数据更明显（margin 到 0.20 时未知误识降为 0，但已知识别率只剩 61.21%）。",
     )
 
-    h3(doc, "3. 真实亚洲人脸：CASIA-FaceV5（run casia-hf-500）")
+    h3(doc, "4.6.3 真实亚洲人脸：CASIA-FaceV5（run casia-hf-500）")
     para(
         doc,
         "为回答“真实亚洲人脸上怎样”，从 CASIA-FaceV5 镜像抽 300 已知 + 100 未知身份（每身份 5 张基础图，共 2,000 张），"
@@ -998,7 +998,7 @@ def section_content(doc: Document) -> None:
         "图4-4  CASIA-FaceV5 误判画廊：946 对误接受可逐对查看与复核",
     )
 
-    h3(doc, "4. 真实小样本：AT&T/ORL（run orl-40）")
+    h3(doc, "4.6.4 真实小样本：AT&T/ORL（run orl-40）")
     para(
         doc,
         "作为链路验证，用 40 身份 × 10 张灰度的 ORL 库（20 标定 / 8 测试 / 12 未知）跑了一次同协议评测："
@@ -1068,7 +1068,7 @@ def section_content(doc: Document) -> None:
         "数据集直接比较；可比较的是 FAR/FRR 这类与协议绑定的指标。",
     )
 
-    h3(doc, "5. 第二对比主干与 Stress-240 退化因子")
+    h3(doc, "4.6.5 第二对比主干与 Stress-240 退化因子")
     para(
         doc,
         "把主干从 ArcFace R50 换成同族的 GlintR100（ResNet100 / Glint360K，249 MB），在同一清单、同一身份划分、"
@@ -1137,7 +1137,7 @@ def section_content(doc: Document) -> None:
         "只用于定位脆弱因子，不代表真实相机的退化分布。",
     )
 
-    h3(doc, "6. 误判构成与局限")
+    h3(doc, "4.6.6 误判构成与局限")
     para(
         doc,
         "把错误拆开看：合成样本上误接受 942 对、误拒绝 118 对（硬拒 38 + 灰区 80），误接受远多于误拒绝，说明在"
@@ -1155,8 +1155,8 @@ def section_content(doc: Document) -> None:
     )
 
     # ---------------- (七) ----------------
-    h2(doc, "（七）项目管理、GitHub 与 AI 协作")
-    h3(doc, "1. GitHub 上的项目管理现状")
+    h2(doc, "4.7 项目管理、GitHub 与 AI 协作")
+    h3(doc, "4.7.1 GitHub 上的项目管理现状")
     add_table(
         doc,
         ["项", "实际状态（2026-12-25 交付状态）"],
@@ -1209,7 +1209,7 @@ def section_content(doc: Document) -> None:
         width_cm=14.5,
     )
 
-    h3(doc, "2. 两种 AI 协作方案与模型选择")
+    h3(doc, "4.7.2 两种 AI 协作方案与模型选择")
     para(
         doc,
         "工具选择按能力、成本、便利性、适用场景四个维度比较。方案 A 是 WorkBuddy 桌面版对话式助手，可读写本地仓库、"
@@ -1272,7 +1272,7 @@ def section_content(doc: Document) -> None:
         "记录。",
     )
 
-    h3(doc, "3. 两次 AI 决策记录")
+    h3(doc, "4.7.3 两次 AI 决策记录")
     para(
         doc,
         "决策记录 1（设计环节，AI-01，2026-12-22）：任务是把任务书要求落成方案。AI 提出四件事：把“缺陷判定”拆成"
@@ -1296,7 +1296,7 @@ def section_content(doc: Document) -> None:
         "ruff、以及 CI 在 PR #11 上为绿。",
     )
 
-    h3(doc, "4. 人机分工与项目真实性证据")
+    h3(doc, "4.7.4 人机分工与项目真实性证据")
     para(
         doc,
         "人负责什么：定义问题与边界（不训练主干、不做活体、不接真锁）、决定数据与许可、拍板阈值协议与评价口径、"
@@ -1326,7 +1326,7 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "E4 AI 使用",
-                "evidence/ai-collaboration.md（§0-A/B/C 工具·智能体·模型）、两次决策记录、S08/S09 对话截图（12-26 已归档，图7-2/图7-3）",
+                "evidence/ai-collaboration.md（§0-A/B/C 工具·智能体·模型）、两次决策记录、S08/S09 对话截图（12-26 已归档，完整嵌入图7-2–图7-19）",
                 "全程：AI 建议经过人工判断与验证",
             ],
             [
@@ -1354,17 +1354,113 @@ def section_content(doc: Document) -> None:
     add_figure(
         doc,
         EVID / "ai_dialogue" / "s08_design_01_defect_boundary_prompt.png",
-        "图7-2  设计环节 AI 对话截图（S08：缺陷判定拆解；完整长图见 E4_ai_design_S08.png）",
+        "图7-2  设计环节 S08-1：需求边界与缺陷判定拆解（提示词与开头）",
         width_cm=12.5,
     )
     add_figure(
         doc,
+        EVID / "ai_dialogue" / "s08_design_06_defect_table.png",
+        "图7-3  设计环节 S08-2：六类缺陷判定整理表",
+        width_cm=12.0,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s08_design_02b_defect_boundary_limits.png",
+        "图7-4  设计环节 S08-3：缺陷判定未定参数与一句话总结",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s08_design_03_synthetic_selection_prompt.png",
+        "图7-5  设计环节 S08-4：合成数据选型与合规（提示词）",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s08_design_04_selection_advice.png",
+        "图7-6  设计环节 S08-5：面向 120 身份的选型建议",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s08_design_05_gate_and_conclusion.png",
+        "图7-7  设计环节 S08-6：--allow-real-faces 门控结论",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s08_design_07_dataset_comparison_table.png",
+        "图7-8  设计环节 S08-7：三个数据源对比表（SynthFaces / DigiFace-1M / RFW）",
+        width_cm=12.0,
+    )
+    add_figure(
+        doc,
         EVID / "ai_dialogue" / "s09_test_01_kc1_prompt.png",
-        "图7-3  实现/测试环节 AI 对话截图（S09：KC-1 实现与测试清单；完整长图见 E4_ai_test_S09.png）",
+        "图7-9  实现/测试环节 S09-1：KC-1 实现与测试清单（提示词与开头）",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s09_test_02_kc1_signatures.png",
+        "图7-10  实现/测试环节 S09-2：KC-1 四个核心函数签名",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s09_test_03_kc1_impl_points.png",
+        "图7-11  实现/测试环节 S09-3：KC-1 实现要点",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s09_test_04_unit_test_list.png",
+        "图7-12  实现/测试环节 S09-4：必须写的单元测试清单",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s09_test_05_two_key_tests.png",
+        "图7-13  实现/测试环节 S09-5：冻结阈值与聚类 bootstrap 两条重点测试",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s09_test_06_metric_verify_steps.png",
+        "图7-14  实现/测试环节 S09-6：指标核对四步",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s09_test_07_metrics_prompt.png",
+        "图7-15  实现/测试环节 S09-7：指标核对与误判定位（提示词与开头）",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s09_test_08_metrics_recompute.png",
+        "图7-16  实现/测试环节 S09-8：metrics.json 内部复算",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s09_test_09_slices_identification.png",
+        "图7-17  实现/测试环节 S09-9：slices.json 与 identification.json 自洽核对",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s09_test_10_false_accept_pairs.png",
+        "图7-18  实现/测试环节 S09-10：误接受定位到具体身份对",
+        width_cm=12.5,
+    )
+    add_figure(
+        doc,
+        EVID / "ai_dialogue" / "s09_test_11_cause_and_action.png",
+        "图7-19  实现/测试环节 S09-11：归因与处置",
         width_cm=12.5,
     )
 
-    h3(doc, "5. 开发进度：计划与实际偏差")
+    h3(doc, "4.7.5 开发进度：计划与实际偏差")
     para(
         doc,
         "计划日期按任务书模板（10.12–10.23），实际执行按 Git 提交时间为 2026-12-22 至 2026-12-25，日历整体后移约 10 周，"
@@ -1411,7 +1507,7 @@ def section_content(doc: Document) -> None:
         font_size=9,
     )
 
-    h3(doc, "6. 代码审查、异常测试与结果验证")
+    h3(doc, "4.7.6 代码审查、异常测试与结果验证")
     para(
         doc,
         "质量控制分四层：代码审查（12 项清单，重点盯身份隔离、阈值方向、灰区、聚类 bootstrap、压力评测防泄漏、API 校验、"
@@ -1452,7 +1548,7 @@ def section_content(doc: Document) -> None:
         font_size=8.5,
     )
 
-    h3(doc, "7. 项目交付与可复现性")
+    h3(doc, "4.7.7 项目交付与可复现性")
     para(
         doc,
         "交付版本以标签 v1.0.0 标记（M3 里程碑版为 v0.3.0）。全新复跑在另一个目录从 v1.0.0 克隆仓库，按 README 建虚拟"
@@ -1501,7 +1597,7 @@ def section_content(doc: Document) -> None:
         font_size=8.5,
     )
 
-    h3(doc, "8. 现场答辩验证与改需求演练")
+    h3(doc, "4.7.8 现场答辩验证与改需求演练")
     para(
         doc,
         "针对“现场答辩验证”的 5 个问题，已在 docs/defense-prep.md 写成成稿：① 工具选 WorkBuddy 桌面版（可读写仓库、无额外"
@@ -1611,7 +1707,7 @@ def section_summary(doc: Document) -> None:
         "可复现产物约束自己：每次提交都跑 ruff 和 pytest，产物目录里有 run.json 记录 git_commit 与模型哈希，任何人"
         "（包括两周后的我）都能复算。表达上学会了把“准确率 98.4%”讲成“在 30 个留出身份、1,980 对同人与 62,640 对"
         "异人、目标 FAR=1% 的协议下，FAR 1.50%、FRR 5.96%、灰区复核 8.72%”。不足也写清楚：只在一台 CPU 机器上跑；"
-        "第二主干 GlintR100 与压力因子集 Stress-240 已在后半天补齐（见第六节第 5 小节），仍未做的是跨家族模型"
+        "第二主干 GlintR100 与压力因子集 Stress-240 已在后半天补齐（见 4.6.5 节），仍未做的是跨家族模型"
         "（InceptionResnetV1 / Dlib）与 SCRFD 检测对齐；合成数据没有族裔标注，所以跨族切片这一行仍是空的；没有做"
         "活体检测和真机接入。下一步如果还有时间，我会先补跨家族模型，让“换一个家族的主干差多少”也有数字；"
         "再补一个有族裔标注的合成/真实数据集，把跨族切片填上。",
@@ -1702,10 +1798,6 @@ def main() -> None:
     _setup_page(front)
     _set_page_numbering(front, "upperRoman", 1)
     footer_page_number(front)
-    abstract_cn(doc)
-    page_break(doc)
-    abstract_en(doc)
-    page_break(doc)
     toc_page(doc)
 
     body = doc.add_section(WD_SECTION.NEW_PAGE)

@@ -86,7 +86,7 @@ python -m facesynth eval --manifest data/raw/casia_hf/manifest.json \
 - [ ] 打开 GitHub 仓库首页、PR #11、Actions 最近一次绿、Release v1.0.0。
 - [ ] 打开 `docs/overall-design-brief.md`、`docs/detailed-design-brief.md`（精简版）；完整版备查。
 - [ ] 打开 `docs/progress.md`（进度偏差）、`docs/code-review.md`（审查/异常/回归/验证）、`docs/board.md`（看板）。
-- [x] 打开 `evidence/ai-collaboration.md` 与 S08/S09 截图（已归档：`E4_ai_design_S08.png`、`E4_ai_test_S09.png`，报告图7-2/图7-3）。
+- [x] 打开 `evidence/ai-collaboration.md` 与 S08/S09 截图（已归档：`E4_ai_design_S08.png`、`E4_ai_test_S09.png`，报告图7-2–图7-19，完整 18 张）。
 - [ ] 网页 `python -m facesynth serve --port 8000` → `/app/` 打开 `digiface-1200` 总览与误判画廊。
 - [ ] 终端停在仓库根目录，`git rev-parse --short HEAD` 与 `git tag --points-at HEAD` 可见 `v1.0.0`。
 - [ ] 记住三个数字：`digiface-1200` FAR 1.50% / FRR 5.96% / AUC 0.9932；`casia-hf-500` FAR 0.94% / FRR 0%；`orl-40` 未知误识 17.50%→margin 0.15 后 1.67%。
