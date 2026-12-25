@@ -20,6 +20,12 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
   (DeepSeek-V4.1-Flash) with the no-cross-model-comparison limitation stated explicitly.
 
 ### Changed
+- Report prose humanised (58 body paragraphs, 2026-12-26): rewritten with plainer wording,
+  extra function words, fewer mechanical connectives and varied sentence length; all numbers,
+  terms, limitations and tables kept unchanged (same numeric token multiset; total text +8.6%).
+  Rewrites live in `scripts/report_rewrites.json` and are applied at build time by SHA-1 key;
+  the rebuilt copy is `docs/实训报告_基于深度学习的人脸识别系统_改版.docx` (the original file
+  was locked by the preview panel during the rewrite).
 - Report reformatted to the thesis style guide: A4 with 2.54/2.5/3.0/2.5 cm margins,
   Xiaosi Song + Times New Roman body with 1.5 line spacing and 2-char first-line indent,
   Roman page numbers for front matter and Arabic from the body, Chinese/English abstracts

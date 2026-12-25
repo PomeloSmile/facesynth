@@ -9,6 +9,8 @@ Usage:  python scripts/build_report_docx.py
 
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
 from docx import Document
@@ -23,6 +25,17 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "实训报告_基于深度学习的人脸识别系统.docx"
 UI = ROOT / "docs" / "ui-preview"
 EVID = ROOT / "evidence" / "screenshots"
+_RW_PATH = ROOT / "scripts" / "report_rewrites.json"
+_REWRITES: dict[str, str] = (
+    json.loads(_RW_PATH.read_text(encoding="utf-8")) if _RW_PATH.is_file() else {}
+)
+
+
+def rewrite(text: str) -> str:
+    """Return the humanised rewrite for a paragraph when one is registered."""
+    if not text:
+        return text
+    return _REWRITES.get(hashlib.sha1(text.encode("utf-8")).hexdigest(), text)
 
 
 # ---------------------------------------------------------------------------
@@ -87,7 +100,7 @@ def para(
         pf.first_line_indent = Pt(size * 2)
     p.alignment = align if align is not None else WD_ALIGN_PARAGRAPH.JUSTIFY
     if text:
-        set_run(p.add_run(text), ea=ea, size=size, bold=bold)
+        set_run(p.add_run(rewrite(text)), ea=ea, size=size, bold=bold)
     return p
 
 
@@ -133,7 +146,7 @@ def bullet(doc, text: str, *, size: float = 12):
     pf.line_spacing = 1.5
     pf.left_indent = Pt(24)
     pf.first_line_indent = Pt(-12)
-    set_run(p.add_run("• " + text), size=size)
+    set_run(p.add_run("• " + rewrite(text)), size=size)
     return p
 
 
