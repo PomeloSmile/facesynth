@@ -33,7 +33,7 @@
 | 合成样本实测 | DigiFace-1M（OpenXLab 流式）：`digiface-1200` | #8 / M3 | `artifacts/runs/digiface-1200`、§0-a-3 |
 | 增强项（#10） | Stress-240（8 因子）、第二主干 GlintR100、CI 真模型冒烟（`model-smoke.yml`） | #10 / M3 | `62609ab`、`62609ab` 后 CI run 51617648682 |
 | 关键改动 PR | PR #11 `feat/margin-sweep-cli`：6 文件 +345/−2，CI 绿，合并 `386e3f8` | #11 | `evidence/screenshots/E5_github_pr11*.png` |
-| 发布与交付 | Release `v1.0.0`（v0.3.0 基础上补 v1.0.0 交付版）；全新克隆复跑记录 | #9 / M4 | `evidence/replay-v1.0.0.txt` |
+| 发布与交付 | 本地标签 `v1.0.0`（GitHub Release v1.0.0 待网络可达时由同步脚本发布）；全新克隆复跑记录 | #9 / M4 | `evidence/replay-v1.0.0.txt` |
 
 ## 版本与分支
 

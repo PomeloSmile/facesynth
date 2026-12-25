@@ -22,7 +22,7 @@
 | M1 立项与建仓 | 12-22 ～ 12-23 00:34 | 设计/调研文档（12-22）；首个提交 `a104488`（12-23 00:34，脚手架 + KC-1 核心） | ✅ 完成 | 相对任务书日历晚约 10 周（见 §3）；执行本身 1 天，比计划提前 1 天 |
 | M2 设计与样例 | 12-22 ～ 12-23 01:23 | `docs/overall-design.md`、`docs/detailed-design.md`、`docs/report-chapters.md`、`docs/github-project-research.md`；`58ccae0`、`162d9e7`；stub 管线与 CI | ✅ 完成 | 与 M1 并行，合计 1 天，比计划提前 1 天 |
 | M3 实现与测试 | 12-23 00:34 ～ 12-24 22:51 | 真实数据与 ArcFace（`a279287`、`a853ff8`）；合成样本 DigiFace-1M（`1e7e9e4`）；Stress-240、GlintR100、CI 真模型（`62609ab`）；PR #11 合并（`386e3f8`） | ✅ 完成（Issue #10 的增强项已交付，代码/文档/测试均已入库） | 实际约 2 天 22 小时；其中约 1 天消耗在校园网封锁 HF/Azure 后的换源与下载排障（见 §4） |
-| M4 发布与交付 | 12-24 22:51 ～ 12-25 | Word 报告（`7caa09e`、`ad838ee` 后重生成）；证据截图 E1–E6；`v1.0.0` 标签与 Release；`docs/progress.md`、`docs/code-review.md`、`docs/defense-prep.md`、`docs/board.md`；全新克隆复跑记录 `evidence/replay-v1.0.0.txt` | 🟡 基本完成，剩人工项 | 报告正文与证据已入库；剩 2 张界面截图（S08/S09）与封面 3 项个人信息，需本人操作 |
+| M4 发布与交付 | 12-24 22:51 ～ 12-25 | Word 报告（`7caa09e`、`ad838ee` 后重生成）；证据截图 E1–E6；`v1.0.0` 标签（GitHub Release 待网络可达时同步）；`docs/progress.md`、`docs/code-review.md`、`docs/defense-prep.md`、`docs/board.md`；全新克隆复跑记录 `evidence/replay-v1.0.0.txt` | 🟡 基本完成，剩人工项 | 报告正文与证据已入库；剩 2 张界面截图（S08/S09）与封面 3 项个人信息，需本人操作 |
 
 关键时间线（节选，均为 +08:00）：
 
