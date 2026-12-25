@@ -224,3 +224,23 @@
 | E5-S11 | `E5_github_pr11_files.png` | PR #11 Files changed（6 files、+345/−2） | M3 | 关键改动可逐文件审阅 |
 | E4-S10 | `E4_ai_records_S10.png` | `evidence/ai-collaboration.md` 渲染页（AI-01/AI-02 两次决策记录表） | 全程 | 两次决策链条完整（工具、提示词、判断、核验、提交） |
 | E4-S08/S09 | 待使用者截图（WorkBuddy 对话界面，含提示词与 AI 回复） | AI 对话原文 | 设计 / 实现测试 | 只能由使用者本人从对话界面截取 |
+
+## 9. 2026-12-25 补充材料（对应新任务书要求）
+
+> 任务书新增“AI 工具/智能体/大模型选择、人机分工、项目管理、系统设计、开发管理、质量控制、项目交付、现场答辩验证”。以下为补齐后的材料位置与用途。
+
+| 要求 | 材料 | 说明 |
+|---|---|---|
+| AI 工具选择 | `evidence/ai-collaboration.md` §0-A；报告表 15；`docs/defense-prep.md` Q1 | 能力/成本/便利性/适用场景四维对比；方案 B 未实际调用已如实标注 |
+| AI 智能体选择 | `evidence/ai-collaboration.md` §0-B | 职责、权限、人工审批范围单独成段 |
+| AI 大模型选择 | `evidence/ai-collaboration.md` §0-C；报告表 15 | 实际模型 `DeepSeek-V4.1-Flash`；跨模型同题横评未做（环境仅一个模型），已给替代证据与补做提示词 |
+| 人机分工与人的作用 | 报告第五部分；`docs/defense-prep.md` Q3/Q4 | 含两处“否决 AI 建议”的真实例子（自生成数据、最大阈值方向） |
+| 项目管理（GitHub/Git/Issue/看板/分支/版本） | `docs/board.md`（看板镜像）；`evidence/github-state.md`；`evidence/screenshots/E*.png` | 4 里程碑、10+ Issues、PR #11、main+feat 分支、标签 v0.3.0/v1.0.0；#10 完成状态与看板同步说明见 `docs/board.md` |
+| 系统设计（总体/详细/架构图） | `docs/overall-design-brief.md`（精简版 ~80 行）、`docs/detailed-design-brief.md`（精简版 ~110 行）；完整版两份；`docs/design-vs-implementation.md`（计划 vs 实现差异） | 答辩用精简版，完整版备查；差异逐条列明，不把计划当实现 |
+| 开发管理（里程碑、计划 vs 实际、偏差） | `docs/progress.md`（S07 正式进度记录） | M1–M4 实际日期、偏差、阻碍与应对；日历偏差约 10 周如实说明 |
+| 质量控制（代码审查/异常测试/回归/结果验证） | `docs/code-review.md` | 12 项审查清单、6 个发现并修复的问题、40+ 异常用例清单、137 条回归、结果回算表；PR #11 审查意见网络恢复后由同步脚本追加 |
+| 项目交付（可运行/可复现/可追溯） | `evidence/replay-v1.0.0.txt`（全新目录 clone 复跑日志）、`CHANGELOG.md` `[1.0.0]`、标签 `v1.0.0` | 从标签克隆、按 README 安装并跑 `casia-hf-mini`，指标与入库 run 一致 |
+| 现场答辩 5 问与现场改需求 | `docs/defense-prep.md` | Q1–Q5 成稿；演练 A（target-far 0.01→0.001，8.6 s，τ 0.277389→0.428324）；演练 B（margin 0.05→0.15，ORL 未知误识 17.50%→1.67%）；演练 C（改代码后 pytest 137 条 15 s） |
+| 报告数字更新 | `docs/实训报告_基于深度学习的人脸识别系统.docx` | `125 passed`→`137 passed`；表 15 模型名填 `DeepSeek-V4.1-Flash`；新增进度/审查/交付/答辩小节；仍留姓名、学号、本机 CPU/内存 3 处人工占位 |
+
+**关于旧截图的时效**：`E2_github_milestones.png` 抓取于 12-24 23:25（当时 M3 83%、M4 0%、无 due date）。网络可访问时应用 `scripts/sync_github_finalize.py` 关闭 #10、更新里程碑状态与 due date、给 #9 追加进度评论后重拍；若网络仍不可用，以 `docs/board.md` + `docs/progress.md` + `evidence/github-state.md` 为准，不修改旧图。S08/S09 截图后请保存为 `E4_ai_design_S08.png`、`E4_ai_test_S09.png`。

@@ -3,9 +3,9 @@
 > 任务书题目 07：基于深度学习的人脸识别系统  
 > 任务书给出的可验收成果示例：用合成样本演示匹配及误判  
 > 文档版本：v1.2（2026-12-23）  
-> 代码状态：v0.2.2（**真实公开人脸数据集优先** + ArcFace 推理 + 切片/1:N + API/UI；已完成 ORL 真实人脸首次实测）；已实现内容与运行方式见 [实现状态](docs/implementation-status.md)  
+> 代码状态：v1.0.0（**交付版**：真实公开人脸 + 合成 DigiFace-1M 实测、ArcFace R50/R100、Stress-240、FastAPI + Vue 3 工作台）；实现与运行见 [实现状态](docs/implementation-status.md)；进度偏差见 [进度记录](docs/progress.md)、质量保证见 [代码审查](docs/code-review.md)、答辩稿见 [答辩准备](docs/defense-prep.md)  
 > 仓库地址：`https://github.com/PomeloSmile/facesynth`  
-> 配套文档：[操作手册](docs/operating-manual.md) · [数据集来源](docs/dataset-sources.md) · [亚洲人脸数据方案](docs/asian-dataset-design.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [实训报告 Word（按模板排版）](docs/实训报告_基于深度学习的人脸识别系统.docx) · [项目真实性证据清单](evidence/README.md) · [AI 协作决策记录](evidence/ai-collaboration.md) · [GitHub 状态快照](evidence/github-state.md) · [原理与行动清单](docs/principles-and-action-guide.md)
+> 配套文档：[操作手册](docs/operating-manual.md) · [数据集来源](docs/dataset-sources.md) · [亚洲人脸数据方案](docs/asian-dataset-design.md) · [总体设计](docs/overall-design.md) · [详细设计](docs/detailed-design.md) · [GitHub 同类项目调研](docs/github-project-research.md) · [实训报告结构化章节](docs/report-chapters.md) · [实训报告 Word（按模板排版）](docs/实训报告_基于深度学习的人脸识别系统.docx) · [项目真实性证据清单](evidence/README.md) · [AI 协作决策记录](evidence/ai-collaboration.md) · [GitHub 状态快照](evidence/github-state.md) · [原理与行动清单](docs/principles-and-action-guide.md) · [总体设计精简版](docs/overall-design-brief.md) · [详细设计精简版](docs/detailed-design-brief.md) · [设计实现差异](docs/design-vs-implementation.md) · [进度与偏差](docs/progress.md) · [代码审查](docs/code-review.md) · [看板](docs/board.md) · [答辩准备](docs/defense-prep.md)
 
 ## 0. 先看结论
 
@@ -20,7 +20,7 @@ FaceSynth 是一个可离线运行、可复现的人脸识别演示与评测系�
 
 验收时能看到的直接结果：一条命令导入并校验数据集清单，一条命令跑完评测（1:1 + 民族切片 + 1:N），网页上能选两张图做比对、看误判画廊与复核记录；仓库里有总体设计、详细设计、测试记录、CI 记录、里程碑和 AI 协作记录。
 
-**当前仓库状态（v0.2.2：真实人脸 + 合成样本均实测）**
+**当前仓库状态（v1.0.0：真实人脸 + 合成样本均实测）**
 
 - **数据层**：数据源注册表（12 个源）。真实且可直接导入：Clean & Augmented CASIA-FaceV5（国内走 ModelScope 同名镜像，`casia-hf-500` / `casia-hf-mini`，全部 `asian`）、LFW funneled（`lfw-verify-200` / `lfw-mini`）、RFW（Asian / 四族）、CASIA-FaceV5 原始版、CASIA-WebFace、Asian-Celeb；已登记待布局核验：AgeDB、CelebA；无身份标签仅参考：AFAD、FairFace；**合成**：DigiFace-1M（`digiface-1200`，国内走 OpenXLab 镜像 `scripts/fetch_digiface_openxlab.py`，实测已抽 120 身份 × 12 张，无族裔标注）、SynthFaces（带族裔标注，`synthfaces-asian-40` / `synthfaces-mixed-80`，外网受限尚未下载）、SynthPar-Zero。导入器 4 类（`casia_hf_folder` 只取基础图并记录排除的增强副本数、`identity_folder`、`rfw_dir`、`synthfaces_tar`）；真实人脸必须 `--allow-real-faces`。
 - **算法层**：ArcFace R50 ONNX 推理（`w600k_r50.onnx`，sha256 锁定，`scripts/fetch_models.py` 获取）；可选 OpenCV 4.x Haar 检测/中心裁剪；质量软标志（亮度/模糊/分辨率）。

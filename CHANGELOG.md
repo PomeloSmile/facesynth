@@ -3,6 +3,32 @@
 All notable changes to this project are recorded here.
 Format follows Keep a Changelog; versions follow the milestone tags in the task book.
 
+## [1.0.0] - 2026-12-25
+
+### Added
+- Delivery docs for the new task-book requirements: `docs/progress.md` (M1–M4 plan vs
+  actual, deviations, blockers), `docs/code-review.md` (12-point review checklist, six
+  fixed defects, 40+ negative tests, regression and result-verification tables),
+  `docs/board.md` (Kanban mirror), `docs/defense-prep.md` (five defense answers and a
+  live-change drill), `docs/design-vs-implementation.md`, plus concise
+  `docs/overall-design-brief.md` / `docs/detailed-design-brief.md`.
+- Live-change drill runs: `casia-hf-mini-far0001` (target FAR 0.01 → 0.001: tau
+  0.277389 → 0.428324 in 8.6 s) and `casia-hf-mini-margin015` (margin 0.15); evidence log
+  for a fresh-clone replay from the v1.0.0 tag (`evidence/replay-v1.0.0.txt`).
+- `evidence/ai-collaboration.md` §0-A/B/C: tool comparison (capability, cost, convenience,
+  scenarios), agent responsibilities/permissions/human approval, model selection
+  (DeepSeek-V4.1-Flash) with the no-cross-model-comparison limitation stated explicitly.
+
+### Changed
+- Report builder: test count 125 → 137, model display name filled, limitations and
+  summary updated (R100 / Stress-240 are complete), new tables 17–20 for progress,
+  quality control, delivery and defense preparation.
+- Tooling scripts for final GitHub sync and clone replay.
+
+### Fixed
+- Stale docs claim that Stress-240 / second backbone were unfinished (they shipped in
+  `62609ab`).
+
 ## [Unreleased]
 
 ### Added

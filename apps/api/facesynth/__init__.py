@@ -1,8 +1,9 @@
 """FaceSynth: face recognition demo with real public datasets, calibration and review.
 
-v0.2.2 adds the first real-face evaluation run (AT&T/ORL 40 identities x 10 images,
-ArcFace R50 w600k_r50.onnx, sha256 locked) and the att_orl dataset source; v0.2.1
-made real public datasets the default (CASIA-FaceV5 HF, LFW, RFW, plus ORL).
+v1.0.0 is the course-delivery release: identity-level splits, FAR-calibrated minimum
+threshold, gray-zone review, cluster bootstrap, ArcFace R50/R100 ONNX inference on CPU,
+synthetic (DigiFace-1M) and real (CASIA-FaceV5, AT&T/ORL) evaluations, Stress-240
+degradation probes, FastAPI review service and a Vue 3 four-tab workbench.
 """
 
-__version__ = "0.2.2"
+__version__ = "1.0.0"

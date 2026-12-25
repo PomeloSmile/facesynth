@@ -44,3 +44,6 @@ Thumbs.db
 
 # Local UI preview scratch (tracked previews live in docs/ui-preview)
 artifacts/ui_preview/
+
+# Local design/plot scratch
+*.miora

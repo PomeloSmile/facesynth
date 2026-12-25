@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "facesynth"
-version = "0.2.2"
+version = "1.0.0"
 description = "Synthetic-sample face verification demo with Asian-face datasets, FAR-constrained calibration and gray-zone review"
 readme = "README.md"
 requires-python = ">=3.11"
