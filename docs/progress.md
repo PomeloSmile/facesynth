@@ -22,7 +22,7 @@
 | M1 立项与建仓 | 12-22 ～ 12-23 00:34 | 设计/调研文档（12-22）；首个提交 `a104488`（12-23 00:34，脚手架 + KC-1 核心） | ✅ 完成 | 相对任务书日历晚约 10 周（见 §3）；执行本身 1 天，比计划提前 1 天 |
 | M2 设计与样例 | 12-22 ～ 12-23 01:23 | `docs/overall-design.md`、`docs/detailed-design.md`、`docs/report-chapters.md`、`docs/github-project-research.md`；`58ccae0`、`162d9e7`；stub 管线与 CI | ✅ 完成 | 与 M1 并行，合计 1 天，比计划提前 1 天 |
 | M3 实现与测试 | 12-23 00:34 ～ 12-24 22:51 | 真实数据与 ArcFace（`a279287`、`a853ff8`）；合成样本 DigiFace-1M（`1e7e9e4`）；Stress-240、GlintR100、CI 真模型（`62609ab`）；PR #11 合并（`386e3f8`） | ✅ 完成（Issue #10 的增强项已交付，代码/文档/测试均已入库） | 实际约 2 天 22 小时；其中约 1 天消耗在校园网封锁 HF/Azure 后的换源与下载排障（见 §4） |
-| M4 发布与交付 | 12-24 22:51 ～ 12-25 | Word 报告（`7caa09e`、`ad838ee` 后重生成）；证据截图 E1–E6；`v1.0.0` 标签（GitHub Release 待网络可达时同步）；`docs/progress.md`、`docs/code-review.md`、`docs/defense-prep.md`、`docs/board.md`；全新克隆复跑记录 `evidence/replay-v1.0.0.txt` | 🟡 基本完成，剩人工项 | 报告正文与证据已入库；剩 2 张界面截图（S08/S09）与封面 3 项个人信息，需本人操作 |
+| M4 发布与交付 | 12-24 22:51 ～ 12-25 | Word 报告（`7caa09e`、`ad838ee` 后重生成）；证据截图 E1–E6；`v1.0.0` 标签（GitHub Release 待网络可达时同步）；`docs/progress.md`、`docs/code-review.md`、`docs/defense-prep.md`、`docs/board.md`；全新克隆复跑记录 `evidence/replay-v1.0.0.txt` | 🟡 基本完成，剩人工项 | 报告正文与证据已入库；姓名/学号/机型已回填，剩 2 张界面截图（S08/S09）需本人操作 |
 
 关键时间线（节选，均为 +08:00）：
 
@@ -46,7 +46,7 @@
 2. **M3 耗时偏差（+1 天）**：原计划 6 天中最难的是“拿到合成样本”。校园网对 Hugging Face（网关 502）、hf-mirror（超时）、Azure DigiFace 直链（超时）均不可达，先后尝试直链、镜像、断点续传、`--insecure` 诊断均失败；最后改用 ModelScope（CASIA-FaceV5，138 MB）与 OpenXLab（DigiFace-1M，流式读取 tar.gz 前缀约 2.7 GiB）两个国内镜像，实际下载 12 分 09 秒、评测 16 分 05 秒。
 3. **范围偏差（=0）**：没有通过砍功能来追进度。第二主干（GlintR100）、Stress-240、CI 真模型冒烟（原列为 Issue #10 增强项）均在 M3 内完成；设计文档中未实现的远期项（SCRFD、跨家族模型、ECharts）已集中登记在 `docs/design-vs-implementation.md`，不冒充已完成。
 4. **测试规模增长**：计划 20 条关键用例，实际 137 条（`pytest` 15.3 s 全过）；新增来自异常输入、身份泄漏断言、标定边界、压力因子与 API 校验，属正向偏差。
-5. **M4 人工项偏差**：S08/S09 需本人在 WorkBuddy 界面截取，封面姓名/学号/本机配置需本人填写；已在 Issue #9 与 `evidence/README.md` 明确标注，不代填、不伪造。
+5. **M4 人工项偏差**：S08/S09 需本人在 WorkBuddy 界面截取；封面姓名（张传宇）、学号（2023102481）、本机配置（AMD Ryzen 7 6800H / 15.2 GB / RTX 3060 Laptop 6 GB）已按实测回填，报告按论文格式重排（A4/页边距/分节页码/摘要/三线表/GB/T 7714 参考文献）。
 
 ## 4. 阻碍与应对
 
@@ -60,6 +60,6 @@
 ## 5. 当前剩余事项（截至 2026-12-25）
 
 - [ ] 本人在 WorkBuddy 界面按 `docs/defense-prep.md` / 上一轮 10 个问题截取 S08（设计对话）与 S09（实现/测试对话），存 `evidence/screenshots/E4_ai_design_S08.png`、`E4_ai_test_S09.png`。
-- [ ] 报告封面填姓名、学号；正文填本机 CPU/内存型号（3 处占位）。
-- [ ] 截图后把界面顶栏的大模型显示名（DeepSeek-V4.1-Flash）在表 15 两列中核对一致。
+- [x] 报告封面姓名（张传宇）、学号（2023102481）、正文本机配置（Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB）已回填；报告已按论文格式重排（无占位）。
+- [ ] 截图后核对表 15 模型名与界面顶栏一致（已填 DeepSeek-V4.1-Flash）。
 - [ ] 若要求“两种 AI 工具各真实用一次”，在 VS Code + CodeBuddy 中用同一任务跑一次并补一张截图（当前方案 B 仅有方案对比，无独立对话记录，已在报告如实说明）。

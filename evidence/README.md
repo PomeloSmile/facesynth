@@ -241,6 +241,6 @@
 | 质量控制（代码审查/异常测试/回归/结果验证） | `docs/code-review.md` | 12 项审查清单、6 个发现并修复的问题、40+ 异常用例清单、137 条回归、结果回算表；PR #11 审查意见网络恢复后由同步脚本追加 |
 | 项目交付（可运行/可复现/可追溯） | `evidence/replay-v1.0.0.txt`（全新目录 clone 复跑日志）、`CHANGELOG.md` `[1.0.0]`、标签 `v1.0.0` | 从标签克隆、按 README 安装并跑 `casia-hf-mini`，指标与入库 run 一致 |
 | 现场答辩 5 问与现场改需求 | `docs/defense-prep.md` | Q1–Q5 成稿；演练 A（target-far 0.01→0.001，8.6 s，τ 0.277389→0.428324）；演练 B（margin 0.05→0.15，ORL 未知误识 17.50%→1.67%）；演练 C（改代码后 pytest 137 条 15 s） |
-| 报告数字更新 | `docs/实训报告_基于深度学习的人脸识别系统.docx` | `125 passed`→`137 passed`；表 15 模型名填 `DeepSeek-V4.1-Flash`；新增进度/审查/交付/答辩小节；仍留姓名、学号、本机 CPU/内存 3 处人工占位 |
+| 报告数字与格式 | `docs/实训报告_基于深度学习的人脸识别系统.docx` | `125 passed`→`137 passed`；表 15 模型名填 `DeepSeek-V4.1-Flash`；姓名张传宇、学号 2023102481、机型 Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB 已回填（0 占位）；按论文格式重排：A4+2.54/2.5/3.0/2.5 cm、正文小四宋体/TNR 1.5 倍行距首行缩进、封面/前置大写罗马页码+正文阿拉伯页码、中英文摘要与关键词、三级标题黑体、21 张三线表、图表按章编号、GB/T 7714-2015 参考文献（悬挂缩进、[EB/OL]/[CP/OL] 规范、修正错误作者） |
 
 **关于旧截图的时效**：`E2_github_milestones.png` 抓取于 12-24 23:25（当时 M3 83%、M4 0%、无 due date）。网络可访问时应用 `scripts/sync_github_finalize.py` 关闭 #10、更新里程碑状态与 due date、给 #9 追加进度评论后重拍；若网络仍不可用，以 `docs/board.md` + `docs/progress.md` + `evidence/github-state.md` 为准，不修改旧图。S08/S09 截图后请保存为 `E4_ai_design_S08.png`、`E4_ai_test_S09.png`。

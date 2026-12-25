@@ -20,6 +20,11 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
   (DeepSeek-V4.1-Flash) with the no-cross-model-comparison limitation stated explicitly.
 
 ### Changed
+- Report reformatted to the thesis style guide: A4 with 2.54/2.5/3.0/2.5 cm margins,
+  Xiaosi Song + Times New Roman body with 1.5 line spacing and 2-char first-line indent,
+  Roman page numbers for front matter and Arabic from the body, Chinese/English abstracts
+  and keywords, three-line tables, per-chapter figure/table numbering (表4-1…表7-7,
+  图4-1…图7-1), GB/T 7714-2015 references, and filled-in author/student ID/machine specs.
 - Report builder: test count 125 → 137, model display name filled, limitations and
   summary updated (R100 / Stress-240 are complete), new tables 17–20 for progress,
   quality control, delivery and defense preparation.

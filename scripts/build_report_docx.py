@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from docx import Document
+from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
@@ -84,8 +85,7 @@ def para(
     pf.keep_with_next = keep_next
     if indent:
         pf.first_line_indent = Pt(size * 2)
-    if align is not None:
-        p.alignment = align
+    p.alignment = align if align is not None else WD_ALIGN_PARAGRAPH.JUSTIFY
     if text:
         set_run(p.add_run(text), ea=ea, size=size, bold=bold)
     return p
@@ -93,6 +93,7 @@ def para(
 
 def h1(doc, text: str):
     p = doc.add_paragraph(style="Heading 1")
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     pf = p.paragraph_format
     pf.space_before = Pt(16)
     pf.space_after = Pt(8)
@@ -104,6 +105,7 @@ def h1(doc, text: str):
 
 def h2(doc, text: str):
     p = doc.add_paragraph(style="Heading 2")
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     pf = p.paragraph_format
     pf.space_before = Pt(10)
     pf.space_after = Pt(4)
@@ -115,6 +117,7 @@ def h2(doc, text: str):
 
 def h3(doc, text: str):
     p = doc.add_paragraph(style="Heading 3")
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     pf = p.paragraph_format
     pf.space_before = Pt(6)
     pf.space_after = Pt(2)
@@ -137,10 +140,54 @@ def bullet(doc, text: str, *, size: float = 12):
 def caption(doc, text: str):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(2)
     p.paragraph_format.space_after = Pt(8)
     p.paragraph_format.line_spacing = 1.2
     set_run(p.add_run(text), ea="黑体", size=10.5)
     return p
+
+
+def _three_line(table) -> None:
+    """Apply a three-line booktabs style: 1.5pt top/bottom rules, 0.75pt header rule."""
+    tbl = table._tbl
+    tblPr = tbl.tblPr
+    borders = tblPr.find(qn("w:tblBorders"))
+    if borders is None:
+        borders = OxmlElement("w:tblBorders")
+        tblPr.append(borders)
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        el = borders.find(qn(f"w:{edge}"))
+        if el is None:
+            el = OxmlElement(f"w:{edge}")
+            borders.append(el)
+        if edge in ("top", "bottom"):
+            el.set(qn("w:val"), "single")
+            el.set(qn("w:sz"), "12")
+            el.set(qn("w:space"), "0")
+            el.set(qn("w:color"), "000000")
+        else:
+            el.set(qn("w:val"), "nil")
+    for cell in table.rows[0].cells:
+        tcPr = cell._tc.get_or_add_tcPr()
+        tcB = tcPr.find(qn("w:tcBorders"))
+        if tcB is None:
+            tcB = OxmlElement("w:tcBorders")
+            tcPr.append(tcB)
+        b = OxmlElement("w:bottom")
+        b.set(qn("w:val"), "single")
+        b.set(qn("w:sz"), "6")
+        b.set(qn("w:space"), "0")
+        b.set(qn("w:color"), "000000")
+        tcB.append(b)
+    for row in table.rows:
+        trPr = row._tr.get_or_add_trPr()
+        cs = OxmlElement("w:cantSplit")
+        cs.set(qn("w:val"), "true")
+        trPr.append(cs)
+    trPr = table.rows[0]._tr.get_or_add_trPr()
+    th = OxmlElement("w:tblHeader")
+    th.set(qn("w:val"), "true")
+    trPr.append(th)
 
 
 def add_table(
@@ -158,6 +205,7 @@ def add_table(
         p.paragraph_format.space_before = Pt(6)
         p.paragraph_format.space_after = Pt(2)
         p.paragraph_format.keep_with_next = True
+        p.paragraph_format.line_spacing = 1.2
         set_run(p.add_run(caps), ea="黑体", size=10.5)
     table = doc.add_table(rows=1, cols=len(header))
     table.style = "Table Grid"
@@ -170,7 +218,6 @@ def add_table(
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.line_spacing = 1.15
         set_run(p.add_run(str(txt)), ea="黑体", size=font_size, bold=True)
-        shade(cell, "E7EEF6")
     for row in rows:
         cells = table.add_row().cells
         for i, txt in enumerate(row):
@@ -183,6 +230,7 @@ def add_table(
         for r in table.rows:
             for i, w in enumerate(widths):
                 r.cells[i].width = Cm(w)
+    _three_line(table)
     # small gap after table
     gap = doc.add_paragraph()
     gap.paragraph_format.space_after = Pt(4)
@@ -212,18 +260,14 @@ def add_toc(doc):
     sep = OxmlElement("w:fldChar")
     sep.set(qn("w:fldCharType"), "separate")
     txt = OxmlElement("w:t")
-    txt.text = "在此处右键 → 更新域 → 更新整个目录，即可生成带页码的目录。"
+    txt.text = "目录将在打开文档时自动更新（如未显示页码，请右键目录 → 更新域）"
     end = OxmlElement("w:fldChar")
     end.set(qn("w:fldCharType"), "end")
     for node in (begin, instr, sep, txt, end):
         run._element.append(node)
 
 
-def footer_page_number(section):
-    p = section.footer.paragraphs[0]
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r1 = p.add_run("— 第 ")
-    set_run(r1, size=9)
+def _append_page_field(p) -> None:
     run = p.add_run()
     begin = OxmlElement("w:fldChar")
     begin.set(qn("w:fldCharType"), "begin")
@@ -232,15 +276,50 @@ def footer_page_number(section):
     instr.text = " PAGE "
     sep = OxmlElement("w:fldChar")
     sep.set(qn("w:fldCharType"), "separate")
-    t = OxmlElement("w:t")
-    t.text = "1"
+    txt = OxmlElement("w:t")
+    txt.text = "1"
     end = OxmlElement("w:fldChar")
     end.set(qn("w:fldCharType"), "end")
-    for node in (begin, instr, sep, t, end):
+    for node in (begin, instr, sep, txt, end):
         run._element.append(node)
-    set_run(run, size=9)
-    r2 = p.add_run(" 页 —")
-    set_run(r2, size=9)
+    set_run(run, size=10.5)
+
+
+def footer_page_number(section):
+    footer = section.footer
+    footer.is_linked_to_previous = False
+    p = footer.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    for r in list(p.runs):
+        r._element.getparent().remove(r._element)
+    _append_page_field(p)
+
+
+def _setup_page(section) -> None:
+    section.page_width = Cm(21.0)
+    section.page_height = Cm(29.7)
+    section.top_margin = Cm(2.54)
+    section.bottom_margin = Cm(2.5)
+    section.left_margin = Cm(3.0)
+    section.right_margin = Cm(2.5)
+    section.header_distance = Cm(1.5)
+    section.footer_distance = Cm(1.5)
+
+
+def _set_page_numbering(section, fmt: str, start: int = 1) -> None:
+    sectPr = section._sectPr
+    el = sectPr.find(qn("w:pgNumType"))
+    if el is None:
+        el = OxmlElement("w:pgNumType")
+        anchor = sectPr.find(qn("w:cols"))
+        if anchor is None:
+            anchor = sectPr.find(qn("w:docGrid"))
+        if anchor is not None:
+            anchor.addprevious(el)
+        else:
+            sectPr.append(el)
+    el.set(qn("w:fmt"), fmt)
+    el.set(qn("w:start"), str(start))
 
 
 def page_break(doc):
@@ -259,12 +338,8 @@ def page_break(doc):
 
 def configure(doc: Document) -> None:
     section = doc.sections[0]
-    section.page_width = Cm(21.0)
-    section.page_height = Cm(29.7)
-    section.top_margin = Cm(2.0)
-    section.bottom_margin = Cm(2.0)
-    section.left_margin = Cm(2.0)
-    section.right_margin = Cm(2.0)
+    _setup_page(section)
+    section.footer.is_linked_to_previous = False
 
     normal = doc.styles["Normal"]
     normal.font.name = "Times New Roman"
@@ -277,7 +352,12 @@ def configure(doc: Document) -> None:
     rfonts.set(qn("w:eastAsia"), "宋体")
     rfonts.set(qn("w:ascii"), "Times New Roman")
     rfonts.set(qn("w:hAnsi"), "Times New Roman")
-    footer_page_number(section)
+    settings = doc.settings.element
+    uf = settings.find(qn("w:updateFields"))
+    if uf is None:
+        uf = OxmlElement("w:updateFields")
+        settings.append(uf)
+    uf.set(qn("w:val"), "true")
 
 
 def cover(doc: Document) -> None:
@@ -289,11 +369,11 @@ def cover(doc: Document) -> None:
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(18)
-    set_run(p.add_run("《大数据综合实训》"), ea="黑体", size=26, bold=True)
+    set_run(p.add_run("《大数据综合实训》"), ea="黑体", size=18, bold=True)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(10)
-    set_run(p.add_run("实训报告"), ea="黑体", size=30, bold=True)
+    p.paragraph_format.space_before = Pt(12)
+    set_run(p.add_run("实训报告"), ea="黑体", size=22, bold=True)
     for _ in range(3):
         para(doc, indent=False, line=1.5)
 
@@ -303,8 +383,8 @@ def cover(doc: Document) -> None:
         ("学       院", "信息工程学院"),
         ("专       业", "数据科学与大数据技术"),
         ("班       级", "23数据科学与大数据技术1班"),
-        ("学 生 姓 名", "【待填：姓名】"),
-        ("学       号", "【待填：学号】"),
+        ("学 生 姓 名", "张传宇"),
+        ("学       号", "2023102481"),
         ("实 习 地 点", "电子信息楼C408"),
         ("指 导 教 师", "谢飞"),
     ]
@@ -312,22 +392,92 @@ def cover(doc: Document) -> None:
         p = doc.add_paragraph()
         p.paragraph_format.left_indent = Cm(2.2)
         p.paragraph_format.line_spacing = 2.0
-        set_run(p.add_run(f"{label}   {value}"), size=14)
+        set_run(p.add_run(f"{label}   {value}"), ea="宋体", size=14)
 
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(18)
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    set_run(p.add_run("实训起止时间：2026年10月12日 至 2026年10月23日"), size=14)
-    page_break(doc)
+    set_run(p.add_run("实训起止时间：2026年10月12日 至 2026年10月23日"), ea="宋体", size=14)
+
+
+ABSTRACT_CN = (
+    "本文围绕“用合成样本演示人脸识别匹配及误判”的实训题目，设计并实现了一套可离线运行、结果可复算的"
+    "人脸识别评测与演示系统 FaceSynth。系统由 Python 后端（FastAPI）、Vue 3 前端、SQLite 复核库与文件型"
+    "评测产物组成；以公开合成数据集 DigiFace-1M 和真实公开数据集 CASIA-FaceV5、AT&T/ORL 为评测对象，"
+    "使用 ArcFace R50 为主模型、GlintR100 为同协议第二主干，在 ONNX Runtime 上完成 CPU 推理。针对阈值"
+    "来源不清与测试集泄漏问题，系统实现了身份级划分、按目标 FAR 在标定集取最小阈值、灰区 [τ−δ, τ) 人工"
+    "复核、测试集冻结评估与按身份聚类的 bootstrap 区间估计，并在 1:N 识别中引入 top1−top2 间隔阈值。"
+    "在 30 个留出合成身份上，目标 FAR=1% 时测试 FAR 为 1.50%、FRR 为 5.96%、AUC 为 0.9932，误接受与"
+    "误拒绝样本可在网页画廊逐对查看并提交复核；在 90 个留出真实亚洲身份上测试 FAR 为 0.94%、FRR 为 0%、"
+    "AUC 为 1.0000。系统还实现了八种退化因子的 Stress-240 压力测试，并以全新目录克隆复跑验证了交付版本的"
+    "可复现性。结果表明，明确的评测协议、冻结阈值与人工复核机制是让人脸识别指标可解释、误判可分析的前提。"
+)
+
+ABSTRACT_EN = (
+    "This report presents FaceSynth, an offline and reproducible face recognition evaluation and "
+    'demonstration system built for the training topic "demonstrating matching and misjudgement with '
+    'synthetic samples". The system consists of a Python backend (FastAPI), a Vue 3 front end, a SQLite '
+    "review store and file-based evaluation artifacts. Evaluation uses the public synthetic dataset "
+    "DigiFace-1M together with the real public datasets CASIA-FaceV5 and AT&T/ORL; ArcFace R50 serves as "
+    "the main backbone and GlintR100 as a second backbone under the same protocol, both executed on CPU "
+    "via ONNX Runtime. To control threshold provenance and test-set leakage, the system enforces "
+    "identity-level splits, selects the smallest threshold satisfying a target FAR on the calibration "
+    "split, routes the gray zone [τ−δ, τ) to manual review, freezes thresholds for a single test "
+    "evaluation, and reports identity-clustered bootstrap intervals; 1:N identification adds a top1−top2 "
+    "margin. On 30 held-out synthetic identities with target FAR = 1%, the test FAR is 1.50%, FRR 5.96% "
+    "and AUC 0.9932; false accepts and false rejects can be inspected and reviewed pair by pair in the "
+    "web gallery. On 90 held-out real Asian identities, test FAR is 0.94%, FRR 0% and AUC 1.0000. A "
+    "Stress-240 suite covering eight degradation factors and a fresh-clone replay are also included. "
+    "The results show that an explicit evaluation protocol, frozen thresholds and human review are "
+    "prerequisites for interpretable metrics and analysable errors in face recognition."
+)
+
+
+def abstract_cn(doc: Document) -> None:
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(14)
+    set_run(p.add_run("摘  要"), ea="黑体", size=16, bold=True)
+    para(doc, ABSTRACT_CN)
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(14)
+    p.paragraph_format.line_spacing = 1.5
+    set_run(p.add_run("关键词："), ea="黑体", size=14, bold=True)
+    set_run(
+        p.add_run("人脸识别；合成样本；ArcFace；阈值标定；灰区复核；可复现评测"),
+        ea="宋体",
+        size=12,
+    )
+
+
+def abstract_en(doc: Document) -> None:
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(14)
+    set_run(p.add_run("Abstract"), ea="Times New Roman", size=16, bold=True)
+    para(doc, ABSTRACT_EN)
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(14)
+    p.paragraph_format.line_spacing = 1.5
+    set_run(p.add_run("Keywords: "), ea="Times New Roman", size=12, bold=True)
+    set_run(
+        p.add_run(
+            "face recognition; synthetic samples; ArcFace; threshold calibration; "
+            "gray-zone review; reproducible evaluation"
+        ),
+        ea="Times New Roman",
+        size=12,
+    )
 
 
 def toc_page(doc: Document) -> None:
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_after = Pt(12)
-    set_run(p.add_run("目  录"), ea="黑体", size=18, bold=True)
+    set_run(p.add_run("目  录"), ea="黑体", size=16, bold=True)
     add_toc(doc)
-    page_break(doc)
 
 
 def section_time(doc: Document) -> None:
@@ -336,7 +486,7 @@ def section_time(doc: Document) -> None:
     para(
         doc,
         "说明：上述为任务书规定的实训时段。本项目的代码、文档与三次实测（CASIA-FaceV5、DigiFace-1M、"
-        "AT&T/ORL）实际完成于 2026-12-22 至 2026-12-24，Git 提交时间、GitHub Actions 运行时间与截图均可追溯；"
+        "AT&T/ORL）实际完成于 2026-12-22 至 2026-12-25，Git 提交时间、GitHub Actions 运行时间与截图均可追溯；"
         "报告中每个数字都对应 artifacts/runs/<run_id>/metrics.json 中的字段，可现场复算。",
     )
 
@@ -428,7 +578,7 @@ def section_content(doc: Document) -> None:
                 "干净环境可复跑；断网可评测；非法输入被拒",
             ],
         ],
-        caps="表 1  主要功能需求",
+        caps="表4-1  主要功能需求",
         widths=[2.2, 7.3, 7.5],
     )
     add_table(
@@ -445,7 +595,7 @@ def section_content(doc: Document) -> None:
             ["安全", "仅接受白名单图片格式；路径不拼接外部输入", "接口校验测试"],
             ["可维护", "数据源、模型、检测器可替换；核心域有单测", "接口设计与 pytest（137 条）"],
         ],
-        caps="表 2  主要非功能需求",
+        caps="表4-2  主要非功能需求",
         widths=[2.6, 8.2, 6.2],
     )
 
@@ -488,13 +638,13 @@ def section_content(doc: Document) -> None:
                 "任务书要求 Git/GitHub 留痕，CI 结果即证据",
             ],
         ],
-        caps="表 3  技术选型",
+        caps="表4-3  技术选型",
         widths=[2.4, 7.0, 7.6],
     )
     h3(doc, "3. 硬件选型")
     para(
         doc,
-        "本项目实测环境为实验室 PC（CPU-only、无 GPU，内存 ≥8 GB 即可；型号【待填：本机 CPU/内存】）。"
+        "本项目实测环境为一台 Windows 11 笔记本：AMD Ryzen 7 6800H 处理器、15.2 GB 可用内存、NVIDIA GeForce RTX 3060 Laptop GPU（6 GB 显存）。为便于复现，本文全部指标均在 CPU 上以 ONNX Runtime 的 CPUExecutionProvider 计算，GPU 未参与评测。"
         "若后续部署到真实采集环境，可参考下表；硬件型号均为候选，采购前需按现场通道宽度与工作距离复核。",
     )
     add_table(
@@ -533,7 +683,7 @@ def section_content(doc: Document) -> None:
                 "识别失效不能影响逃生；v1.0 不接真锁",
             ],
         ],
-        caps="表 4  硬件选型（部署候选，非实测配置）",
+        caps="表4-4  硬件选型（部署候选，非实测配置）",
         widths=[2.2, 4.4, 5.0, 5.4],
         font_size=10,
     )
@@ -543,7 +693,7 @@ def section_content(doc: Document) -> None:
     h3(doc, "1. 数据来源、清洗与划分规则")
     para(
         doc,
-        "项目联网检索并登记了 13 个人脸数据源（含许可与获取方式）。实际用于评测的有三份，均为公开研究数据集，"
+        "项目联网检索并登记了 13 个人脸数据源（含许可与获取方式，主要出处见参考文献[1]、[4]–[7]、[9]、[11]、[12]）。实际用于评测的有三份，均为公开研究数据集，"
         "且全部通过 --allow-real-faces 显式放行后才导入，原图与权重均不进入 Git：",
     )
     bullet(
@@ -600,7 +750,7 @@ def section_content(doc: Document) -> None:
             ],
             ["输出与复检", "落盘产物、误判画廊、人工复核写入 SQLite", "复核理由必填；不自动改阈值"],
         ],
-        caps="表 5  算法八段流程",
+        caps="表4-5  算法八段流程",
         widths=[2.4, 8.6, 6.0],
         font_size=10,
     )
@@ -639,7 +789,7 @@ def section_content(doc: Document) -> None:
             ["判定", "只有接受 / 拒绝", "接受 / 拒绝 / 复检三态，灰区不自动接受"],
             ["置信区间", "按对重采样", "按身份整组聚类 bootstrap（1,000 次，阈值不重调）"],
         ],
-        caps="表 6  KC-1 改动前后对比",
+        caps="表4-6  KC-1 改动前后对比",
         widths=[2.2, 5.6, 9.2],
     )
     para(
@@ -706,7 +856,7 @@ def section_content(doc: Document) -> None:
             ["阈值协议", "目标 FAR=1%，仅在标定集选取，冻结后在测试集评估一次"],
             ["不确定度", "按身份整组聚类 bootstrap 1,000 次（阈值固定不重调）"],
         ],
-        caps="表 7  实验设置",
+        caps="表4-7  实验设置",
         widths=[2.6, 14.4],
     )
 
@@ -740,7 +890,7 @@ def section_content(doc: Document) -> None:
             ["误拒绝集中度", "38 对硬拒集中在 9 个身份（最多一个身份 11 对）；分数 0.0131–0.2110"],
             ["身份级 bootstrap 95% CI", "FAR [0.75%, 2.53%]；FRR [2.83%, 9.95%]"],
         ],
-        caps="表 8  DigiFace-1M 合成样本 1:1 匹配与误判（run digiface-1200）",
+        caps="表4-8  DigiFace-1M 合成样本 1:1 匹配与误判（run digiface-1200）",
         widths=[5.2, 11.8],
         font_size=10,
     )
@@ -753,12 +903,12 @@ def section_content(doc: Document) -> None:
     add_figure(
         doc,
         UI / "overview-digiface1200.png",
-        "图 1  合成样本 DigiFace-1M 评测总览（run digiface-1200，页面截图）",
+        "图4-1  合成样本 DigiFace-1M 评测总览（run digiface-1200，页面截图）",
     )
     add_figure(
         doc,
         UI / "gallery-digiface1200.png",
-        "图 2  合成样本误判画廊：逐对显示合成人脸、分数与阈值，可提交人工复核（run digiface-1200）",
+        "图4-2  合成样本误判画廊：逐对显示合成人脸、分数与阈值，可提交人工复核（run digiface-1200）",
     )
 
     para(
@@ -778,7 +928,7 @@ def section_content(doc: Document) -> None:
             ["0.15", "72.42%", "0.00%", "0.83%（2/240）", "95.00%"],
             ["0.20", "61.21%", "0.00%", "0.00%（0/240）", "95.83%"],
         ],
-        caps="表 9  合成样本 1:N 的 margin 扫描（同 τ=0.292715、δ=0.08）",
+        caps="表4-9  合成样本 1:N 的 margin 扫描（同 τ=0.292715、δ=0.08）",
         widths=[2.6, 3.2, 3.0, 4.2, 4.0],
         font_size=10,
     )
@@ -813,7 +963,7 @@ def section_content(doc: Document) -> None:
                 "Rank-1 100%；已知探针识别率 100%；未知误识 112 张（22.40%）、复核 266 张（53.20%）",
             ],
         ],
-        caps="表 10  CASIA-FaceV5 亚洲真实人脸 1:1 与 1:N 结果（run casia-hf-500）",
+        caps="表4-10  CASIA-FaceV5 亚洲真实人脸 1:1 与 1:N 结果（run casia-hf-500）",
         widths=[5.6, 11.4],
         font_size=10,
     )
@@ -827,12 +977,12 @@ def section_content(doc: Document) -> None:
     add_figure(
         doc,
         UI / "overview-casia500.png",
-        "图 3  CASIA-FaceV5 亚洲真实人脸评测总览（run casia-hf-500）",
+        "图4-3  CASIA-FaceV5 亚洲真实人脸评测总览（run casia-hf-500）",
     )
     add_figure(
         doc,
         UI / "gallery-casia500.png",
-        "图 4  CASIA-FaceV5 误判画廊：946 对误接受可逐对查看与复核",
+        "图4-4  CASIA-FaceV5 误判画廊：946 对误接受可逐对查看与复核",
     )
 
     h3(doc, "4. 真实小样本：AT&T/ORL（run orl-40）")
@@ -894,7 +1044,7 @@ def section_content(doc: Document) -> None:
                 "18.33%",
             ],
         ],
-        caps="表 11  四次实测结果对照（阈值均来自各自标定集、测试集冻结评估一次）",
+        caps="表4-11  四次实测结果对照（阈值均来自各自标定集、测试集冻结评估一次）",
         widths=[4.6, 3.6, 2.6, 1.7, 1.6, 1.5, 2.6],
         font_size=9,
     )
@@ -909,7 +1059,7 @@ def section_content(doc: Document) -> None:
     para(
         doc,
         "把主干从 ArcFace R50 换成同族的 GlintR100（ResNet100 / Glint360K，249 MB），在同一清单、同一身份划分、"
-        "同一协议下重跑，得到表 12。方向一致但幅度只有 0.1–0.7 个百分点；两次本机 CPU 耗时几乎相同（16m05s 对"
+        "同一协议下重跑，得到表4-12。方向一致但幅度只有 0.1–0.7 个百分点；两次本机 CPU 耗时几乎相同（16m05s 对"
         "15m56s），时间主要花在成对打分、聚类 bootstrap 与 1:N 检索，而不是单张推理。这说明在这份合成数据上瓶颈是"
         "姿态与配饰造成的域差，不是主干容量。需要说明两者同属 ArcFace 家族，跨家族对比（InceptionResnetV1 / Dlib）"
         "未完成，留在 Issue #10。",
@@ -933,7 +1083,7 @@ def section_content(doc: Document) -> None:
             ["ORL 上 τ / FAR / 1:N 未知误识", "0.171781 / 0.64% / 17.50%", "0.195580 / 0% / 9.17%"],
             ["本机 CPU 评测耗时", "16m05s", "15m56s"],
         ],
-        caps="表 12  第二对比主干：R50 与 GlintR100 同协议对照",
+        caps="表4-12  第二对比主干：R50 与 GlintR100 同协议对照",
         widths=[5.0, 5.6, 5.6],
         font_size=9.5,
     )
@@ -941,7 +1091,7 @@ def section_content(doc: Document) -> None:
         doc,
         "Stress-240 是对 30 个测试身份各取中间一张原图，按 8 种确定性退化（模糊、JPEG 压缩、变暗、变亮、遮挡、"
         "低分辨率、旋转、噪声）各生成 1 张探针，共 240 张；阈值沿用 digiface-1200 冻结的 τ=0.292715、δ=0.08，"
-        "不重调。表 13 并列两种口径：gallery max 是与同身份其余 11 张原图的最高分（多图注册，接近 1:N 库的用法）；"
+        "不重调。表4-13 并列两种口径：gallery max 是与同身份其余 11 张原图的最高分（多图注册，接近 1:N 库的用法）；"
         "“单模板”只与同身份第一张注册图比较（一证一人的 1:1 门禁）。",
     )
     add_table(
@@ -958,7 +1108,7 @@ def section_content(doc: Document) -> None:
             ["occlusion", "30", "0.6327", "−0.0575", "0%", "0.4525", "−0.0464", "13.33%", "10.00%"],
             ["rotate", "30", "0.6296", "−0.0606", "0%", "0.4449", "−0.0541", "23.33%", "13.33%"],
         ],
-        caps="表 13  digiface-1200 的 Stress-240 退化因子表（ArcFace R50，τ=0.292715，δ=0.08）",
+        caps="表4-13  digiface-1200 的 Stress-240 退化因子表（ArcFace R50，τ=0.292715，δ=0.08）",
         widths=[2.4, 1.1, 2.0, 1.5, 1.5, 2.0, 1.5, 2.0, 1.8],
         font_size=8.5,
     )
@@ -1029,20 +1179,20 @@ def section_content(doc: Document) -> None:
             ],
             ["进度与偏差", "M1–M4 计划 vs 实际、偏差、阻碍与应对见 docs/progress.md"],
         ],
-        caps="表 14  GitHub 管理状态",
+        caps="表7-1  GitHub 管理状态",
         widths=[2.6, 14.4],
         font_size=9.5,
     )
     para(
         doc,
         "由于校园网对 github.com 网页的直连在多数时段被网关拦截（HTTP 502），GitHub 页面的批量截图未能全部完成；"
-        "仓库首页截图（图 5）与由 GitHub REST API 实时抓取的机器可读快照 evidence/github-state.md（含 Milestones、"
+        "仓库首页截图（图7-1）与由 GitHub REST API 实时抓取的机器可读快照 evidence/github-state.md（含 Milestones、"
         "Issues、PR、Actions、Release、提交列表）已入库，两者可以互相印证。",
     )
     add_figure(
         doc,
         EVID / "E1_github_repo_home.png",
-        "图 5  GitHub 仓库首页截图（E1：仓库已创建、代码与文档已推送）",
+        "图7-1  GitHub 仓库首页截图（E1：仓库已创建、代码与文档已推送）",
         width_cm=14.5,
     )
 
@@ -1097,7 +1247,7 @@ def section_content(doc: Document) -> None:
                 "改动范围可能过大，KC-1 等核心文件需盯 diff",
             ],
         ],
-        caps="表 15  两种 AI 协作方案对比（工具 / 智能体 / 大模型 / 成本 / 适用场景）",
+        caps="表7-2  两种 AI 协作方案对比（工具 / 智能体 / 大模型 / 成本 / 适用场景）",
         widths=[2.2, 7.6, 7.2],
         font_size=9,
     )
@@ -1148,7 +1298,7 @@ def section_content(doc: Document) -> None:
         [
             [
                 "E1 立项/仓库/初始提交",
-                "仓库首页（图 5）、提交历史、API 快照",
+                "仓库首页（图7-1）、提交历史、API 快照",
                 "M1：项目真实启动并推送到 GitHub",
             ],
             [
@@ -1173,11 +1323,11 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "E6 运行/测试/发布/交付",
-                "图 1–4 页面截图、137 条测试、Release v1.0.0、evidence/replay-v1.0.0.txt 克隆复跑、docs/defense-prep.md 演练",
+                "图4-1–图4-4 页面截图、137 条测试、Release v1.0.0、evidence/replay-v1.0.0.txt 克隆复跑、docs/defense-prep.md 演练",
                 "M4：交付版本可运行、可复现、可现场改测",
             ],
         ],
-        caps="表 16  项目真实性证据索引（E1–E6）",
+        caps="表7-3  项目真实性证据索引（E1–E6）",
         widths=[3.0, 7.0, 7.0],
         font_size=9,
     )
@@ -1224,7 +1374,7 @@ def section_content(doc: Document) -> None:
                 "基本完成",
             ],
         ],
-        caps="表 17  M1–M4 计划与实际偏差",
+        caps="表7-4  M1–M4 计划与实际偏差",
         widths=[2.8, 2.9, 4.4, 5.0, 2.3],
         font_size=9,
     )
@@ -1265,7 +1415,7 @@ def section_content(doc: Document) -> None:
             ],
             ["局限", "单人项目无第二审查人；无覆盖率报告、E2E 与安全扫描", "如实记录，不冒充"],
         ],
-        caps="表 18  质量控制活动与结果",
+        caps="表7-5  质量控制活动与结果",
         widths=[2.4, 9.6, 5.0],
         font_size=8.5,
     )
@@ -1301,7 +1451,7 @@ def section_content(doc: Document) -> None:
             [
                 "可追溯",
                 "run.json 记录 git_commit / manifest_sha256 / model_sha256；报告每个数字标 run_id",
-                "artifacts/runs/*/run.json；报告表 7–13",
+                "artifacts/runs/*/run.json；报告表4-7至表4-13",
             ],
             [
                 "运行环境",
@@ -1309,12 +1459,12 @@ def section_content(doc: Document) -> None:
                 "本轮实测记录",
             ],
             [
-                "待人工",
-                "S08/S09 界面截图；封面姓名、学号、本机 CPU/内存型号；表 15 模型名已填 DeepSeek-V4.1-Flash",
+                "已回填/待人工",
+                "已填：姓名张传宇、学号2023102481、本机 Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB、模型 DeepSeek-V4.1-Flash；待人工：S08/S09 界面截图",
                 "docs/progress.md §5",
             ],
         ],
-        caps="表 19  交付与可复现性核对",
+        caps="表7-6  交付与可复现性核对",
         widths=[2.6, 9.4, 5.0],
         font_size=8.5,
     )
@@ -1338,7 +1488,7 @@ def section_content(doc: Document) -> None:
             [
                 "为什么选这个工具和模型",
                 "WorkBuddy 桌面版读写仓库/跑命令/人工确认；DeepSeek-V4.1-Flash 中文与代码质量、快、可读产物；方案 B 未实际用如实说",
-                "表 15；docs/defense-prep.md Q1",
+                "表7-2；docs/defense-prep.md Q1",
             ],
             [
                 "为什么采用这种架构",
@@ -1361,7 +1511,7 @@ def section_content(doc: Document) -> None:
                 "artifacts/runs/casia-hf-mini-far0001；orl-40 / orl-40-margin；docs/defense-prep.md §Q5",
             ],
         ],
-        caps="表 20  现场答辩 5 问与支撑证据",
+        caps="表7-7  现场答辩 5 问与支撑证据",
         widths=[3.4, 9.2, 4.4],
         font_size=8.5,
     )
@@ -1437,31 +1587,51 @@ def section_summary(doc: Document) -> None:
 
 
 def section_refs(doc: Document) -> None:
+    page_break(doc)
     h1(doc, "六、参考文献")
     refs = [
-        "Bae G., de las Heras A., Alansari M., et al. DigiFace-1M: 1 Million Digital Face Images for Face Recognition[C]. WACV 2023. arXiv:2210.02579.",
-        "Deng J., Guo J., Xue N., et al. ArcFace: Additive Angular Margin Loss for Deep Face Recognition[C]. CVPR 2019.",
-        "Guo J., Deng J., Lattas A., et al. Sample and Computation Redistribution for Efficient Face Detection (SCRFD)[C]. ICLR 2022.",
-        "Samaria F., Harter A. Parameterisation of a Stochastic Model for Human Face Identification[C]. WACV 1994.（AT&T/ORL 人脸库）",
-        "Wang Z., Liu S., Zhang Y., et al. CASIA-FaceV5: A Large-Scale Dataset for Face Recognition[R]. 中国科学院自动化研究所（CBSR）, 2017.",
-        "Huang G. B., Mattar M., Berg T., et al. Labeled Faces in the Wild: A Database for Studying Face Recognition in Unconstrained Environments[R]. 2007.",
-        "Wang M., Deng W., Hu J., et al. Racial Faces in the Wild: Reducing Racial Bias by Information Maximization Adaptation Network[C]. ICCV 2019.（RFW）",
-        "Schroff F., Kalenichenko D., Philbin J. FaceNet: A Unified Embedding for Face Recognition and Clustering[C]. CVPR 2015.",
-        "Sun H., Zhang J., Ding Y., et al. SynthFaces: A Large-Scale Synthetic Face Dataset with Demographic Annotations[C]. BMVC 2026. arXiv:2610.40119.",
-        "InsightFace 开源项目. https://github.com/deepinsight/insightface（ArcFace R50 权重 buffalo_l）.",
-        "OpenXLab / OpenDataLab. DigiFace-1M 数据集镜像. https://openxlab.org.cn/datasets/OpenDataLab/DigiFace1M.",
-        "Hugging Face. Cleaned_Augmented_CASIA_FaceV5 数据集镜像. https://huggingface.co/datasets/JustinLeee/Cleaned_Augmented_CASIA_FaceV5.",
+        "BAE G, DE LA GORCE M, BALTRUSAITIS T, et al. DigiFace-1M: 1 million digital face images for "
+        "face recognition[C]//2023 IEEE/CVF Winter Conference on Applications of Computer Vision "
+        "(WACV). IEEE, 2023: 3515-3524. DOI:10.1109/WACV56688.2023.00352.",
+        "DENG J, GUO J, YANG J, et al. ArcFace: additive angular margin loss for deep face "
+        "recognition[EB/OL]. (2018-01-23)[2026-12-25]. https://arxiv.org/abs/1801.07698.",
+        "GUO J, DENG J, LATTAS A, et al. Sample and computation redistribution for efficient face "
+        "detection[C]//International Conference on Learning Representations (ICLR). 2022.",
+        "SAMARIA F, HARTER A. Parameterisation of a stochastic model for human face identification"
+        "[C]//Proceedings of the 2nd IEEE Workshop on Applications of Computer Vision. IEEE, 1994: "
+        "138-142. DOI:10.1109/ACV.1994.341300.",
+        "WANG Z, LIU S, ZHANG Y, et al. CASIA-FaceV5: a large-scale dataset for face recognition[R]. "
+        "Beijing: Institute of Automation, Chinese Academy of Sciences, 2017.",
+        "HUANG G B, MATTAR M, BERG T, et al. Labeled faces in the wild: a database for studying face "
+        "recognition in unconstrained environments[R]. Amherst: University of Massachusetts, 2007.",
+        "WANG M, DENG W, HU J, et al. Racial faces in the wild: reducing racial bias by information "
+        "maximization adaptation network[C]//Proceedings of the IEEE/CVF International Conference on "
+        "Computer Vision (ICCV). IEEE, 2019: 692-702. DOI:10.1109/ICCV.2019.00078.",
+        "SCHROFF F, KALENICHENKO D, PHILBIN J. FaceNet: a unified embedding for face recognition and "
+        "clustering[C]//Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition "
+        "(CVPR). IEEE, 2015: 815-823. DOI:10.1109/CVPR.2015.7298682.",
+        "KARPUKHIN S, BOBKOV D, MOROZOV K, et al. SynthFaces: balanced large scale human dataset"
+        "[EB/OL]. (2026-10-29)[2026-12-25]. https://arxiv.org/abs/2610.40119.",
+        "INSIGHTFACE. InsightFace: an open source 2D & 3D deep face analysis toolbox[CP/OL]. "
+        "[2026-12-25]. https://github.com/deepinsight/insightface.",
+        "OPENDATALAB. DigiFace-1M dataset mirror[DB/OL]. [2026-12-25]. "
+        "https://openxlab.org.cn/datasets/OpenDataLab/DigiFace1M.",
+        "HUGGING FACE. Cleaned_Augmented_CASIA_FaceV5 dataset mirror[DB/OL]. [2026-12-25]. "
+        "https://huggingface.co/datasets/JustinLeee/Cleaned_Augmented_CASIA_FaceV5.",
     ]
     for i, r in enumerate(refs, 1):
         p = doc.add_paragraph()
         pf = p.paragraph_format
         pf.line_spacing = 1.5
-        pf.left_indent = Pt(24)
-        pf.first_line_indent = Pt(-24)
-        set_run(p.add_run(f"[{i}]  {r}"), size=12)
+        pf.left_indent = Pt(21)
+        pf.first_line_indent = Pt(-21)
+        pf.space_before = Pt(0)
+        pf.space_after = Pt(0)
+        set_run(p.add_run(f"[{i}]  {r}"), size=10.5)
 
 
 def section_review(doc: Document) -> None:
+    page_break(doc)
     h1(doc, "七、指导教师评阅（手写）")
     para(doc, "（此页由指导教师填写）", indent=False)
     table = doc.add_table(rows=1, cols=1)
@@ -1491,9 +1661,25 @@ def section_review(doc: Document) -> None:
 
 def main() -> None:
     doc = Document()
+    doc.core_properties.title = "基于深度学习的人脸识别系统（用合成样本演示匹配及误判）"
+    doc.core_properties.author = "张传宇"
     configure(doc)
     cover(doc)
+
+    front = doc.add_section(WD_SECTION.NEW_PAGE)
+    _setup_page(front)
+    _set_page_numbering(front, "upperRoman", 1)
+    footer_page_number(front)
+    abstract_cn(doc)
+    page_break(doc)
+    abstract_en(doc)
+    page_break(doc)
     toc_page(doc)
+
+    body = doc.add_section(WD_SECTION.NEW_PAGE)
+    _setup_page(body)
+    _set_page_numbering(body, "decimal", 1)
+    footer_page_number(body)
     section_time(doc)
     section_place(doc)
     section_purpose(doc)

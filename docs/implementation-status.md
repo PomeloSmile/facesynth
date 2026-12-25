@@ -22,7 +22,9 @@
 
 **演练新增运行**：`casia-hf-mini-far0001`（target-far 0.001，τ=0.428324，8.6 s）、`casia-hf-mini-margin015`（margin 0.15）。两者产物在 `artifacts/runs/`（不入 Git）。
 
-**仍待人工**：S08/S09 两张对话截图（`evidence/screenshots/E4_ai_design_S08.png`、`E4_ai_test_S09.png`）；报告封面姓名/学号与本机 CPU/内存 3 处占位；若要求两工具各真实使用一次，需在 VS Code + CodeBuddy 补跑一轮（当前方案 B 未实际调用，已在报告如实说明）。
+**报告格式重排（2026-12-26）**：按论文通用格式重排——A4、上 2.54/下 2.5/左 3.0/右 2.5 cm、正文小四宋体 + Times New Roman、1.5 倍行距、首行缩进 2 字符、两端对齐；封面与前置部分（摘要、Abstract、目录）大写罗马页码、正文阿拉伯页码底端居中；新增中文摘要/关键词与英文 Abstract/Keywords；一级标题三号黑体加粗居中、二级四号黑体、三级小四黑体；21 张表全部改三线表（1.5 pt 顶/底线、0.75 pt 栏目线、表头跨页重复、行不跨页）；图表按章编号（表4-1…表7-7、图4-1…图7-1）；参考文献按 GB/T 7714-2015 重排（悬挂缩进、五号、arXiv 预印本 [EB/OL]、软件 [CP/OL]、DOI/页码只用可核实项，并修正 DigiFace-1M 与 SynthFaces 的作者/标题）。姓名张传宇、学号 2023102481、AMD Ryzen 7 6800H / 15.2 GB / RTX 3060 Laptop 6 GB 已回填，报告无占位符。
+
+**仍待人工**：S08/S09 两张对话截图（`evidence/screenshots/E4_ai_design_S08.png`、`E4_ai_test_S09.png`）；若要求两工具各真实使用一次，需在 VS Code + CodeBuddy 补跑一轮（当前方案 B 未实际调用，已在报告如实说明）。
 
 ## 0-a-6. 前端界面改为「印花集（Printstream）」风格（2026-12-25 00:22，替换 CS2 深色版）
 
