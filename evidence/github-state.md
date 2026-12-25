@@ -64,3 +64,23 @@
 | `9945aa7` | 2026-12-23T16:09:30Z | docs: dedupe ModelScope CASIA note |
 | `643a88a` | 2026-12-23T16:09:08Z | fix: decode peer certificate in fetch_synthfaces diagnostics; document ModelScope route for CASIA |
 | `84a8e64` | 2026-12-23T16:08:53Z | fix: decode peer certificate in fetch_synthfaces diagnostics; document ModelScope route for CASIA |
+
+## 8. 本地交付提交与同步待办（2026-12-25）
+
+> 自 2026-12-24 23:03 抓取后，本地又产生 3 个提交（尚未推送，因 github.com 持续返回 HTTP 502/超时）：
+
+| 提交 | 内容 |
+|---|---|
+| `9658ac1` | 交付补全：`docs/progress.md`、`docs/code-review.md`、`docs/board.md`、`docs/defense-prep.md`、`docs/design-vs-implementation.md`、两份精简设计、`evidence/ai-collaboration.md` §0-A/B/C、报告重建、版本升 1.0.0、同步脚本；**标签 `v1.0.0` 打在提交上** |
+| `bb0551f` | 全新克隆复跑日志 `evidence/replay-v1.0.0.txt`（从 v1.0.0 克隆 → 新建 venv 安装 `.[ml]` → 复跑 casia-hf-mini，`ALL_EQUAL=True`） |
+| `9f58ad2` | 实现状态 v1.0.0 说明与报告措辞对齐同步状态 |
+
+**网络恢复后执行（约 1 分钟）**：
+
+```bash
+git push origin main
+git push origin v1.0.0
+python scripts/sync_github_finalize.py
+```
+
+脚本会：给 #10 加完成说明并关闭、给 #9 加进度评论、给 PR #11 追加作者审查意见、把 M1–M3 关闭并补 due date、创建 Projects 看板并加入 #1–#10、创建 Release v1.0.0。若 token 缺少 `project` 权限，看板以 `docs/board.md` 为准（脚本会提示）。推送后请重拍 `E2_github_milestones.png`（应为 M1–M3 100% 已关闭）与 `E6_github_release_v100.png`，旧图保留不 P 图。
