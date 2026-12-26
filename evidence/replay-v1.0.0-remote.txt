@@ -1,0 +1,54 @@
+# 从 GitHub 远端 v1.0.0 标签全新复跑记录（2026-12-26）
+时间: 2026-12-26 13:51:50 +0800
+远端: https://github.com/PomeloSmile/facesynth  tag: v1.0.0
+方式: git clone --branch v1.0.0 --depth 1 --filter=blob:none --sparse；git sparse-checkout set apps scripts configs（仅稀疏检出运行所需目录，其余文档/截图未拉取）
+目录: E://ShiXun//deeplearn//replay-v1.0.0-remote-20261226//repo
+环境: MINGW64_NT-10.0-26300 3.6.9-b4195d69.x86_64 x86_64 / Python 
+
+$ git rev-parse HEAD
+76afcabfa3a7c8d4dad8c4408b132220f10780f1
+$ git describe --tags --exact-match
+v1.0.0
+$ .venv/Scripts/python.exe -c "import facesynth; print(facesynth.__version__)"
+1.0.0
+
+说明：原始数据与模型权重不入 Git；按 README 约定把本机已核验的公开数据镜像与权重复制到约定路径：
+  data/raw/casia_hf/Cleaned_CASIA_FaceV5 + manifest.json（casia-hf-mini，12 标定 / 4 测试 / 8 未知，120 张）
+  models/buffalo_l/w600k_r50.onnx（SHA256 与 models.lock.json 一致）
+$ sha256sum models/buffalo_l/w600k_r50.onnx
+4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43 *models/buffalo_l/w600k_r50.onnx
+
+$ .venv/Scripts/python.exe -m facesynth validate --manifest data/raw/casia_hf/manifest.json
+manifest OK
+dataset_id: casia-hf-mini-v1
+identities: 12 calib / 4 test / 8 unknown
+images: 120
+ethnicity: asian=24
+sha256: 700fe61fc024de949be154f34d52cf5623ed401a536983ca2a00b4e01e98beda
+
+$ time .venv/Scripts/python.exe -m facesynth eval --manifest data/raw/casia_hf/manifest.json --model arcface_r50 --model-path models/buffalo_l/w600k_r50.onnx --detector auto --target-far 0.01 --run-id casia-hf-mini
+run complete
+run_id: casia-hf-mini -> artifacts/runs/casia-hf-mini
+model: arcface_r50 (512-d)
+calibration: tau=0.277389 delta=0.0000 tau_lo=0.277389 (target FAR 0.010, achieved 0.0097)
+test: FAR=0.0000 FRR=0.0000 AUC=1.0000 EER=0.0000
+gray zone: review_rate=0.0000 auto_far=0.0000 auto_frr=0.0000
+errors: FA=0 FR=0 review=0
+asian slice: genuine=40 FRR=0.0 impostor=150 FAR=0.0
+identification: rank1=1.0 known_id_rate=1.0 unknown_false_id_rate=0.0
+elapsed: 9s
+
+=== 与 2026-12-23 入库 run 对账（原仓库 artifacts/runs/casia-hf-mini/metrics.json）===
+tau             old=0.2773885922779245     new=0.2773885922779245     equal=True
+delta           old=0.0                    new=0.0                    equal=True
+far             old=0.0                    new=0.0                    equal=True
+frr             old=0.0                    new=0.0                    equal=True
+auc             old=1.0                    new=1.0                    equal=True
+eer             old=0.0                    new=0.0                    equal=True
+genuine_pairs   old=40                     new=40                     equal=True
+impostor_pairs  old=150                    new=150                    equal=True
+ALL_EQUAL = True
+model_sha256: 4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43
+manifest_sha256: None
+
+结论：从远端 v1.0.0 标签（commit 76afcab）获取的代码，按 README 安装并复跑 casia-hf-mini，τ、δ、FAR、FRR、AUC、EER、对数与 2026-12-23 入库 run 逐项相等（ALL_EQUAL = True）。
