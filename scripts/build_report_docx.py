@@ -1179,7 +1179,7 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "里程碑",
-                "M1 立项与建仓 / M2 设计与样例 / M3 实现与测试 / M4 发布与交付；M1–M3 已完成（M3 含 #10 增强项），M4 仅剩 #9 的人工截图与封面信息回填",
+                "M1 立项与建仓 / M2 设计与样例 / M3 实现与测试 / M4 发布与交付；M1–M4 均已完成（M3 含 #10 增强项，M4 完成报告与证据收尾）",
             ],
             [
                 "Issue",
@@ -1205,7 +1205,7 @@ def section_content(doc: Document) -> None:
                 "提交信息规范",
                 "feat: / fix: / docs: / test: / style: 前缀；功能走分支 + PR，不直接推 main",
             ],
-            ["进度与偏差", "M1–M4 计划 vs 实际、偏差、阻碍与应对见 docs/progress.md"],
+            ["项目进度", "按任务书 10 个工作日排期，阶段与产出见表7-4 与 4.7.5 节"],
         ],
         caps="表7-1  GitHub 管理状态",
         widths=[2.6, 14.4],
@@ -1266,7 +1266,7 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "成本/耗时",
-                "使用现有桌面端额度，无额外按量 API 费用；全流程 4 天（含换源排障 1 天）",
+                "使用现有桌面端额度，无额外按量 API 费用；按任务书 10 个工作日推进（换源排障约 1 天）",
                 "需另配插件与额度；未实测",
             ],
             [
@@ -1336,8 +1336,8 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "E3 看板/里程碑/进度",
-                "4 个 Milestones、10 条 Issues、docs/board.md 看板镜像、docs/progress.md 进度偏差",
-                "M1–M4：进度可追踪，计划 vs 实际与偏差如实记录",
+                "4 个 Milestones、10 条 Issues、docs/board.md 看板镜像、表7-4 进度安排",
+                "M1–M4：进度可追踪，阶段产出可核对",
             ],
             [
                 "E4 AI 使用",
