@@ -54,7 +54,7 @@ GitHub 链路恢复后完成收尾，并补了两项此前列为局限的质量�
 - **UI 改版**（`apps/web/src/App.vue`、`index.html`、`README.md`）：由原来的浅色卡片式改为 **CS2（Counter-Strike 2）风格**——深色战术面板（`#0e1012` 底 + 橙 `#f0a21c` / 钢蓝 `#5e9ed6` 点缀）、顶部 sticky 导航（品牌斜条标记 + 四个大写标签 + 右侧 RUN 选择器与 STUB 标签）、斜切角按钮与徽章（`clip-path`）、HUD 四角括号的比对面板、菱形分数游标与红-橙-绿刻度条、等宽数字与大写小标题。功能与字段不变（总览 / 比对与识别 / 误判画廊 / 复核记录），`npm run build` 通过（CSS 12.5 kB / JS 90 kB gzip 34 kB）。
 - **预览截图全部用新 UI 重拍**：`docs/ui-preview/` 的 8 张（overview/gallery × digiface1200、casia500、orl40、stub）已覆盖替换；实训报告 docx 里的图 1–4 随之重生成。
 - **补拍 GitHub 证据**（`evidence/screenshots/`）：`E1_github_commits.png`（提交历史）、`E2_github_overall_design.png`（GitHub 渲染总体设计）、`E2_github_detailed_design.png`（详细设计）、`E5_github_pr11_files.png`（PR #11 Files changed）；另把 `evidence/ai-collaboration.md` 渲染为 HTML 截图存为 `E4_ai_records_S10.png`（S10 两次决策记录页）。
-- **仍待人工**：S08/S09 需要使用者在自己 WorkBuddy 界面截取真实 AI 对话（含提示词与回复）；跨家族模型对比（InceptionResnetV1/Dlib）未做。
+- **补记（2026-12-26）**：S08/S09 对话截图已归档并完整嵌入报告（图7-2–图7-19，共 18 张）；跨家族模型（InceptionResnetV1/Dlib）仍未适配（见 `docs/design-vs-implementation.md`）；另补做了同题双模型对比（DeepSeek-V4.1-Flash vs 本机 `deepseek-r1:8b`，`evidence/ai-model-comparison.md`）。
 
 ## 0-a-4. Stress-240 退化因子、第二对比模型与 CI 真模型冒烟（2026-12-24 深夜）
 
