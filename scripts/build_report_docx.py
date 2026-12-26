@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 from docx import Document
 from docx.enum.section import WD_SECTION
@@ -20,12 +21,14 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
+from lxml import etree
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "实训报告_基于深度学习的人脸识别系统.docx"
 UI = ROOT / "docs" / "ui-preview"
 EVID = ROOT / "evidence" / "screenshots"
 _RW_PATH = ROOT / "scripts" / "report_rewrites.json"
+COVER_TEMPLATE = ROOT / "scripts" / "cover_template.xml"
 _REWRITES: dict[str, str] = (
     json.loads(_RW_PATH.read_text(encoding="utf-8")) if _RW_PATH.is_file() else {}
 )
@@ -386,43 +389,71 @@ def configure(doc: Document) -> None:
 
 
 def cover(doc: Document) -> None:
-    for _ in range(2):
-        para(doc, indent=False, line=1.5)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    set_run(p.add_run("江西水利电力大学"), ea="黑体", size=22, bold=True)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(18)
-    set_run(p.add_run("《大数据综合实训》"), ea="黑体", size=18, bold=True)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(12)
-    set_run(p.add_run("实训报告"), ea="黑体", size=22, bold=True)
-    for _ in range(3):
-        para(doc, indent=False, line=1.5)
-
-    fields = [
-        ("题       目", "基于深度学习的人脸识别系统（用合成样本演示匹配及误判）"),
-        ("课 程 名 称", "大数据综合实训"),
-        ("学       院", "信息工程学院"),
-        ("专       业", "数据科学与大数据技术"),
-        ("班       级", "23数据科学与大数据技术02班"),
-        ("学 生 姓 名", "张传宇"),
-        ("学       号", "2023102481"),
-        ("实 习 地 点", "电子信息楼C408"),
-        ("指 导 教 师", "谢飞"),
-    ]
-    for label, value in fields:
-        p = doc.add_paragraph()
-        p.paragraph_format.left_indent = Cm(2.2)
-        p.paragraph_format.line_spacing = 2.0
-        set_run(p.add_run(f"{label}   {value}"), ea="宋体", size=14)
-
-    p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(18)
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    set_run(p.add_run("实训起止时间：2026年10月12日 至 2026年10月23日"), ea="宋体", size=14)
+    """Clone the cover XML converted from 实训报告模板.doc so fonts/underlines match."""
+    xml = COVER_TEMPLATE.read_text(encoding="utf-8")
+    values = {
+        "TITLE": "基于深度学习的人脸识别系统（用合成样本演示匹配及误判）",
+        "CLASS": "23数据科学与大数据技术02班",
+        "NAME": "张传宇",
+        "SID": "2023102481",
+    }
+    for key, value in values.items():
+        xml = xml.replace("{{" + key + "}}", escape(value))
+    root = etree.fromstring(xml.encode("utf-8"))
+    # Drop one of the two trailing spacer paragraphs: the long title wraps to two
+    # lines, so this keeps the cover on a single page with the title date position.
+    children = list(root)
+    tail_spacer = children[17]
+    root.remove(tail_spacer)
+    body = doc.element.body
+    sect_pr = body.find(qn("w:sectPr"))
+    for idx, child in enumerate(list(root)):
+        # Template Normal has no spacing before/after and single line spacing; our
+        # document Normal keeps Word defaults, so pin the cover paragraphs explicitly.
+        ppr = child.find(qn("w:pPr"))
+        if ppr is not None:
+            spacing = ppr.find(qn("w:spacing"))
+            if spacing is None:
+                spacing = OxmlElement("w:spacing")
+                anchor = None
+                for tag in ("w:ind", "w:jc", "w:rPr"):
+                    anchor = ppr.find(qn(tag))
+                    if anchor is not None:
+                        break
+                if anchor is not None:
+                    anchor.addprevious(spacing)
+                else:
+                    ppr.append(spacing)
+                spacing.set(qn("w:line"), "240")
+                spacing.set(qn("w:lineRule"), "auto")
+            if spacing.get(qn("w:before")) is None:
+                spacing.set(qn("w:before"), "0")
+            if spacing.get(qn("w:after")) is None:
+                spacing.set(qn("w:after"), "0")
+        # Spaces and digits in the template render with the East-Asian face
+        # (宋体/华文行楷); pin ascii/hAnsi so WPS/Word don't fall back to
+        # Times New Roman and squeeze the spacing.
+        for rfonts in child.iter(qn("w:rFonts")):
+            east_asia = rfonts.get(qn("w:eastAsia")) or "宋体"
+            rfonts.set(qn("w:ascii"), east_asia)
+            rfonts.set(qn("w:hAnsi"), east_asia)
+            rfonts.set(qn("w:cs"), "Times New Roman")
+        if idx == 5 and ppr is not None:
+            # 题目 line: hanging indent keeps a long title underlined on continuation.
+            ind = ppr.find(qn("w:ind"))
+            if ind is not None:
+                for key in (
+                    "firstLine",
+                    "firstLineChars",
+                    "hanging",
+                    "hangingChars",
+                    "left",
+                    "leftChars",
+                ):
+                    ind.attrib.pop(qn("w:" + key), None)
+                ind.set(qn("w:left"), "3817")
+                ind.set(qn("w:hanging"), "1760")
+        sect_pr.addprevious(child)
 
 
 ABSTRACT_CN = (
@@ -1871,6 +1902,25 @@ def main() -> None:
     cover(doc)
 
     front = doc.add_section(WD_SECTION.NEW_PAGE)
+    # The section-break paragraph sits on the cover page; keep it 1 pt tall so the
+    # template cover (19 paragraphs) still fits on one page.
+    for _p in reversed(doc.paragraphs):
+        if _p._p.pPr is not None and _p._p.pPr.sectPr is not None:
+            _p.paragraph_format.space_before = Pt(0)
+            _p.paragraph_format.space_after = Pt(0)
+            _p.paragraph_format.line_spacing = Pt(1)
+            ppr = _p._p.pPr
+            rpr = ppr.find(qn("w:rPr"))
+            if rpr is None:
+                from docx.oxml import OxmlElement as _OE
+
+                rpr = _OE("w:rPr")
+                ppr.append(rpr)
+            for tag in ("w:sz", "w:szCs"):
+                el = OxmlElement(tag)
+                el.set(qn("w:val"), "2")
+                rpr.append(el)
+            break
     _setup_page(front)
     _set_page_numbering(front, "upperRoman", 1)
     footer_page_number(front)
@@ -1880,6 +1930,11 @@ def main() -> None:
     _setup_page(body)
     _set_page_numbering(body, "decimal", 1)
     footer_page_number(body)
+    cover_grid = doc.sections[0]._sectPr.find(qn("w:docGrid"))
+    if cover_grid is not None:
+        cover_grid.set(qn("w:type"), "lines")
+        cover_grid.set(qn("w:linePitch"), "312")
+        cover_grid.set(qn("w:charSpace"), "0")
     section_time(doc)
     section_place(doc)
     section_purpose(doc)

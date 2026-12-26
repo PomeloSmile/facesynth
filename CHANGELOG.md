@@ -5,6 +5,14 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
 
 ## [Unreleased] - 2026-12-26
 
+### Changed
+- Cover aligned to `E:/ShiXun/deeplearn/实训报告模板.doc`: cloned the template's
+  cover XML (`scripts/cover_template.xml`) — 华文行楷 36 pt for 校名/《大数据综合实训》/实训报告,
+  宋体 16 pt with single underline for all field values, labels spaced as in the template,
+  first-line indent 2057 twips (4.11 cm), 1.5 line spacing, document grid linePitch 312.
+  The long title wraps and is hanging-aligned to the underline start; one trailing spacer
+  paragraph was dropped so the cover still fits page 1 with the date at the template's y.
+
 ### Removed
 - Duplicate report copy `docs/实训报告_基于深度学习的人脸识别系统_改版.docx`
   (byte-identical to the main docx; main file kept as the single canonical report).
