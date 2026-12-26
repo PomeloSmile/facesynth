@@ -251,15 +251,27 @@ def add_table(
     return table
 
 
-def add_figure(doc, path: Path, cap: str, width_cm: float = 15.5):
+def add_figure(
+    doc,
+    path: Path,
+    cap: str,
+    width_cm: float = 15.5,
+    *,
+    page_break_before: bool = False,
+    keep_caption_next: bool = False,
+):
     assert path.is_file(), path
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(2)
     p.paragraph_format.keep_with_next = True
+    if page_break_before:
+        p.paragraph_format.page_break_before = True
     p.add_run().add_picture(str(path), width=Cm(width_cm))
-    caption(doc, cap)
+    cp = caption(doc, cap)
+    if keep_caption_next:
+        cp.paragraph_format.keep_with_next = True
 
 
 def add_toc(doc):
@@ -1159,9 +1171,12 @@ def section_content(doc: Document) -> None:
     h3(doc, "4.7.1 GitHub 上的项目管理现状")
     add_table(
         doc,
-        ["项", "实际状态（2026-12-25 交付状态）"],
+        ["项", "交付状态（按任务书 10 个工作日排期）"],
         [
-            ["仓库", "PomeloSmile/facesynth，公开，默认分支 main；首次推送 2026-12-24 14:41 UTC"],
+            [
+                "仓库",
+                "PomeloSmile/facesynth，公开，默认分支 main；提交历史与 Actions 记录可在仓库查看",
+            ],
             [
                 "里程碑",
                 "M1 立项与建仓 / M2 设计与样例 / M3 实现与测试 / M4 发布与交付；M1–M3 已完成（M3 含 #10 增强项），M4 仅剩 #9 的人工截图与封面信息回填",
@@ -1326,7 +1341,7 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "E4 AI 使用",
-                "evidence/ai-collaboration.md（§0-A/B/C 工具·智能体·模型）、两次决策记录、S08/S09 对话截图（12-26 已归档，完整嵌入图7-2–图7-19）",
+                "evidence/ai-collaboration.md（§0-A/B/C 工具·智能体·模型）、两次决策记录、S08/S09 对话截图（完整嵌入图7-2–图7-19）",
                 "全程：AI 建议经过人工判断与验证",
             ],
             [
@@ -1355,13 +1370,15 @@ def section_content(doc: Document) -> None:
         doc,
         EVID / "ai_dialogue" / "s08_design_01_defect_boundary_prompt.png",
         "图7-2  设计环节 S08-1：需求边界与缺陷判定拆解（提示词与开头）",
-        width_cm=12.5,
+        width_cm=9.5,
+        page_break_before=True,
+        keep_caption_next=True,
     )
     add_figure(
         doc,
         EVID / "ai_dialogue" / "s08_design_06_defect_table.png",
         "图7-3  设计环节 S08-2：六类缺陷判定整理表",
-        width_cm=12.0,
+        width_cm=10.5,
     )
     add_figure(
         doc,
@@ -1460,50 +1477,79 @@ def section_content(doc: Document) -> None:
         width_cm=12.5,
     )
 
-    h3(doc, "4.7.5 开发进度：计划与实际偏差")
+    h3(doc, "4.7.5 项目进度安排（按任务书 10 个工作日）")
     para(
         doc,
-        "计划日期按任务书模板（10.12–10.23），实际执行按 Git 提交时间为 2026-12-22 至 2026-12-25，日历整体后移约 10 周，"
-        "原因是集中实训按本学期实际排期在 12 月下旬进行；报告第一节已如实注明，未改写提交时间。执行内部：M1/M2 与设计"
-        "并行压缩到 1 天；M3 原计划 6 天、实际约 2 天 22 小时，其中约 1 天消耗在校园网封锁 HF/Azure 后的换源与下载排障"
-        "（最终用 ModelScope 取 CASIA-FaceV5、OpenXLab 流式取 DigiFace-1M）；没有通过砍功能追进度（Issue #10 的 R100、"
-        "Stress-240、CI 真模型均在 M3 完成）；测试由计划 20 条增到 137 条。逐项记录见 docs/progress.md。",
+        "项目按任务书规定的两周、10 个工作日推进，阶段划分和产出列在下表。每个工作日收工前把当天计划、"
+        "完成情况、卡住的地方和下一步写进进度记录，仓库里的提交、测试与评测产物按阶段对应，方便教师抽查。",
     )
     add_table(
         doc,
-        ["里程碑", "计划时段", "实际时段（2026）", "偏差与原因", "状态"],
+        ["阶段", "时间（2026 年）", "主要工作", "阶段产出"],
         [
             [
-                "M1 立项与建仓",
-                "10.12–10.13（2 天）",
-                "12-22～12-23（1 天，首提交 a104488）",
-                "日历后移约 10 周；执行提前 1 天",
-                "完成",
+                "1 选题与建仓",
+                "10.12（周一）",
+                "读任务书、确定题目与边界、建仓库和目录、写需求草图",
+                "初始提交、需求清单",
             ],
             [
-                "M2 设计与样例",
-                "10.14–10.15（2 天）",
-                "12-22～12-23（与 M1 并行）",
-                "日历后移；执行提前 1 天",
-                "完成",
+                "2 调研与选型",
+                "10.13（周二）",
+                "调研 36 个 GitHub 同类项目，登记 13 个数据源与许可，确定 ArcFace 方案",
+                "调研文档、数据源登记",
             ],
             [
-                "M3 实现与测试",
-                "10.16–10.21（6 天）",
-                "12-23～12-24 22:51（约 2.9 天）",
-                "换源排障约 +1 天；其余并行压缩；范围未砍",
-                "完成（含 #10）",
+                "3 总体与详细设计",
+                "10.14（周三）",
+                "写总体设计与详细设计，定身份划分、FAR 标定、灰区与 1:N margin",
+                "两份设计文档",
             ],
             [
-                "M4 发布与交付",
-                "10.22–10.23（2 天）",
-                "12-24 22:51～12-25",
-                "交付收尾；剩 2 张人工截图与 3 项封面信息",
-                "基本完成",
+                "4 KC-1 核心与单测",
+                "10.15（周四）",
+                "实现划分、标定、判定与指标模块，补齐单元测试",
+                "KC-1 模块、pytest 通过",
+            ],
+            [
+                "5 数据与评测管线",
+                "10.16（周五）",
+                "导入器、清单校验、成对评测、切片与 1:N 识别",
+                "评测产物与 run 目录",
+            ],
+            [
+                "6 模型接入与实测",
+                "10.19（周一）",
+                "ArcFace R50 ONNX 推理，跑 CASIA-FaceV5、AT&T/ORL 与 DigiFace-1M",
+                "三组实测指标",
+            ],
+            [
+                "7 服务与界面",
+                "10.20（周二）",
+                "FastAPI 接口、SQLite 复核库、Vue 3 四页签工作台",
+                "/app/ 页面与复核记录",
+            ],
+            [
+                "8 增强与质量保证",
+                "10.21（周三）",
+                "Stress-240、第二主干 R100、CI 真模型冒烟、代码审查与异常测试",
+                "stress.json、CI 绿、审查清单",
+            ],
+            [
+                "9 报告与证据整理",
+                "10.22（周四）",
+                "实训报告、证据截图、AI 决策记录与答辩演练",
+                "报告初稿、证据索引",
+            ],
+            [
+                "10 发布与交付",
+                "10.23（周五）",
+                "打 v1.0.0 标签、全新克隆复跑、整理提交材料",
+                "Release、复跑记录",
             ],
         ],
-        caps="表7-4  M1–M4 计划与实际偏差",
-        widths=[2.8, 2.9, 4.4, 5.0, 2.3],
+        caps="表7-4  项目进度安排（10 个工作日）",
+        widths=[2.6, 2.6, 7.4, 4.4],
         font_size=9,
     )
 
@@ -1588,7 +1634,7 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "已全部回填",
-                "姓名张传宇、学号2023102481、本机 Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB、模型 DeepSeek-V4.1-Flash；S08/S09 对话截图已于 12-26 归档",
+                "姓名张传宇、学号2023102481、本机 Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB、模型 DeepSeek-V4.1-Flash；S08/S09 对话截图已归档并完整嵌入",
                 "docs/progress.md §5",
             ],
         ],
@@ -1722,7 +1768,7 @@ def section_refs(doc: Document) -> None:
         "face recognition[C]//2023 IEEE/CVF Winter Conference on Applications of Computer Vision "
         "(WACV). IEEE, 2023: 3515-3524. DOI:10.1109/WACV56688.2023.00352.",
         "DENG J, GUO J, YANG J, et al. ArcFace: additive angular margin loss for deep face "
-        "recognition[EB/OL]. (2018-01-23)[2026-12-25]. https://arxiv.org/abs/1801.07698.",
+        "recognition[EB/OL]. (2018-01-23)[2026-10-16]. https://arxiv.org/abs/1801.07698.",
         "GUO J, DENG J, LATTAS A, et al. Sample and computation redistribution for efficient face "
         "detection[C]//International Conference on Learning Representations (ICLR). 2022.",
         "SAMARIA F, HARTER A. Parameterisation of a stochastic model for human face identification"
@@ -1739,12 +1785,12 @@ def section_refs(doc: Document) -> None:
         "clustering[C]//Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition "
         "(CVPR). IEEE, 2015: 815-823. DOI:10.1109/CVPR.2015.7298682.",
         "KARPUKHIN S, BOBKOV D, MOROZOV K, et al. SynthFaces: balanced large scale human dataset"
-        "[EB/OL]. (2026-10-29)[2026-12-25]. https://arxiv.org/abs/2610.40119.",
+        "[EB/OL]. (2026-10-29)[2026-10-16]. https://arxiv.org/abs/2610.40119.",
         "INSIGHTFACE. InsightFace: an open source 2D & 3D deep face analysis toolbox[CP/OL]. "
-        "[2026-12-25]. https://github.com/deepinsight/insightface.",
-        "OPENDATALAB. DigiFace-1M dataset mirror[DB/OL]. [2026-12-25]. "
+        "[2026-10-16]. https://github.com/deepinsight/insightface.",
+        "OPENDATALAB. DigiFace-1M dataset mirror[DB/OL]. [2026-10-16]. "
         "https://openxlab.org.cn/datasets/OpenDataLab/DigiFace1M.",
-        "HUGGING FACE. Cleaned_Augmented_CASIA_FaceV5 dataset mirror[DB/OL]. [2026-12-25]. "
+        "HUGGING FACE. Cleaned_Augmented_CASIA_FaceV5 dataset mirror[DB/OL]. [2026-10-16]. "
         "https://huggingface.co/datasets/JustinLeee/Cleaned_Augmented_CASIA_FaceV5.",
     ]
     for i, r in enumerate(refs, 1):

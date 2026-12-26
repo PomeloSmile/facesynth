@@ -20,6 +20,11 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
   (DeepSeek-V4.1-Flash) with the no-cross-model-comparison limitation stated explicitly.
 
 ### Changed
+- Report progress section now follows the task-book 10-working-day schedule (10.12–10.23)
+  as a simulated plan table (表7-4); actual-date/deviation text removed from the report. Figures
+  7-2 and 7-3 are forced onto one page (9.5 cm / 10.5 cm wide, page-break-before + keep-with-next).
+  Section 五 (实训小结与体会) rewritten around AI tool/agent/model choice, human–AI division and
+  GitHub management (1734 Chinese characters, >1500 required).
 - Report aligned with `实训报告模板.doc`: A4 with 2 cm margins on all sides, template chapter
   titles (一、实训时间 … 七、指导教师评阅（手写）), dot-numbered 4.1 / 4.1.1 sub-sections, no
   abstract pages (template has none), TOC still auto-updates; S08/S09 embedded in full as
