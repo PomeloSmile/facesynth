@@ -388,6 +388,87 @@ def configure(doc: Document) -> None:
     uf.set(qn("w:val"), "true")
 
 
+_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+
+# Underline rows on the cover: every value is padded with ASCII spaces (8 pt at
+# 16 pt 宋体) so that the underlined run measures exactly 224 pt = 14 full-width
+# characters, matching the reference cover image; all rows therefore share the
+# same left and right underline edge.
+_COVER_TITLE_LINES = [
+    " 基于深度学习的人脸识别系统 ",
+    "（用合成样本演示匹配及误判）",
+]
+_COVER_FIELDS = {
+    8: "     大数据综合实训",
+    9: "      信息工程学院",
+    10: " 数据科学与大数据技术",
+    11: "23 数据科学与大数据技术02班",
+    12: "       张传宇",
+    13: "      2023102481",
+    14: "    电子信息楼 C408",
+    15: "         谢飞",
+}
+# Right edge of every 224 pt underline, as a tab stop measured from the left margin.
+_COVER_UNDERLINE_END_TAB = 8497
+
+
+def _cover_run(lines: list[str], tab: bool = False) -> etree._Element:
+    """Build a 宋体 16 pt single-underlined run; multiple lines joined by <w:br/>.
+
+    A trailing underlined tab fills the row up to the shared right tab stop so
+    the underline ends on the same vertical line for every field.
+    """
+    parts: list[str] = []
+    for i, line in enumerate(lines):
+        if i:
+            parts.append("<w:br/>")
+        parts.append('<w:t xml:space="preserve">' + escape(line) + "</w:t>")
+    if tab:
+        parts.append("<w:tab/>")
+    xml = (
+        f'<w:r xmlns:w="{_W}"><w:rPr>'
+        '<w:rFonts w:hint="eastAsia" w:ascii="宋体" w:hAnsi="宋体" '
+        'w:eastAsia="宋体" w:cs="Times New Roman"/>'
+        '<w:sz w:val="32"/><w:szCs w:val="32"/><w:u w:val="single"/>'
+        "</w:rPr>" + "".join(parts) + "</w:r>"
+    )
+    return etree.fromstring(xml)
+
+
+def _add_cover_tab_stop(p: etree._Element) -> None:
+    """Insert a left tab stop at the shared underline right edge, in schema order."""
+    ppr = p.find(qn("w:pPr"))
+    if ppr is None or ppr.find(qn("w:tabs")) is not None:
+        return
+    tabs = etree.SubElement(ppr, qn("w:tabs"))
+    tab = etree.SubElement(tabs, qn("w:tab"))
+    tab.set(qn("w:val"), "left")
+    tab.set(qn("w:pos"), str(_COVER_UNDERLINE_END_TAB))
+    # w:tabs must precede w:spacing / w:ind in CT_PPr.
+    anchor = None
+    for tag in ("w:spacing", "w:ind", "w:jc", "w:rPr"):
+        anchor = ppr.find(qn(tag))
+        if anchor is not None:
+            break
+    if anchor is not None:
+        anchor.addprevious(tabs)
+
+
+def _strip_cover_value(p: etree._Element) -> None:
+    """Drop template placeholder/underlined value runs, keeping the label runs."""
+    runs = p.findall(qn("w:r"))
+    cut = len(runs)
+    for i, r in enumerate(runs):
+        rpr = r.find(qn("w:rPr"))
+        u = rpr.find(qn("w:u")) if rpr is not None else None
+        txt = "".join(t.text or "" for t in r.findall(qn("w:t")))
+        if (u is not None and u.get(qn("w:val")) not in (None, "none")) or "{{" in txt:
+            cut = i
+            break
+    for r in runs[cut:]:
+        p.remove(r)
+
+
 def cover(doc: Document) -> None:
     """Clone the cover XML converted from 实训报告模板.doc so fonts/underlines match."""
     xml = COVER_TEMPLATE.read_text(encoding="utf-8")
@@ -438,10 +519,12 @@ def cover(doc: Document) -> None:
             rfonts.set(qn("w:ascii"), east_asia)
             rfonts.set(qn("w:hAnsi"), east_asia)
             rfonts.set(qn("w:cs"), "Times New Roman")
-        if idx == 5 and ppr is not None:
-            # 题目 line: hanging indent keeps a long title underlined on continuation.
+        if ppr is not None:
             ind = ppr.find(qn("w:ind"))
-            if ind is not None:
+            if ind is not None and idx == 5:
+                # 题目 line: hanging indent keeps a long title underlined on continuation.
+                # left=4026 twips puts both title lines' underline start at 9.10 cm from
+                # the page edge, aligned with the field rows below.
                 for key in (
                     "firstLine",
                     "firstLineChars",
@@ -451,8 +534,18 @@ def cover(doc: Document) -> None:
                     "leftChars",
                 ):
                     ind.attrib.pop(qn("w:" + key), None)
-                ind.set(qn("w:left"), "3817")
+                ind.set(qn("w:left"), "4026")
                 ind.set(qn("w:hanging"), "1760")
+                _strip_cover_value(child)
+                child.append(_cover_run(_COVER_TITLE_LINES))
+            elif ind is not None and idx in _COVER_FIELDS:
+                # Shift the label column 40 twips right so the 224 pt underline begins
+                # at the same x as the two title underlines (labels stay visually aligned).
+                ind.set(qn("w:firstLine"), "2097")
+                ind.set(qn("w:firstLineChars"), "655")
+                _strip_cover_value(child)
+                _add_cover_tab_stop(child)
+                child.append(_cover_run([_COVER_FIELDS[idx]], tab=True))
         sect_pr.addprevious(child)
 
 
