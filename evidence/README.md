@@ -277,4 +277,4 @@ GitHub 链路恢复后完成全部可在线闭环的收尾，并补两项质量�
 
 **仍待权限**：GitHub Projects 看板——令牌缺 `project` 权限，`createProjectV2` 返回 `INSUFFICIENT_SCOPES`，以 `docs/board.md` 镜像与 Issues/Milestones 为准。
 
-**2026-12-26 晚已补**：① 模型名界面截图 `E4_workbuddy_model_name.png`（底部模型选择器显示 DeepSeek-V4.1-Flash）与放大图 `E4_workbuddy_model_name_bar.png`；② 第二 AI 工具实跑——Claude Code CLI 2.1.346 只读核查 58.49 s，原始输出在 `ai-tool-comparison/`、说明 `ai-tool-comparison.md`（原计划 VS Code + CodeBuddy 未安装，未使用，已如实写明）。
+**2026-12-26 晚已补**：① 模型名界面截图 `E4_workbuddy_model_name.png`（底部模型选择器显示 DeepSeek-V4.1-Flash）与放大图 `E4_workbuddy_model_name_bar.png`，均已作为 **图7-20、图7-21** 嵌入报告 4.7.4 节（未改动原图号 图7-2–图7-19）；② 第二 AI 工具实跑——Claude Code CLI 2.1.346 只读核查 58.49 s，原始输出在 `ai-tool-comparison/`、说明 `ai-tool-comparison.md`（原计划 VS Code + CodeBuddy 未安装，未使用，已如实写明）。

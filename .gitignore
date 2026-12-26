@@ -56,3 +56,6 @@ artifacts/tmp/
 
 # Office lock/temp files
 ~$*
+
+# WorkBuddy local project metadata
+.workbuddy/

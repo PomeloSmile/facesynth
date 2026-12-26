@@ -8,7 +8,9 @@ Format follows Keep a Changelog; versions follow the milestone tags in the task 
 evidence check (58.49 s; replaced VS Code + CodeBuddy which is not installed),
 `evidence/ai-tool-comparison.md` + raw prompt/output in `evidence/ai-tool-comparison/`.
 - Model-name UI screenshot: `evidence/screenshots/E4_workbuddy_model_name.png` (and
-zoomed `E4_workbuddy_model_name_bar.png`) showing DeepSeek-V4.1-Flash in the model selector.
+zoomed `E4_workbuddy_model_name_bar.png`) showing DeepSeek-V4.1-Flash in the model selector;
+embedded in the report as figures 7-20 / 7-21 after figure 7-19, existing numbering unchanged
+(report now 25 images, 21 tables, 5.62 MB).
 
 ### Added
 - `pytest-cov` in dev dependencies and CI (`pytest --cov=facesynth --cov-report=term-missing`);

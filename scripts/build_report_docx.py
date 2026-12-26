@@ -1349,7 +1349,7 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "E4 AI 使用",
-                "evidence/ai-collaboration.md（§0-A/B/C 工具·智能体·模型）、两次决策记录、S08/S09 对话截图（完整嵌入图7-2–图7-19）",
+                "evidence/ai-collaboration.md（§0-A/B/C 工具·智能体·模型）、两次决策记录、S08/S09 对话截图（完整嵌入图7-2–图7-19）、模型名界面截图与放大（图7-20、图7-21）与第二工具实跑记录 evidence/ai-tool-comparison.md",
                 "全程：AI 建议经过人工判断与验证",
             ],
             [
@@ -1483,6 +1483,24 @@ def section_content(doc: Document) -> None:
         EVID / "ai_dialogue" / "s09_test_11_cause_and_action.png",
         "图7-19  实现/测试环节 S09-11：归因与处置",
         width_cm=12.5,
+    )
+    para(
+        doc,
+        "为补上“截图里出现模型名”这条证据，2026-12-26 又截了当前 WorkBuddy 对话窗口：模型名显示在界面底部的"
+        "模型选择器里而不是顶栏，完整窗口见图7-20，底部区域放大见图7-21，两张图都归档在 evidence/screenshots/ 下"
+        "（E4_workbuddy_model_name.png、E4_workbuddy_model_name_bar.png）。",
+    )
+    add_figure(
+        doc,
+        EVID / "E4_workbuddy_model_name.png",
+        "图7-20  模型名界面截图：底部模型选择器显示 DeepSeek-V4.1-Flash（2026-12-26，完整窗口）",
+        width_cm=12.0,
+    )
+    add_figure(
+        doc,
+        EVID / "E4_workbuddy_model_name_bar.png",
+        "图7-21  图7-20 底部区域放大：模型选择器 DeepSeek-V4.1-Flash 与专家名（机器视觉算法工程师）",
+        width_cm=13.0,
     )
 
     h3(doc, "4.7.5 项目进度安排（按任务书 10 个工作日）")

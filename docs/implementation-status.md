@@ -17,7 +17,7 @@ GitHub 链路恢复后完成收尾，并补了两项此前列为局限的质量�
 | 异常用例实跑 | 从 137 条测试中筛出 42 条异常/边界用例单独执行：**42 passed in 7.62s** | `evidence/ai-test-review-run.txt`；`docs/ai-test-review.md` |
 | 同题双模型对比 | 同一提示词：DeepSeek-V4.1-Flash 12.93 s 三点准确；本机 Ollama `deepseek-r1:8b` 91.34 s（eval_count 527），两点存在概念混淆（标定≠训练、划分理由漏泄漏） | `evidence/ai-model-comparison.md`；`evidence/ai-model-comparison/` |
 | 远端克隆复跑 | 从 GitHub 远端 `v1.0.0` 标签克隆到新目录重跑 `casia-hf-mini`，指标与入库 run 逐项相等 | `evidence/replay-v1.0.0-remote.txt` |
-| 已补 / 仍待 | 已补（2026-12-26）：① 模型名界面截图 `evidence/screenshots/E4_workbuddy_model_name.png`（底部选择器显示 DeepSeek-V4.1-Flash）；② 第二工具实跑：Claude Code CLI 2.1.346 只读核查 58.49 s（`evidence/ai-tool-comparison.md`；原计划 VS Code + CodeBuddy 未安装）。仍待：GitHub Projects 看板（令牌缺 `project` 权限） | `docs/progress.md` §5 |
+| 已补 / 仍待 | 已补（2026-12-26）：① 模型名界面截图 `evidence/screenshots/E4_workbuddy_model_name.png`（底部选择器显示 DeepSeek-V4.1-Flash）与放大图，已作为图7-20、图7-21 嵌入报告；② 第二工具实跑：Claude Code CLI 2.1.346 只读核查 58.49 s（`evidence/ai-tool-comparison.md`；原计划 VS Code + CodeBuddy 未安装）。仍待：GitHub Projects 看板（令牌缺 `project` 权限） | `docs/progress.md` §5 |
 
 ---
 
