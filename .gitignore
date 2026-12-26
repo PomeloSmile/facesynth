@@ -53,3 +53,6 @@ artifacts/ui_preview/
 
 # Local build scratch
 artifacts/tmp/
+
+# Office lock/temp files
+~$*
