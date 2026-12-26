@@ -3,19 +3,19 @@
 > 用途：任务书“项目管理：使用 GitHub、Git、Issue、看板、分支及版本管理”中“看板”的可见证据。
 > 在线看板：<https://github.com/PomeloSmile/facesynth/projects>（若当前网络无法打开 GitHub 网页，本文件与 `evidence/github-state.md` 提供同一份状态快照）。
 > 看板字段：Status（Todo / In progress / Done）、Milestone、Owner（1 人）、Labels（docs / core / ml / eval / data / api-ui / enhancement / evidence）。
-> 刷新时间：2026-12-25。
+> 刷新时间：2026-12-26（GitHub 同步完成后）。
 
 ## Todo（待办）
 
 | 卡片 | 内容 | 关联 | 负责 |
 |---|---|---|---|
-| （无） | 人工项已清零：S08/S09 于 12-26 归档；姓名/学号/机型/模型名已回填；仅剩 GitHub 推送由网络恢复后执行 | #9 | — |
+| （无） | 人工项已清零；GitHub 推送/Issue/PR 审查/里程碑/Release 均已同步；覆盖率、异常用例实跑与双模型对比已补 | — | — |
 
 ## In progress（进行中）
 
 | 卡片 | 内容 | 关联 | 状态 |
 |---|---|---|---|
-| 证据包收尾（#9） | E1–E6 截图索引、AI 决策记录、报告 Word 与 v1.0.0 交付；S08/S09 已归档（12-26）；已完成进度偏差、代码审查、答辩准备、看板镜像与克隆复跑 | #9 / M4 | 仅剩 GitHub 推送待网络 |
+| （无） | GitHub Projects 看板需带 `project` 权限的令牌或网页端手动创建（当前令牌仅 repo/user/workflow，`createProjectV2` 返回 INSUFFICIENT_SCOPES）；以本文件与 Milestones/Issues 为准 | #9 / M4 | 不阻塞交付 |
 
 ## Done（已完成）
 
@@ -31,7 +31,9 @@
 | 合成样本实测 | DigiFace-1M（OpenXLab 流式）：`digiface-1200` | #8 / M3 | `artifacts/runs/digiface-1200`、§0-a-3 |
 | 增强项（#10） | Stress-240（8 因子）、第二主干 GlintR100、CI 真模型冒烟（`model-smoke.yml`） | #10 / M3 | `62609ab`、`62609ab` 后 CI run 51617648682 |
 | 关键改动 PR | PR #11 `feat/margin-sweep-cli`：6 文件 +345/−2，CI 绿，合并 `386e3f8` | #11 | `evidence/screenshots/E5_github_pr11*.png` |
-| 发布与交付 | 本地标签 `v1.0.0`（GitHub Release v1.0.0 待网络可达时由同步脚本发布）；全新克隆复跑记录 | #9 / M4 | `evidence/replay-v1.0.0.txt` |
+| 发布与交付 | 标签 `v1.0.0` 已推送并发布 GitHub Release；`v0.3.0` 已发布；从远端标签全新克隆复跑一致 | #9 / M4 | `evidence/replay-v1.0.0.txt`、`evidence/replay-v1.0.0-remote.txt` |
+| GitHub 收尾同步（2026-12-26） | 12 个提交推送；#10、#9 已关闭并留说明；M1–M4 全部关闭并补 due date；PR #11 提交作者审查意见；Release v1.0.0 发布 | #9 / #10 | `evidence/github-state.md`、`evidence/screenshots/E2_github_milestones.png`、`E6_github_release_v100.png` |
+| 质量与证据补强（2026-12-26） | pytest-cov 覆盖率 85% 接入 CI；42 条异常/边界用例单独实跑全过（7.62 s）；同题双模型对比（Flash 12.93 s vs 本机 R1-8B 91.34 s） | #9 / M4 | `evidence/coverage-v1.0.0.txt`、`evidence/ai-test-review-run.txt`、`evidence/ai-model-comparison.md` |
 
 ## 版本与分支
 
@@ -40,6 +42,6 @@
 | 分支 | `main`（保护）；特性分支 `feat/margin-sweep-cli`（PR #11 已合并） |
 | 标签 | `v0.3.0`（M3 里程碑）、`v1.0.0`（M4 交付版） |
 | 提交规范 | `feat:` / `fix:` / `docs:` / `test:` / `chore:` / `style:` 前缀 |
-| 里程碑状态 | M1 100%、M2 100%、M3 100%（#1–#8、#10 关闭）、M4 进行中（#9 待人工截图） |
+| 里程碑状态 | M1–M4 均 100% 已关闭（2026-12-26）；Issue #1–#10 已全部关闭；PR #11 已有作者审查意见；Release `v0.3.0`、`v1.0.0` |
 
-> 注：看板中“Done”的 #10 已在本地记录完成；GitHub 网页端状态以 `evidence/github-state.md` 下一次抓取为准。网络恢复后可用 `scripts/sync_github_finalize.py` 一次性关闭 #10、补 due date 与里程碑状态、给 PR #11 追加审查意见并创建 Release `v1.0.0`。
+> 注：GitHub 网页端已于 2026-12-26 同步（`scripts/sync_github_finalize.py`）；唯一未完成项是 GitHub Projects 看板创建，受令牌 `project` 权限限制，已在 Todo/In progress 说明。

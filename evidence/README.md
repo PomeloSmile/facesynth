@@ -2,7 +2,7 @@
 
 > 对应任务书：《实训报告》要求提供总体设计、详细设计、开发里程碑、项目进度、AI 工具使用等截图，证明项目从零到完成。
 > 使用方式：按本清单逐项截图、命名、归档，再把索引表粘进报告第 7.5 节。
-> 最后更新：2026-12-22
+> 最后更新：2026-12-26
 
 ---
 
@@ -257,3 +257,22 @@
 
 - 报告已按对话顺序完整嵌入 **图7-2 至图7-19**（S08 共 7 张：提示词、六类缺陷表、未定参数、选型提示词、选型建议、门控结论、数据源对比表；S09 共 11 张：KC-1 提示词、函数签名、实现要点、单测清单、两条重点测试、指标核对四步、指标核对提示词、metrics 复算、slices/identification、误接受定位、归因处置），无删节；长图另作归档证据。
 - 注意：截图未包含顶栏模型名称，模型名以表 7-2 / `evidence/ai-collaboration.md` §0-C 的记录（DeepSeek-V4.1-Flash）为准；若答辩要求“截图里出现模型名”，补一张顶栏截图即可。
+
+
+## 12. 最终交付同步与质量补强（2026-12-26）
+
+GitHub 链路恢复后完成全部可在线闭环的收尾，并补两项质量证据：
+
+| 证据 | 文件 | 内容 / 结论 |
+|---|---|---|
+| 里程碑（更新） | `screenshots/E2_github_milestones.png`（重拍） | M1–M4 全部 closed、due date 已补，进度 100% |
+| Issue（更新） | `screenshots/E3_github_issues.png`（重拍） | #1–#10 全部 closed（#10 完成说明、#9 收尾说明） |
+| PR 审查 | `screenshots/E5_github_pr11_review.png`（新增） | PR #11 已追加作者按 12 项清单的自查意见（`pullrequestreview-6512540785`） |
+| CI 最新运行 | `screenshots/E6_github_ci_pr11.png`（保留历史） | 最新 main 运行见 GitHub Actions；本地 137 passed + 覆盖率 85% |
+| Release v1.0.0 | `screenshots/E6_github_release_v100.png`（新增） | `v1.0.0` 已发布（交付版），`v0.3.0` 保留为 M3 |
+| 覆盖率 | `coverage-v1.0.0.txt` | pytest-cov：总 85%（2,893 语句 / 440 未命中）；domain 93–98%、eval 85–97%、store 86%、ml/quality 97%、ml/arcface 24%（由 model-smoke 覆盖） |
+| 异常用例实跑 | `ai-test-review-run.txt`、`docs/ai-test-review.md` | 42 条异常/边界用例单独执行：42 passed in 7.62s |
+| 双模型同题对比 | `ai-model-comparison.md`、`ai-model-comparison/` | DeepSeek-V4.1-Flash 12.93 s 三点准确；本机 `deepseek-r1:8b` 91.34 s，两点概念混淆 |
+| 远端标签克隆复跑 | `replay-v1.0.0-remote.txt` | 从 GitHub `v1.0.0` 克隆重跑 `casia-hf-mini`，指标与入库 run 一致（`ALL_EQUAL = True`） |
+
+**仍未完成（已如实登记）**：① GitHub Projects 看板——令牌缺 `project` 权限，`createProjectV2` 返回 `INSUFFICIENT_SCOPES`，以 `docs/board.md` 镜像与 Issues/Milestones 为准；② 顶栏带模型名的 AI 对话截图（现有 S08/S09 只有专家名与耗时回执）；③ 方案 B（VS Code + CodeBuddy）实际使用记录。

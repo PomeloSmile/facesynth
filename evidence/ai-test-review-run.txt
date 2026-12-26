@@ -1,0 +1,53 @@
+# 异常/边界用例回归实跑记录（AI 辅助整理清单，本地真实执行）
+# 时间：2026-12-26 13:23:25
+# 环境：Python 3.13.14（.venv）/ Windows 11 / pytest
+# 命令：python -m pytest 42 条异常/边界用例节点清单 -v -o addopts= --no-header
+# 结果：rc=0；============================= 42 passed in 7.62s ==============================
+# 说明：清单由 AI 根据 docs/code-review.md §3 的异常类别从测试集中筛出，随后在本机真实执行；输出为原始 pytest 日志。
+============================= test session starts =============================
+collecting ... collected 42 items
+
+apps/api/tests/integration/test_api.py::test_runs_and_detail PASSED      [  2%]
+apps/api/tests/integration/test_api.py::test_images_are_listed_and_served PASSED [  4%]
+apps/api/tests/integration/test_api.py::test_error_gallery_and_review_flow PASSED [  7%]
+apps/api/tests/integration/test_importers.py::test_synthfaces_reports_missing_data_clearly PASSED [  9%]
+apps/api/tests/integration/test_importers.py::test_rfw_requires_explicit_real_face_opt_in PASSED [ 11%]
+apps/api/tests/integration/test_importers.py::test_fairface_cannot_be_imported PASSED [ 14%]
+apps/api/tests/integration/test_importers.py::test_unknown_preset_is_rejected PASSED [ 16%]
+apps/api/tests/integration/test_importers.py::test_casia_hf_requires_real_face_opt_in PASSED [ 19%]
+apps/api/tests/integration/test_importers.py::test_lfw_import_skips_single_image_identities_and_needs_opt_in PASSED [ 21%]
+apps/api/tests/integration/test_stub_pipeline.py::test_manifest_tampering_is_rejected PASSED [ 23%]
+apps/api/tests/unit/test_calibration.py::test_ties_at_top_fall_back_above_max_with_warning PASSED [ 26%]
+apps/api/tests/unit/test_calibration.py::test_invalid_target_far_raises[-0.1] PASSED [ 28%]
+apps/api/tests/unit/test_calibration.py::test_invalid_target_far_raises[1.0] PASSED [ 30%]
+apps/api/tests/unit/test_calibration.py::test_invalid_target_far_raises[1.5] PASSED [ 33%]
+apps/api/tests/unit/test_calibration.py::test_invalid_target_far_raises[nan] PASSED [ 35%]
+apps/api/tests/unit/test_calibration.py::test_empty_or_non_finite_scores_raise PASSED [ 38%]
+apps/api/tests/unit/test_calibration.py::test_gray_zone_constraint_failure_is_flagged PASSED [ 40%]
+apps/api/tests/unit/test_calibration.py::test_bootstrap_rejects_bad_inputs PASSED [ 42%]
+apps/api/tests/unit/test_decision.py::test_hard_failure_wins_over_everything PASSED [ 45%]
+apps/api/tests/unit/test_decision.py::test_soft_quality_flag_blocks_auto_accept_but_not_auto_reject PASSED [ 47%]
+apps/api/tests/unit/test_decision.py::test_verify_rejects_invalid_inputs PASSED [ 50%]
+apps/api/tests/unit/test_decision.py::test_identify_empty_tie_quality_and_hard_fail PASSED [ 52%]
+apps/api/tests/unit/test_decision.py::test_identify_rejects_duplicate_candidates_and_bad_margin PASSED [ 54%]
+apps/api/tests/unit/test_fetch_digiface_script.py::test_extract_subset_rejects_when_archive_has_too_few_identities PASSED [ 57%]
+apps/api/tests/unit/test_fetch_script.py::test_fetch_reports_failure_when_no_endpoint_works PASSED [ 59%]
+apps/api/tests/unit/test_identification.py::test_identification_requires_a_known_identity PASSED [ 61%]
+apps/api/tests/unit/test_metrics.py::test_non_finite_and_empty_inputs_raise PASSED [ 64%]
+apps/api/tests/unit/test_pairs_sampling.py::test_cap_rejects_non_positive_values PASSED [ 66%]
+apps/api/tests/unit/test_preprocess.py::test_crop_face_none_keeps_image_and_center_falls_back_without_face PASSED [ 69%]
+apps/api/tests/unit/test_preprocess.py::test_preprocess_rejects_bad_detector PASSED [ 71%]
+apps/api/tests/unit/test_registry.py::test_unknown_source_lists_supported_keys PASSED [ 73%]
+apps/api/tests/unit/test_splits.py::test_duplicate_identity_is_rejected PASSED [ 76%]
+apps/api/tests/unit/test_splits.py::test_too_few_identities_is_rejected PASSED [ 78%]
+apps/api/tests/unit/test_splits.py::test_invalid_ratio_is_rejected[0.0] PASSED [ 80%]
+apps/api/tests/unit/test_splits.py::test_invalid_ratio_is_rejected[1.0] PASSED [ 83%]
+apps/api/tests/unit/test_splits.py::test_invalid_ratio_is_rejected[-0.1] PASSED [ 85%]
+apps/api/tests/unit/test_splits.py::test_invalid_ratio_is_rejected[1.2] PASSED [ 88%]
+apps/api/tests/unit/test_splits.py::test_overlap_assertion_lists_leaking_identities PASSED [ 90%]
+apps/api/tests/unit/test_stress.py::test_degrade_rejects_unknown_factor PASSED [ 92%]
+apps/api/tests/unit/test_sweep.py::test_sweep_margins_rejects_empty_or_negative_margins PASSED [ 95%]
+apps/api/tests/unit/test_sweep.py::test_cli_sweep_margin_errors PASSED   [ 97%]
+apps/api/tests/unit/test_sweep.py::test_run_margin_sweep_requires_manifest_override_when_run_json_lacks_it PASSED [100%]
+
+============================= 42 passed in 7.62s ==============================

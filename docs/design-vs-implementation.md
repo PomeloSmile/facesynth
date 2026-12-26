@@ -36,7 +36,7 @@
 | 前端：Pinia、Element Plus、ECharts、Axios、独立设置页/数据集页/模型对比页 | Vue 3 + TypeScript + Vite + `fetch`，四个页签，纯 CSS 主题（无图表库） | 控制包体与构建时间（JS ≈90 kB gzip 34 kB）；ROC 图、设置页未做 |
 | 后台任务与状态轮询（网页发起评测） | 评测由 CLI 运行，网页只读已完成 run | 单机评测 16–34 分钟，放后台线程收益低、复杂度高 |
 | 登录与权限（`FACESYNTH_AUTH`）、操作审计 | 无鉴权（本地演示定位），只记录复核结论 | 定位为离线教学演示，不做门禁 |
-| 测试：pytest-cov、mypy、Playwright E2E | pytest 137 条（无覆盖率报告）、ruff、无 E2E | 覆盖率与 E2E 未配；CI 已跑单测+构建 |
+| 测试：pytest-cov、mypy、Playwright E2E | pytest 137 条 + pytest-cov（总 85%，domain 93–98%、eval 85–97%，ml/arcface 24% 由 model-smoke 覆盖）、ruff；无 mypy、无 E2E | 覆盖率已接入本地与 CI（只提示不设 fail-under）；mypy 与 E2E 未做 |
 | `requirements.lock` | `pyproject.toml` + `requirements.txt`；模型哈希在 `models.lock.json` | 未冻结全部 Python 依赖哈希 |
 | 任务书日期计划（M1–M4 为 10.12–10.23） | 实际 2026-12-22～12-25 | 实际排期差异见 `docs/progress.md` §3 |
 

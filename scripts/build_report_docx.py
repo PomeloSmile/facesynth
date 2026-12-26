@@ -1179,33 +1179,37 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "里程碑",
-                "M1 立项与建仓 / M2 设计与样例 / M3 实现与测试 / M4 发布与交付；M1–M4 均已完成（M3 含 #10 增强项，M4 完成报告与证据收尾）",
+                "M1 立项与建仓 / M2 设计与样例 / M3 实现与测试 / M4 发布与交付；M1–M4 均已完成并关闭（due date 已补），M3 含 #10 增强项，M4 完成报告、证据与发布",
             ],
             [
                 "Issue",
-                "共 10 条（#1–#10）：#1–#8 已关闭；#10 增强项（R100/Stress-240/CI 真模型）已完成入库，关闭由同步脚本执行；#9 跟踪证据与报告收尾",
+                "共 10 条（#1–#10）：全部已关闭；#10 附增强项完成说明（R100/Stress-240/CI 真模型），#9 附收尾完成说明（2026-12-26）",
             ],
             [
                 "Pull Request",
-                "#11 feat/margin-sweep-cli → main，1 提交、6 文件、+345/−2，已合并（386e3f8）；审查清单见 docs/code-review.md",
+                "#11 feat/margin-sweep-cli → main，1 提交、6 文件、+345/−2，已合并（386e3f8）；作者按 12 项清单的审查意见已提交到 PR（pullrequestreview-6512540785）",
             ],
             [
                 "看板",
-                "docs/board.md（Todo / In progress / Done 三列镜像）；GitHub Projects 由同步脚本创建",
+                "docs/board.md（Todo / In progress / Done 三列镜像）；GitHub Projects 因令牌缺 project 权限未能创建（createProjectV2 返回 INSUFFICIENT_SCOPES），以本表与 Milestones/Issues 状态呈现",
             ],
             [
                 "CI",
-                "全部 success：ruff、pytest（137 条）、npm build；另有 model-smoke 工作流跑真实 ONNX 推理校验（不声称精度）",
+                "全部 success：ruff、pytest（137 条 + pytest-cov 覆盖率 85%）、npm build；另有 model-smoke 工作流跑真实 ONNX 推理校验（不声称精度）",
             ],
             [
                 "Release",
-                "v0.3.0 已发布（M3）；v1.0.0 为交付标签（M4，本地已打，Release 随同步脚本发布）",
+                "v0.3.0 已发布（M3 里程碑版）；v1.0.0 已发布（M4 交付版，2026-12-26）",
             ],
             [
                 "提交信息规范",
                 "feat: / fix: / docs: / test: / style: 前缀；功能走分支 + PR，不直接推 main",
             ],
             ["项目进度", "按任务书 10 个工作日排期，阶段与产出见表7-4 与 4.7.5 节"],
+            [
+                "AI 模型同题对比",
+                "DeepSeek-V4.1-Flash 12.93 s 三点准确；本机 Ollama deepseek-r1:8b 91.34 s，两点存在概念混淆；见 evidence/ai-model-comparison.md",
+            ],
         ],
         caps="表7-1  GitHub 管理状态",
         widths=[2.6, 14.4],
@@ -1256,7 +1260,7 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "大模型",
-                "DeepSeek-V4.1-Flash（界面顶栏实际显示）",
+                "DeepSeek-V4.1-Flash（界面顶栏实际显示）；同题对照另测本机 deepseek-r1:8b（见 4.7.2 与 evidence/ai-model-comparison.md）",
                 "—（未实际调用，不填猜测型号）",
             ],
             [
@@ -1569,25 +1573,29 @@ def section_content(doc: Document) -> None:
         [
             [
                 "代码审查",
-                "12 项清单逐项通过；PR #11（6 文件 +345/−2）作者自查 + CI；6 个问题已修复并补测",
+                "12 项清单逐项通过；PR #11（6 文件 +345/−2）作者自查意见已提交（pullrequestreview-6512540785）+ CI；6 个问题已修复并补测",
                 "docs/code-review.md；PR #11；提交 386e3f8 / 62609ab",
             ],
             [
                 "异常测试",
-                "40+ 负面用例：非法 target_far、空/非有限分数、身份重复/重叠、清单篡改、未授权真实数据、未知退化因子、负 margin、404/400 接口输入",
-                "tests/unit（13 文件）、tests/integration（3 文件）",
+                "40+ 负面用例：非法 target_far、空/非有限分数、身份重复/重叠、清单篡改、未授权真实数据、未知退化因子、负 margin、404/400 接口输入；其中 42 条单独实跑全过（7.62 s）",
+                "tests/unit（13 文件）、tests/integration（3 文件）；evidence/ai-test-review-run.txt",
             ],
             [
                 "回归测试",
-                "pytest 137 passed（15.32 s）；ruff check 与 format --check 通过；CI run 51624010114 绿；model-smoke run 51617648682 绿",
-                "CI 页面截图 E6；本地实测",
+                "pytest 137 passed；pytest-cov 总覆盖率 85%（domain 93–98%、eval 85–97%，ml/arcface 24% 由 model-smoke 覆盖）；ruff 通过；CI run 51624010114 / 51901514668 绿；model-smoke 51617648682 绿",
+                "evidence/coverage-v1.0.0.txt；CI 页面截图 E6；本地实测",
             ],
             [
                 "结果验证",
                 "FAR/FRR/Rank-1/未知误识率由 confusion/counts 复算与报告一致；抽画廊核对原图与分数；平移测试集分数 τ 不变",
                 "docs/code-review.md §5；test_frozen_thresholds_do_not_depend_on_test_data",
             ],
-            ["局限", "单人项目无第二审查人；无覆盖率报告、E2E 与安全扫描", "如实记录，不冒充"],
+            [
+                "局限",
+                "单人项目无第二审查人（PR #11 为作者自查 + CI）；未配 mypy、E2E 与自动化安全扫描；ml/arcface 真实权重路径 24% 由 model-smoke 覆盖",
+                "如实记录，不冒充",
+            ],
         ],
         caps="表7-5  质量控制活动与结果",
         widths=[2.4, 9.6, 5.0],
@@ -1609,13 +1617,13 @@ def section_content(doc: Document) -> None:
         [
             [
                 "版本标签",
-                "v1.0.0（M4 交付版，本地标签）；v0.3.0（M3 里程碑版，已发布）",
-                "git tag；GitHub Releases",
+                "v1.0.0（M4 交付版，2026-12-26 已发布）；v0.3.0（M3 里程碑版，已发布）",
+                "git tag；GitHub Releases；E6_github_release_v100.png",
             ],
             [
                 "全新克隆复跑",
-                "从 v1.0.0 克隆到新目录，按 README 安装并跑 casia-hf-mini，指标与入库 run 一致",
-                "evidence/replay-v1.0.0.txt",
+                "从 GitHub 远端 v1.0.0 克隆到新目录，按 README 安装并跑 casia-hf-mini，τ/δ/FAR/FRR/AUC/EER 与入库 run 逐项相等（ALL_EQUAL = True）",
+                "evidence/replay-v1.0.0-remote.txt；evidence/replay-v1.0.0.txt",
             ],
             [
                 "离线可运行",
@@ -1634,8 +1642,8 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "已全部回填",
-                "姓名张传宇、学号2023102481、本机 Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB、模型 DeepSeek-V4.1-Flash；S08/S09 对话截图已归档并完整嵌入",
-                "docs/progress.md §5",
+                "姓名张传宇、学号2023102481、本机 Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB、模型 DeepSeek-V4.1-Flash；S08/S09 截图已归档并嵌入；另补覆盖率 85%、42 条异常用例实跑、同题双模型对比",
+                "docs/progress.md §5；evidence/",
             ],
         ],
         caps="表7-6  交付与可复现性核对",

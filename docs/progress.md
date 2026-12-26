@@ -39,13 +39,14 @@
 | 12-24 23:46 | `67932e9`：CI 结果与截图归档；Release `v0.3.0` |
 | 12-25 00:22 | `ad838ee`：印花集 UI、预览重拍、报告重生成 |
 | 12-25 | 补进度偏差、代码审查、答辩准备、看板、v1.0.0 与全新克隆复跑 |
+| 12-26 | S08/S09 截图归档并完整嵌入报告；报告按论文/模板格式重排与改写；GitHub 推送、Issue/PR 审查/里程碑/Release 同步；覆盖率 85% 接入 CI；42 条异常用例实跑；同题双模型对比 |
 
 ## 3. 偏差分析
 
 1. **日历偏差（约 10 周）**：任务书模板写的是 10.12–10.23，本项目实际执行集中在 2026-12-22 至 2026-12-25。原因：任务书模板日期为统一示例排期，实际下发与验收按本学期集中实训安排在 12 月下旬；报告第一节已如实注明，未把代码/文档时间改写成 10 月。
 2. **M3 耗时偏差（+1 天）**：原计划 6 天中最难的是“拿到合成样本”。校园网对 Hugging Face（网关 502）、hf-mirror（超时）、Azure DigiFace 直链（超时）均不可达，先后尝试直链、镜像、断点续传、`--insecure` 诊断均失败；最后改用 ModelScope（CASIA-FaceV5，138 MB）与 OpenXLab（DigiFace-1M，流式读取 tar.gz 前缀约 2.7 GiB）两个国内镜像，实际下载 12 分 09 秒、评测 16 分 05 秒。
 3. **范围偏差（=0）**：没有通过砍功能来追进度。第二主干（GlintR100）、Stress-240、CI 真模型冒烟（原列为 Issue #10 增强项）均在 M3 内完成；设计文档中未实现的远期项（SCRFD、跨家族模型、ECharts）已集中登记在 `docs/design-vs-implementation.md`，不冒充已完成。
-4. **测试规模增长**：计划 20 条关键用例，实际 137 条（`pytest` 15.3 s 全过）；新增来自异常输入、身份泄漏断言、标定边界、压力因子与 API 校验，属正向偏差。
+4. **测试规模增长**：计划 20 条关键用例，实际 137 条（`pytest` 15.3 s 全过）；新增来自异常输入、身份泄漏断言、标定边界、压力因子与 API 校验，属正向偏差；2026-12-26 补 `pytest-cov`，总覆盖率 85%（domain 93–98%、eval 85–97%），并单独实跑 42 条异常/边界用例（7.62 s 全过）。
 5. **M4 人工项偏差**：S08/S09 已于 2026-12-26 在 WorkBuddy 界面截取并归档（`E4_ai_design_S08.png` 8012 px 长图、`E4_ai_test_S09.png` 8206 px 长图，分片在 `evidence/screenshots/ai_dialogue/`）；封面姓名（张传宇）、学号（2023102481）、本机配置（AMD Ryzen 7 6800H / 15.2 GB / RTX 3060 Laptop 6 GB）已按实测回填；报告按 `实训报告模板.doc` 的格式说明重排（A4、四边 2cm、章标题 一、…七、、4.1/4.1.1 分级、正文小四宋体 1.5 倍行距），并完整嵌入图7-2–图7-19。
 
 ## 4. 阻碍与应对
@@ -55,11 +56,17 @@
 | 校园网封锁 Hugging Face / hf-mirror / Azure | 合成数据与 CASIA 无法按原计划下载，M3 阻塞约 1 天 | 改用 ModelScope（CASIA-FaceV5）与 OpenXLab（DigiFace-1M，Range 流式 + CRC 校验 + 抽完即删） | 成功；脚本可复现（`scripts/fetch_digiface_openxlab.py`） |
 | github.com 网页与 API 间歇 502/超时 | 截图与 API 快照补拍困难 | 用 `evidence/github-state.md` 机器可读快照 + 可访问窗口批量补拍 | 已补 12 张截图；缺图如实说明 |
 | CPU-only 推理慢（CASIA 2,000 张 33m45s；DigiFace 1,440 张 16m05s） | 评测迭代周期长 | 缓存 embeddings：`sweep-margin` 不重算嵌入；小样本 `casia-hf-mini` 8.6 s 用于现场演练 | 现场改参数演练可在 10 秒内完成 |
-| 主模型只有同族 R50/R100 | 无法给出跨族对比结论 | 如实写入局限，登记为后续工作 | 不伪造第三方模型结果 |
+| 主模型只有同族 R50/R100 | 无法给出跨族对比结论 | 如实写入局限，登记为后续工作；另用本机 Ollama `deepseek-r1:8b` 做了 AI 大模型同题对比 | 不伪造第三方模型结果 |
+| GitHub 令牌缺 `project` 权限 | `createProjectV2` 返回 INSUFFICIENT_SCOPES，Projects 看板无法经 API 创建 | 以 `docs/board.md` 三列镜像 + Issues/Milestones 状态呈现；需网页端或带 project 权限令牌再建 | 其余 GitHub 同步（提交、标签、Issue、PR 审查、Milestones、Release）均已完成 |
 
-## 5. 当前剩余事项（截至 2026-12-25）
+## 5. 当前剩余事项（截至 2026-12-26）
 
 - [x] S08/S09 对话截图已归档（2026-12-26）：`evidence/screenshots/E4_ai_design_S08.png`、`E4_ai_test_S09.png`，17 张分片与 2 张整理表在 `evidence/screenshots/ai_dialogue/`，报告嵌入图7-2–图7-19（18 张完整截图）。
 - [x] 报告封面姓名（张传宇）、学号（2023102481）、正文本机配置（Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB）已回填；报告已按论文格式重排（无占位）。
 - [x] 表 15 模型名已按配置填 DeepSeek-V4.1-Flash；截图回执显示专家“机器视觉算法工程师”，未包含顶栏模型名，如需可在答辩时另附顶栏截图。
+- [x] GitHub 收尾（2026-12-26）：本地提交已推送；`v1.0.0` 标签移到最新交付并推送；Issue #10、#9 关闭并留说明；PR #11 作者审查意见已提交；M1–M4 全部关闭并补 due date；Release v1.0.0 发布；新截图见 `evidence/screenshots/`。
+- [x] 质量控制补强（2026-12-26）：`pytest-cov` 覆盖率 85% 接入本地与 CI（`evidence/coverage-v1.0.0.txt`）；42 条异常/边界用例单独实跑全过（`evidence/ai-test-review-run.txt`、`docs/ai-test-review.md`）。
+- [x] AI 大模型同题对比（2026-12-26）：DeepSeek-V4.1-Flash 12.93 s 对 本机 `deepseek-r1:8b` 91.34 s，提示词、回答与评估见 `evidence/ai-model-comparison.md`。
+- [ ] （可选，需权限）GitHub Projects 看板：当前令牌只有 `repo/user/workflow`，`createProjectV2` 返回 `INSUFFICIENT_SCOPES`；在网页端新建或以带 `project` 权限的令牌补建。
 - [ ] 若要求“两种 AI 工具各真实用一次”，在 VS Code + CodeBuddy 中用同一任务跑一次并补一张截图（当前方案 B 仅有方案对比，无独立对话记录，已在报告如实说明）。
+- [ ] 若答辩要求“截图里出现模型名”，补一张 WorkBuddy 顶栏带 DeepSeek-V4.1-Flash 的对话截图（现有 S08/S09 只有专家名与耗时回执）。

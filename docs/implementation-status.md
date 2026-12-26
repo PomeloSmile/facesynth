@@ -1,8 +1,25 @@
 # 实现状态（v1.0.0：交付版）
 
-> 更新：2026-12-25  
-> 对应版本：v1.0.0（课程实训交付版；v0.3.0 为 M3 里程碑，v1.0.0 补齐交付文档与复跑记录）  
+> 更新：2026-12-26  
+> 对应版本：v1.0.0（课程实训交付版；v0.3.0 为 M3 里程碑，v1.0.0 补齐交付文档、复跑记录与 GitHub 同步）  
 > 原则：stub 管线只验证工程链路，**不得**把它的指标写进报告第 6 章。真实数据/模型的运行数字以 `artifacts/runs/<run_id>/metrics.json` 为准。
+
+## 0-a-8. 最终同步与质量补强（2026-12-26）
+
+GitHub 链路恢复后完成收尾，并补了两项此前列为局限的质量证据：
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| GitHub 推送与发布 | 本地 `main` 推送到远端（含交付文档、S08/S09 截图、最终报告）；`v1.0.0` 标签移到交付提交并推送；**Release v1.0.0 已发布** | `evidence/github-state.md`；`evidence/screenshots/E6_github_release_v100.png` |
+| Issue / PR / 里程碑 | #10 关闭并留完成说明；#9 关闭并留收尾说明；PR #11 提交作者审查意见（`pullrequestreview-6512540785`）；M1–M4 全部关闭并补 due date | `evidence/screenshots/E2_github_milestones.png`、`E3_github_issues.png`、`E5_github_pr11_review.png` |
+| Projects 看板 | 令牌仅有 `repo`/`user`/`workflow`，`createProjectV2` 返回 `INSUFFICIENT_SCOPES`，未能经 API 创建；以 `docs/board.md` 三列镜像 + Milestones/Issues 状态呈现 | `docs/board.md`；`docs/progress.md` §4 |
+| 测试覆盖率 | `pytest-cov` 接入 `dev` 依赖与 CI：总覆盖率 **85%**（2,893 语句 / 440 未命中）；`domain` 93–98%、`eval` 85–97%、`store` 86%、`ml/quality` 97%、`ml/arcface` 24%（真实权重路径由 model-smoke 覆盖） | `evidence/coverage-v1.0.0.txt`；`pyproject.toml`；`.github/workflows/ci.yml` |
+| 异常用例实跑 | 从 137 条测试中筛出 42 条异常/边界用例单独执行：**42 passed in 7.62s** | `evidence/ai-test-review-run.txt`；`docs/ai-test-review.md` |
+| 同题双模型对比 | 同一提示词：DeepSeek-V4.1-Flash 12.93 s 三点准确；本机 Ollama `deepseek-r1:8b` 91.34 s（eval_count 527），两点存在概念混淆（标定≠训练、划分理由漏泄漏） | `evidence/ai-model-comparison.md`；`evidence/ai-model-comparison/` |
+| 远端克隆复跑 | 从 GitHub 远端 `v1.0.0` 标签克隆到新目录重跑 `casia-hf-mini`，指标与入库 run 逐项相等 | `evidence/replay-v1.0.0-remote.txt` |
+| 仍待人工（可选） | ① 顶栏带模型名的 WorkBuddy 对话截图；② 若要“两种 AI 工具各实跑一次”，在 VS Code + CodeBuddy 补一轮；③ 如需 Projects 看板，在网页端新建或用带 `project` 权限的令牌 | `docs/progress.md` §5 |
+
+---
 
 ## 0-a-7. v1.0.0 交付补全（2026-12-25）
 
@@ -12,10 +29,10 @@
 |---|---|---|
 | 进度与偏差 | `docs/progress.md` | M1–M4 计划（任务书模板 10.12–10.23）vs 实际（2026-12-22～12-25）、偏差、阻碍与应对、剩余人工项 |
 | 代码审查与质量 | `docs/code-review.md` | 12 项审查清单、6 个发现并修复的问题、40+ 异常用例清单、137 条回归、结果回算表、局限 |
-| 看板 | `docs/board.md` | Todo / In progress / Done 三列镜像；GitHub Projects 由 `scripts/sync_github_finalize.py` 在可达时创建 |
+| 看板 | `docs/board.md` | Todo / In progress / Done 三列镜像；GitHub Projects 因令牌缺 `project` 权限未创建（见 §0-a-8） |
 | 设计精简版与差异 | `docs/overall-design-brief.md`、`docs/detailed-design-brief.md`、`docs/design-vs-implementation.md` | 计划 vs 实现逐条对齐（SCRFD、ECharts、DuckDB、8 表、跨家族模型等未实现项如实登记） |
 | 答辩准备 | `docs/defense-prep.md` | 现场答辩 5 问成稿 + 现场改需求演练（target-far 0.001 重跑 8.6 s，τ 0.277389→0.428324；margin 0.15 使 ORL 未知误识 17.50%→1.67%） |
-| AI 工具/模型 | `evidence/ai-collaboration.md` §0-A/B/C；报告表 15 | 实际模型 **DeepSeek-V4.1-Flash**；工具四维对比（含成本/耗时）；智能体职责/权限/人工审批；未做双模型同题横评如实说明 |
+| AI 工具/模型 | `evidence/ai-collaboration.md` §0-A/B/C；报告表 15 | 实际模型 **DeepSeek-V4.1-Flash**；工具四维对比（含成本/耗时）；智能体职责/权限/人工审批；12-26 补做与 `deepseek-r1:8b` 的同题对比（`evidence/ai-model-comparison.md`） |
 | 版本与复跑 | 标签 `v1.0.0`；`evidence/replay-v1.0.0.txt` | 全新目录克隆、新建 venv 安装 `.[ml]`、复制公开数据与权重后复跑 `casia-hf-mini`，τ/δ/FAR/FRR/AUC/EER 与 2026-12-23 入库 run 完全一致（`ALL_EQUAL = True`） |
 | 报告更新 | `docs/实训报告_基于深度学习的人脸识别系统.docx` | 测试数 125→137、表 15 模型名、新增表 17–20（偏差/质量控制/交付/答辩）、修正“第二主干与 Stress-240 未完成”的过时表述 |
 | 同步脚本 | `scripts/sync_github_finalize.py` | 网络可达时：关闭 #10、评论 #9、PR #11 追加作者审查意见、更新里程碑 due date 并关闭 M1–M3、创建 Projects 看板、发布 Release v1.0.0 |

@@ -26,7 +26,7 @@ jobs:
       - name: Format check
         run: ruff format --check apps/api scripts
       - name: Tests
-        run: pytest
+        run: pytest --cov=facesynth --cov-report=term-missing
 
   web:
     runs-on: ubuntu-latest

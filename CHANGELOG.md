@@ -3,6 +3,56 @@
 All notable changes to this project are recorded here.
 Format follows Keep a Changelog; versions follow the milestone tags in the task book.
 
+## [Unreleased] - 2026-12-26
+
+### Added
+- `pytest-cov` in dev dependencies and CI (`pytest --cov=facesynth --cov-report=term-missing`);
+  local run: 137 passed, total coverage 85% (domain 93-98%, eval 85-97%, store 86%,
+  ml/quality 97%, ml/arcface 24% covered by model-smoke) -> `evidence/coverage-v1.0.0.txt`.
+- Negative/boundary suite execution: 42 cases (36 test functions) run separately,
+  42 passed in 7.62 s -> `evidence/ai-test-review-run.txt`, `docs/ai-test-review.md`.
+- Same-task model comparison: DeepSeek-V4.1-Flash (12.93 s, three points correct) vs
+  local Ollama deepseek-r1:8b (91.34 s, eval_count 527, two conceptual errors) ->
+  `evidence/ai-model-comparison.md` + raw prompt/answers in `evidence/ai-model-comparison/`.
+- GitHub finalisation (2026-12-26): main pushed, v1.0.0 tag moved and pushed, PR #11
+  author review submitted, #10 and #9 closed, M1-M4 closed with due dates, Release
+  v1.0.0 published. GitHub Projects board blocked by token scope (`INSUFFICIENT_SCOPES`),
+  mirrored by `docs/board.md`.
+- Remote-tag replay log `evidence/replay-v1.0.0-remote.txt` (clone from GitHub v1.0.0).
+
+### Changed
+- Report and delivery docs updated with the sync state, coverage, 42-case run and
+  model comparison; re-generated docx (23 images, 21 tables, no placeholders).
+
+### Fixed
+- Nothing code-related; docs previously listed "no coverage report" and "no cross-model
+  comparison" as limitations, now resolved.
+
+## [Unreleased] - 2026-12-26
+
+### Added
+- `pytest-cov` in dev dependencies and CI (`pytest --cov=facesynth --cov-report=term-missing`);
+  local run: 137 passed, total coverage 85% (domain 93-98%, eval 85-97%, store 86%,
+  ml/quality 97%, ml/arcface 24% covered by model-smoke) -> `evidence/coverage-v1.0.0.txt`.
+- Negative/boundary suite execution: 42 cases (36 test functions) run separately,
+  42 passed in 7.62 s -> `evidence/ai-test-review-run.txt`, `docs/ai-test-review.md`.
+- Same-task model comparison: DeepSeek-V4.1-Flash (12.93 s, three points correct) vs
+  local Ollama deepseek-r1:8b (91.34 s, eval_count 527, two conceptual errors) ->
+  `evidence/ai-model-comparison.md` + raw prompt/answers in `evidence/ai-model-comparison/`.
+- GitHub finalisation (2026-12-26): main pushed, v1.0.0 tag moved and pushed, PR #11
+  author review submitted, #10 and #9 closed, M1-M4 closed with due dates, Release
+  v1.0.0 published. GitHub Projects board blocked by token scope (`INSUFFICIENT_SCOPES`),
+  mirrored by `docs/board.md`.
+- Remote-tag replay log `evidence/replay-v1.0.0-remote.txt` (clone from GitHub v1.0.0).
+
+### Changed
+- Report and delivery docs updated with the sync state, coverage, 42-case run and
+  model comparison; re-generated docx (23 images, 21 tables, no placeholders).
+
+### Fixed
+- Nothing code-related; docs previously listed "no coverage report" and "no cross-model
+  comparison" as limitations, now resolved.
+
 ## [1.0.0] - 2026-12-25
 
 ### Added

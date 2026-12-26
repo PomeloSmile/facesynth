@@ -2,8 +2,8 @@
 
 > 对应任务书“质量控制：进行代码审查、异常测试、回归测试和结果验证”。
 > 审查对象：PR #11（`feat/margin-sweep-cli`，6 文件 +345/−2）与 KC-1 核心链路（`domain/{splits,calibration,metrics,decision}.py`、`eval/`、`api/`、`ml/`、`scripts/`）。
-> 审查方式：单人自查（作者兼审查者）+ 自动化（ruff、pytest 137 条、CI）+ 数据核验（把指标回到原始产物复算）。
-> 记录日期：2026-12-25。对应提交：`386e3f8`（PR #11 合并）、`62609ab`（Stress-240 / R100 / CI 真模型）、`f514b0d`（margin 扫描）。
+> 审查方式：单人自查（作者兼审查者）+ 自动化（ruff、pytest 137 条、pytest-cov、CI）+ 数据核验（把指标回到原始产物复算）。  
+> 记录日期：2026-12-25，2026-12-26 补充覆盖率、42 条异常用例实跑与 GitHub PR 审查意见。对应提交：`386e3f8`（PR #11 合并）、`62609ab`（Stress-240 / R100 / CI 真模型）、`f514b0d`（margin 扫描）。
 
 ## 1. 审查清单（Checklist）
 
@@ -21,6 +21,7 @@
 | 10 | 前端展示 | API 把 `.ppm/.pgm` 转码 PNG，浏览器可直接显示；STUB 标签明确区分非真实结果；空态/错误态有提示 | ✅ 通过 | `apps/api/facesynth/api/app.py`；`test_images_are_listed_and_served`；`apps/web/src/App.vue` |
 | 11 | 代码风格 | `ruff check`、`ruff format --check` 通过；CI 强制执行 | ✅ 通过 | `.github/workflows/ci.yml`；CI run 51624010114 / 51617648682 |
 | 12 | 测试稳定 | 137 条测试确定性可重复；stub 管线两次运行产物一致 | ✅ 通过 | `test_verification_run_is_deterministic`；本地 `137 passed in 15.32s` |
+| 13 | 测试覆盖率 | `pytest-cov` 统计：总覆盖率 **85%**（2,893 语句、440 未命中）；核心域 `domain` 93–98%、`eval` 85–97%、`store` 86%、`ml/quality` 97%；`ml/arcface` 24%（真实 ONNX 权重路径由 model-smoke 覆盖） | ✅ 通过（满足总体设计 NFR“总覆盖 ≥80%、核心域 ≥80%”） | `evidence/coverage-v1.0.0.txt`；`pyproject.toml` dev 依赖、`.github/workflows/ci.yml` |
 
 ## 2. 审查中发现并修复的问题
 
@@ -51,8 +52,9 @@
 
 ## 4. 回归测试
 
-- 本地：`pytest` → **137 passed in 15.32s**（2026-12-25 复跑）；`ruff check apps/api scripts`、`ruff format --check apps/api scripts` 均通过。
-- CI（`.github/workflows/ci.yml`）：push/PR 触发 `python`（ruff + ruff format + pytest）与 `web`（npm ci + npm run build）。最近绿：run `51624010114`（commit `ad838ee`）、PR #11 run `51608496037`。
+- 本地：`pytest` → **137 passed in 15.32s**（2026-12-25 复跑）；`pytest --cov=facesynth --cov-report=term-missing` → **137 passed, 总覆盖率 85%**（2026-12-26，见 `evidence/coverage-v1.0.0.txt`）；`ruff check apps/api scripts`、`ruff format --check apps/api scripts` 均通过。
+- 异常用例单独实跑（2026-12-26）：按本文件 §3 类别筛出 **42 条**异常/边界用例，`pytest` 全部通过（7.62 s，rc=0），日志 `evidence/ai-test-review-run.txt`，说明 `docs/ai-test-review.md`。
+- CI（`.github/workflows/ci.yml`）：push/PR 触发 `python`（ruff + ruff format + `pytest --cov=facesynth --cov-report=term-missing`）与 `web`（npm ci + npm run build）。已记录绿：run `51624010114`（commit `ad838ee`，137 passed）、PR #11 run `51608496037`、run `51901514668`（commit `7a22467`，success）；最终交付提交的 CI 结果见 GitHub Actions。
 - 真模型冒烟（`.github/workflows/model-smoke.yml`）：R50 与 R100 两张程序化纹理图走真实 ONNX 推理，校验 512 维、L2 范数、确定性、有限值、sha256；run `51617648682` success，**只证明接线，不声称精度**。
 - 不依赖网络：单测/集成测试均使用临时目录与夹具，不访问外网；真实数据与模型不进 Git。
 
@@ -70,6 +72,7 @@
 
 ## 6. 仍存在的审查局限（如实记录）
 
-- 单人项目，PR #11 的审查为作者自查 + CI，没有第二人独立 Code Review；已在 GitHub PR #11 追加审查意见（网络恢复后由同步脚本写入）。
+- 单人项目，PR #11 的审查为作者自查 + CI，没有第二人独立 Code Review；作者按 12 项清单写的审查意见已于 2026-12-26 提交到 GitHub PR #11（`pullrequestreview-6512540785`）。
+- `ml/arcface.py` 单测覆盖率仅 24%：真实 ONNX 权重路径不在单测里跑，改由 `model-smoke.yml` 用真实权重验证接线、512 维输出、L2 范数与确定性，不声称精度；覆盖率门槛为总覆盖 ≥80%、核心 `domain`/`eval` ≥80%，由 CI 步骤输出（未强制 `--cov-fail-under`）。
 - 未做自动化安全扫描（bandit/Safety）与前端 E2E（Playwright）；上传接口只做类型/大小/解码校验，未做鉴权（本地演示定位）。
 - 跨家族模型（InceptionResnetV1 / Dlib）未适配，当前对比仅为同族 R50→R100。
