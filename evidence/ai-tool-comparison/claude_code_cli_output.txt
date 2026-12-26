@@ -1,0 +1,39 @@
+本次只读，未修改任何文件。三点答复如下：
+
+### 1) `docs/code-review.md` 第 3 节：异常测试分类
+第 3 节（`docs/code-review.md:37`）用表格把异常测试分为 **9 类**，每类对应一组测试节点：
+
+| 类别 | 示例测试节点 |
+|---|---|
+| 划分异常 | `test_splits.py::test_duplicate_identity_is_rejected` |
+| 标定异常 | `test_calibration.py::test_invalid_target_far_raises` |
+| 指标异常 | `test_metrics.py::test_non_finite_and_empty_inputs_raise` |
+| 判定异常 | `test_decision.py::test_verify_rejects_invalid_inputs` |
+| 预处理异常 | `test_preprocess.py::test_preprocess_rejects_bad_detector` |
+| 数据源/导入异常 | `test_fairface_cannot_be_imported`（`test_importers.py`） |
+| 压力/扫描异常 | `test_stress.py::test_degrade_rejects_unknown_factor` |
+| 下载脚本异常 | `test_fetch_digiface_script.py::test_extract_subset_rejects_when_archive_has_too_few_identities` |
+| API 异常 | `test_api.py::test_runs_and_detail` |
+
+### 2) 测试结果与覆盖率
+- `evidence/ai-test-review-run.txt:53` 的 pytest 结果行原文：
+  ```
+  ============================= 42 passed in 7.62s ==============================
+  ```
+- `evidence/coverage-v1.0.0.txt:48` 的总覆盖率是 **85%**（TOTAL 行：`2893 440 85%`），同文件第 49 行：`137 passed, 18 warnings in 21.44s`。
+
+### 3) `docs` 目录下当前实训报告的 docx 文件
+`docs/` 下有两个同名系列的 docx，字节数均为 5,539,998：
+- `docs/实训报告_基于深度学习的人脸识别系统.docx`
+- `docs/实训报告_基于深度学习的人脸识别系统_改版.docx`
+
+当前最终版是 **`实训报告_基于深度学习的人脸识别系统_改版.docx`**：最新提交 `b8e3d91 docs(report): sync _改版.docx copy with final report` 已把该文件同步为最终报告（CHANGELOG §「Report prose humanised」说明人工化改写后重建的副本即此文件）。需要如实说明：`README.md:8` 的链接目前仍指向原文件名 `docs/实训报告_基于深度学习的人脸识别系统.docx`，两者体积相同，应为同一内容的两个副本。
+
+### 读取过的文件（相对路径）
+- `docs/code-review.md`
+- `evidence/ai-test-review-run.txt`
+- `evidence/coverage-v1.0.0.txt`
+- `docs/` 目录列表（Glob `docs/*.docx`）
+- `CHANGELOG.md`
+- `README.md`
+- 另有只读 git 元数据查询（`git log`、`git show --stat b8e3d91`），未改动仓库。

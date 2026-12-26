@@ -275,4 +275,6 @@ GitHub 链路恢复后完成全部可在线闭环的收尾，并补两项质量�
 | 双模型同题对比 | `ai-model-comparison.md`、`ai-model-comparison/` | DeepSeek-V4.1-Flash 12.93 s 三点准确；本机 `deepseek-r1:8b` 91.34 s，两点概念混淆 |
 | 远端标签克隆复跑 | `replay-v1.0.0-remote.txt` | 从 GitHub `v1.0.0` 克隆重跑 `casia-hf-mini`，指标与入库 run 一致（`ALL_EQUAL = True`） |
 
-**仍未完成（已如实登记）**：① GitHub Projects 看板——令牌缺 `project` 权限，`createProjectV2` 返回 `INSUFFICIENT_SCOPES`，以 `docs/board.md` 镜像与 Issues/Milestones 为准；② 顶栏带模型名的 AI 对话截图（现有 S08/S09 只有专家名与耗时回执）；③ 方案 B（VS Code + CodeBuddy）实际使用记录。
+**仍待权限**：GitHub Projects 看板——令牌缺 `project` 权限，`createProjectV2` 返回 `INSUFFICIENT_SCOPES`，以 `docs/board.md` 镜像与 Issues/Milestones 为准。
+
+**2026-12-26 晚已补**：① 模型名界面截图 `E4_workbuddy_model_name.png`（底部模型选择器显示 DeepSeek-V4.1-Flash）与放大图 `E4_workbuddy_model_name_bar.png`；② 第二 AI 工具实跑——Claude Code CLI 2.1.346 只读核查 58.49 s，原始输出在 `ai-tool-comparison/`、说明 `ai-tool-comparison.md`（原计划 VS Code + CodeBuddy 未安装，未使用，已如实写明）。

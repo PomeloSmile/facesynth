@@ -1241,47 +1241,51 @@ def section_content(doc: Document) -> None:
     )
     add_table(
         doc,
-        ["维度", "方案 A：对话式 AI 助手（实际使用）", "方案 B：IDE 内仓库级编码智能体（对照）"],
+        [
+            "维度",
+            "方案 A：对话式 AI 助手（主力，实际使用）",
+            "方案 B：终端内编码智能体 Claude Code CLI（同题实跑）",
+        ],
         [
             [
                 "工具",
                 "WorkBuddy 桌面版（可读写本地仓库、执行命令，落盘由人确认）",
-                "VS Code + CodeBuddy 插件（Plan / Craft 模式，未实际调用）",
+                "Claude Code CLI 2.1.346（本机终端；只开 Read/Grep/Glob 只读模式；原计划 VS Code + CodeBuddy 未安装未用）",
             ],
             [
                 "智能体职责与权限",
                 "调研、起草文档与代码、跑测试、诊断报错；读写工作区 + 执行本机命令；不直接推远端、不删历史",
-                "仓库内自主改文件、跑测试；写操作需批准",
+                "读取仓库文件、定位证据并列出所读文件；只读不改文件（运行前后工作区无变化）",
             ],
             [
                 "人工审批范围",
                 "落盘、commit/push、PR/Issue/Release、数据许可、阈值与划分协议、报告最终数字均由本人确认",
-                "改动以 diff 待接受，核心文件需盯 diff",
+                "调用前限定允许工具集；只读核查不产生写操作；改代码仍需 diff 审查",
             ],
             [
                 "大模型",
-                "DeepSeek-V4.1-Flash（界面顶栏实际显示）；同题对照另测本机 deepseek-r1:8b（见 4.7.2 与 evidence/ai-model-comparison.md）",
-                "—（未实际调用，不填猜测型号）",
+                "DeepSeek-V4.1-Flash（界面模型选择器实际显示，见 E4_workbuddy_model_name.png）；同题对照另测本机 deepseek-r1:8b",
+                "本机配置同为 deepseek-v4.1-flash（属工具对比，不构成模型对比）",
             ],
             [
                 "能力与适用场景",
                 "设计调研、方案对比、文档/报告、跨文件排错（HF 502、SSL 诊断、FastAPI 422）",
-                "适合仓库内密集小步修改与自动跑测试",
+                "只读核对仓库文档与证据：九类异常用例、42 passed in 7.62s、覆盖率 85%、报告文件名，58.49 s 完成且与文件一致",
             ],
             [
                 "成本/耗时",
                 "使用现有桌面端额度，无额外按量 API 费用；按任务书 10 个工作日推进（换源排障约 1 天）",
-                "需另配插件与额度；未实测",
+                "使用已登录 CLI 额度；本次只读核查 58.49 s；无需另配插件",
             ],
             [
                 "效果与风险",
                 "文档与代码产出快、能给出可执行的替代路径（OpenXLab 方案）；风险是顺着语气给方案，需用测试核验",
-                "改动范围可能过大，KC-1 等核心文件需盯 diff",
+                "答案准确、无写副作用（evidence/ai-tool-comparison.md）；终端输出较长，仍需人工确认结论",
             ],
         ],
         caps="表7-2  两种 AI 协作方案对比（工具 / 智能体 / 大模型 / 成本 / 适用场景）",
-        widths=[2.2, 7.6, 7.2],
-        font_size=9,
+        widths=[2.2, 7.4, 7.4],
+        font_size=8.5,
     )
     para(
         doc,
@@ -1642,7 +1646,7 @@ def section_content(doc: Document) -> None:
             ],
             [
                 "已全部回填",
-                "姓名张传宇、学号2023102481、本机 Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB、模型 DeepSeek-V4.1-Flash；S08/S09 截图已归档并嵌入；另补覆盖率 85%、42 条异常用例实跑、同题双模型对比",
+                "姓名张传宇、学号2023102481、本机 Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB、模型 DeepSeek-V4.1-Flash；S08/S09 截图已归档并嵌入；另补模型名界面截图 E4_workbuddy_model_name.png、第二工具 Claude Code CLI 只读实跑 58.49 s、覆盖率 85%、42 条异常用例实跑、同题双模型对比",
                 "docs/progress.md §5；evidence/",
             ],
         ],
@@ -1655,7 +1659,7 @@ def section_content(doc: Document) -> None:
     para(
         doc,
         "针对“现场答辩验证”的 5 个问题，已在 docs/defense-prep.md 写成成稿：① 工具选 WorkBuddy 桌面版（可读写仓库、无额外"
-        "按量费用、对话即用，适合设计调研与排错），方案 B 未实际调用如实说明；模型选 DeepSeek-V4.1-Flash（中文文档与代码"
+        "按量费用、对话即用，适合设计调研与排错），第二工具原计划 VS Code + CodeBuddy 未安装、改用 Claude Code CLI 只读实跑 58.49 秒并如实写明；模型选 DeepSeek-V4.1-Flash（中文文档与代码"
         "质量、响应快成本低、可调用工具读真实产物），并补做了与本地 deepseek-r1:8b 的同题对照（跨厂商模型未测仍如实说明）。② 架构选单体 FastAPI + SQLite + 文件"
         "产物 + Vue 3，规模小、CPU-only、单人维护，避免微服务/向量库过度设计，核心力气放在 KC-1 评测协议。③ AI 方案错处"
         "有三：建议自行生成人脸数据（被否决，改公开数据）、阈值取最大（改最小）、Stress 把源图算进同人对（改用 ~own_label_mask"
@@ -1669,7 +1673,7 @@ def section_content(doc: Document) -> None:
         [
             [
                 "为什么选这个工具和模型",
-                "WorkBuddy 桌面版读写仓库/跑命令/人工确认；DeepSeek-V4.1-Flash 中文与代码质量、快、可读产物；方案 B 未实际用如实说",
+                "WorkBuddy 桌面版读写仓库/跑命令/人工确认；DeepSeek-V4.1-Flash 中文与代码质量、快、可读产物；第二工具改用 Claude Code CLI 只读实跑 58.49 s（evidence/ai-tool-comparison.md）",
                 "表7-2；docs/defense-prep.md Q1",
             ],
             [

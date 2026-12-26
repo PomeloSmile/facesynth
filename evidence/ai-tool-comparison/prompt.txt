@@ -1,0 +1,1 @@
+你在本机终端中工作。请只读取当前仓库的文件，不要修改任何文件，回答下面三点并列出你读取过的文件相对路径：1) docs/code-review.md 第3节把异常测试分成哪几类？每类举一个测试节点名；2) evidence/ai-test-review-run.txt 里的 pytest 结果行原文是什么？evidence/coverage-v1.0.0.txt 里的总覆盖率是多少？3) docs 目录下当前实训报告 docx 的完整文件名是什么？

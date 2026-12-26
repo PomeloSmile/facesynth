@@ -40,6 +40,8 @@
 | 12-25 00:22 | `ad838ee`：印花集 UI、预览重拍、报告重生成 |
 | 12-25 | 补进度偏差、代码审查、答辩准备、看板、v1.0.0 与全新克隆复跑 |
 | 12-26 | S08/S09 截图归档并完整嵌入报告；报告按论文/模板格式重排与改写；GitHub 推送、Issue/PR 审查/里程碑/Release 同步；覆盖率 85% 接入 CI；42 条异常用例实跑；同题双模型对比 |
+| 12-26 晚 | 补模型名界面截图 `evidence/screenshots/E4_workbuddy_model_name.png`；第二工具 Claude Code CLI 2.1.346 只读实跑 58.49 s（`evidence/ai-tool-comparison.md`）；报告重建为最终版并同步两份 docx |
+| 12-26 晚 | 补模型名界面截图 `evidence/screenshots/E4_workbuddy_model_name.png`；第二工具 Claude Code CLI 2.1.346 只读实跑 58.49 s（`evidence/ai-tool-comparison.md`）；报告重建为最终版并同步两份 docx |
 
 ## 3. 偏差分析
 
@@ -68,5 +70,5 @@
 - [x] 质量控制补强（2026-12-26）：`pytest-cov` 覆盖率 85% 接入本地与 CI（`evidence/coverage-v1.0.0.txt`）；42 条异常/边界用例单独实跑全过（`evidence/ai-test-review-run.txt`、`docs/ai-test-review.md`）。
 - [x] AI 大模型同题对比（2026-12-26）：DeepSeek-V4.1-Flash 12.93 s 对 本机 `deepseek-r1:8b` 91.34 s，提示词、回答与评估见 `evidence/ai-model-comparison.md`。
 - [ ] （可选，需权限）GitHub Projects 看板：当前令牌只有 `repo/user/workflow`，`createProjectV2` 返回 `INSUFFICIENT_SCOPES`；在网页端新建或以带 `project` 权限的令牌补建。
-- [ ] 若要求“两种 AI 工具各真实用一次”，在 VS Code + CodeBuddy 中用同一任务跑一次并补一张截图（当前方案 B 仅有方案对比，无独立对话记录，已在报告如实说明）。
-- [ ] 若答辩要求“截图里出现模型名”，补一张 WorkBuddy 顶栏带 DeepSeek-V4.1-Flash 的对话截图（现有 S08/S09 只有专家名与耗时回执）。
+- [x] 第二种 AI 工具实跑（2026-12-26）：原计划 VS Code + CodeBuddy 本机未安装，改用同机 Claude Code CLI 2.1.346 以只读模式跑仓库证据核查，58.49 s 完成、答案与文件一致、无写操作（`evidence/ai-tool-comparison.md`）。
+- [x] 模型名界面截图（2026-12-26）：截取当前对话窗口 `evidence/screenshots/E4_workbuddy_model_name.png`（界面底部模型选择器显示 `DeepSeek-V4.1-Flash`）及放大图 `E4_workbuddy_model_name_bar.png`；已补 S08/S09 回执不含模型名的证据。

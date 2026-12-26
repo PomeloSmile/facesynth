@@ -4,6 +4,11 @@ All notable changes to this project are recorded here.
 Format follows Keep a Changelog; versions follow the milestone tags in the task book.
 
 ## [Unreleased] - 2026-12-26
+- Second AI tool actually run: Claude Code CLI 2.1.346 read-only repo
+evidence check (58.49 s; replaced VS Code + CodeBuddy which is not installed),
+`evidence/ai-tool-comparison.md` + raw prompt/output in `evidence/ai-tool-comparison/`.
+- Model-name UI screenshot: `evidence/screenshots/E4_workbuddy_model_name.png` (and
+zoomed `E4_workbuddy_model_name_bar.png`) showing DeepSeek-V4.1-Flash in the model selector.
 
 ### Added
 - `pytest-cov` in dev dependencies and CI (`pytest --cov=facesynth --cov-report=term-missing`);
