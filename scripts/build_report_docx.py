@@ -158,7 +158,7 @@ def caption(doc, text: str):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(2)
     p.paragraph_format.space_after = Pt(8)
-    p.paragraph_format.line_spacing = 1.2
+    p.paragraph_format.line_spacing = 1.5
     set_run(p.add_run(text), ea="黑体", size=10.5)
     return p
 
@@ -221,7 +221,7 @@ def add_table(
         p.paragraph_format.space_before = Pt(6)
         p.paragraph_format.space_after = Pt(2)
         p.paragraph_format.keep_with_next = True
-        p.paragraph_format.line_spacing = 1.2
+        p.paragraph_format.line_spacing = 1.5
         set_run(p.add_run(caps), ea="黑体", size=10.5)
     table = doc.add_table(rows=1, cols=len(header))
     table.style = "Table Grid"
@@ -250,7 +250,7 @@ def add_table(
     # small gap after table
     gap = doc.add_paragraph()
     gap.paragraph_format.space_after = Pt(4)
-    gap.paragraph_format.line_spacing = 1.0
+    gap.paragraph_format.line_spacing = 1.5
     return table
 
 
@@ -380,6 +380,25 @@ def configure(doc: Document) -> None:
     rfonts.set(qn("w:eastAsia"), "宋体")
     rfonts.set(qn("w:ascii"), "Times New Roman")
     rfonts.set(qn("w:hAnsi"), "Times New Roman")
+    # 正文行距 1.5 倍：把 Normal 样式和文档默认段落属性都设为 1.5 倍、
+    # 段前段后 0，避免未单独指定行距的段落回落到模板默认的 1.15 倍。
+    normal.paragraph_format.line_spacing = 1.5
+    normal.paragraph_format.space_before = Pt(0)
+    normal.paragraph_format.space_after = Pt(0)
+    doc_defaults = doc.styles.element.find(qn("w:docDefaults"))
+    if doc_defaults is not None:
+        ppr_default = doc_defaults.find(qn("w:pPrDefault"))
+        if ppr_default is not None:
+            ppr = ppr_default.find(qn("w:pPr"))
+            if ppr is not None:
+                default_spacing = ppr.find(qn("w:spacing"))
+                if default_spacing is None:
+                    default_spacing = OxmlElement("w:spacing")
+                    ppr.insert(0, default_spacing)
+                default_spacing.set(qn("w:before"), "0")
+                default_spacing.set(qn("w:after"), "0")
+                default_spacing.set(qn("w:line"), "360")
+                default_spacing.set(qn("w:lineRule"), "auto")
     settings = doc.settings.element
     uf = settings.find(qn("w:updateFields"))
     if uf is None:
@@ -969,7 +988,7 @@ def section_content(doc: Document) -> None:
     ):
         p = doc.add_paragraph()
         p.paragraph_format.left_indent = Pt(24)
-        p.paragraph_format.line_spacing = 1.2
+        p.paragraph_format.line_spacing = 1.5
         p.paragraph_format.space_after = Pt(0)
         set_run(p.add_run(cmd), ea="Consolas", ascii_font="Consolas", size=9.5)
 
