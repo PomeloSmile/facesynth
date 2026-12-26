@@ -84,3 +84,19 @@ python scripts/sync_github_finalize.py
 ```
 
 脚本会：给 #10 加完成说明并关闭、给 #9 加进度评论、给 PR #11 追加作者审查意见、把 M1–M3 关闭并补 due date、创建 Projects 看板并加入 #1–#10、创建 Release v1.0.0。若 token 缺少 `project` 权限，看板以 `docs/board.md` 为准（脚本会提示）。推送后请重拍 `E2_github_milestones.png`（应为 M1–M3 100% 已关闭）与 `E6_github_release_v100.png`，旧图保留不 P 图。
+
+## 9. 2026-12-26 同步后状态（实时 API 抓取）
+
+> 抓取时间：2026-12-26 14:06 (+08:00)；仓库 pushed_at=2026-12-26T05:55:17Z；默认分支 main；release 数 2。
+
+| 项 | 实际状态 |
+|---|---|
+| 仓库 | https://github.com/PomeloSmile/facesynth；公开；stars 0 / forks 0 |
+| 标签 | `refs/tags/v1.0.0` → 标签对象 d61f6e2，指向 commit `76afcab`（交付文档与报告提交）；`v0.3.0` 保留 |
+| 里程碑 | M1 立项与建仓 **closed**（2/2，due 2026-12-23）；M2 设计与样例 **closed**（1/1，due 2026-12-23）；M3 实现与测试 **closed**（6/6，due 2026-12-24）；M4 发布与交付 **closed**（1/1，due 2026-12-26） |
+| Issue | 共 10 条，open 0 条；#10 closed（2026-12-26T05:14:17Z）；#9 closed（2026-12-26T05:52:33Z，收尾说明 comment-8085956596） |
+| PR | #11 merged（386e3f8）；作者审查意见 `pullrequestreview-6512540785`；CI 检查 2 个通过 |
+| Release | [v1.0.0](https://github.com/PomeloSmile/facesynth/releases/tag/v1.0.0)（FaceSynth v1.0.0）; [v0.3.0](https://github.com/PomeloSmile/facesynth/releases/tag/v0.3.0)（FaceSynth v0.3.0 — 基于深度学习的人脸识别系统（实训交付版）） |
+| 最近 CI | run 51905792248 `1c33090` ci **success**; run 51905478081 `e3f58c7` ci **success**; run 51903265681 `76afcab` ci **success**（已截图 E6_github_ci_main.png）; run 51901514668 `7a22467` ci **success** |
+| 看板 | GitHub Projects 未创建：令牌只有 repo/user/workflow，`createProjectV2` 返回 `INSUFFICIENT_SCOPES`；以 `docs/board.md` 镜像与 Milestones/Issues 状态为准 |
+| 本地与远端 | `main` 同步至 `1c33090`（截图提交）；`v1.0.0` 标签指向 `76afcab`（交付文档与报告提交）；此后仅有 docs/evidence 追加提交（复跑日志、截图与本节快照） |

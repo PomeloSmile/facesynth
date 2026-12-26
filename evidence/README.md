@@ -238,7 +238,7 @@
 | 项目管理（GitHub/Git/Issue/看板/分支/版本） | `docs/board.md`（看板镜像）；`evidence/github-state.md`；`evidence/screenshots/E*.png` | 4 里程碑、10+ Issues、PR #11、main+feat 分支、标签 v0.3.0/v1.0.0；#10 完成状态与看板同步说明见 `docs/board.md` |
 | 系统设计（总体/详细/架构图） | `docs/overall-design-brief.md`（精简版 ~80 行）、`docs/detailed-design-brief.md`（精简版 ~110 行）；完整版两份；`docs/design-vs-implementation.md`（计划 vs 实现差异） | 答辩用精简版，完整版备查；差异逐条列明，不把计划当实现 |
 | 开发管理（里程碑、计划 vs 实际、偏差） | `docs/progress.md`（S07 正式进度记录） | M1–M4 实际日期、偏差、阻碍与应对；日历偏差约 10 周如实说明 |
-| 质量控制（代码审查/异常测试/回归/结果验证） | `docs/code-review.md` | 12 项审查清单、6 个发现并修复的问题、40+ 异常用例清单、137 条回归、结果回算表；PR #11 审查意见网络恢复后由同步脚本追加 |
+| 质量控制（代码审查/异常测试/回归/结果验证） | `docs/code-review.md` | 12 项审查清单、6 个发现并修复的问题、40+ 异常用例清单、137 条回归、结果回算表；PR #11 审查意见已追加（pullrequestreview-6512540785） |
 | 项目交付（可运行/可复现/可追溯） | `evidence/replay-v1.0.0.txt`（全新目录 clone 复跑日志）、`CHANGELOG.md` `[1.0.0]`、标签 `v1.0.0` | 从标签克隆、按 README 安装并跑 `casia-hf-mini`，指标与入库 run 一致 |
 | 现场答辩 5 问与现场改需求 | `docs/defense-prep.md` | Q1–Q5 成稿；演练 A（target-far 0.01→0.001，8.6 s，τ 0.277389→0.428324）；演练 B（margin 0.05→0.15，ORL 未知误识 17.50%→1.67%）；演练 C（改代码后 pytest 137 条 15 s） |
 | 报告数字与格式 | `docs/实训报告_基于深度学习的人脸识别系统.docx` | `125 passed`→`137 passed`；表 7-2 模型名填 `DeepSeek-V4.1-Flash`；姓名张传宇、学号 2023102481、机型 Ryzen 7 6800H / 15.2 GB / RTX 3060 6 GB 已回填（0 占位）；按论文格式重排：A4+2.54/2.5/3.0/2.5 cm、正文小四宋体/TNR 1.5 倍行距首行缩进、封面/前置大写罗马页码+正文阿拉伯页码、中英文摘要与关键词、三级标题黑体、21 张三线表、图表按章编号、GB/T 7714-2015 参考文献；**12-26 完整嵌入 S08/S09 截图（图7-2–图7-19，18 张）**；按 `实训报告模板.doc` 格式说明调整为 A4、四边 2cm、封面+目录+一～七章标题、4.1/4.1.1 级别编号；证据表与交付表同步改为“已全部回填/已归档” |
@@ -268,7 +268,7 @@ GitHub 链路恢复后完成全部可在线闭环的收尾，并补两项质量�
 | 里程碑（更新） | `screenshots/E2_github_milestones.png`（重拍） | M1–M4 全部 closed、due date 已补，进度 100% |
 | Issue（更新） | `screenshots/E3_github_issues.png`（重拍） | #1–#10 全部 closed（#10 完成说明、#9 收尾说明） |
 | PR 审查 | `screenshots/E5_github_pr11_review.png`（新增） | PR #11 已追加作者按 12 项清单的自查意见（`pullrequestreview-6512540785`） |
-| CI 最新运行 | `screenshots/E6_github_ci_pr11.png`（保留历史） | 最新 main 运行见 GitHub Actions；本地 137 passed + 覆盖率 85% |
+| CI 最新运行 | `screenshots/E6_github_ci_main.png`（新增，run 51903265681 / `76afcab` success，python+web 两个 job），`E6_github_ci_pr11.png`（保留历史） | CI 已执行 `pytest --cov=facesynth` 步骤；本地 137 passed + 覆盖率 85% |
 | Release v1.0.0 | `screenshots/E6_github_release_v100.png`（新增） | `v1.0.0` 已发布（交付版），`v0.3.0` 保留为 M3 |
 | 覆盖率 | `coverage-v1.0.0.txt` | pytest-cov：总 85%（2,893 语句 / 440 未命中）；domain 93–98%、eval 85–97%、store 86%、ml/quality 97%、ml/arcface 24%（由 model-smoke 覆盖） |
 | 异常用例实跑 | `ai-test-review-run.txt`、`docs/ai-test-review.md` | 42 条异常/边界用例单独执行：42 passed in 7.62s |
