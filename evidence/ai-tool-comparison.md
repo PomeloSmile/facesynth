@@ -15,6 +15,7 @@
   - 列出 9 类异常测试并各举一个节点（划分/标定/指标/判定/预处理/数据源导入/压力扫描/下载脚本/API）；
   - 结果行 `42 passed in 7.62s`；覆盖率 TOTAL `2893 440 85%`、`137 passed, 18 warnings in 21.44s`；
   - 报出两份报告 docx 文件名并指出当前提交把 `_改版.docx` 同步为最终版（与主文件同为 5,539,998 字节）；
+  - 注（2026-12-26 23:37）：当时两份 docx 字节一致，随后按要求删除重复的 `_改版.docx`，只保留主文件 `docs/实训报告_基于深度学习的人脸识别系统.docx`（5,897,306 字节，25 图 21 表）。
   - 列出读过的文件：`docs/code-review.md`、`evidence/ai-test-review-run.txt`、`evidence/coverage-v1.0.0.txt`、`docs/*.docx`、`CHANGELOG.md`、`README.md`。
 - 核验：三点与仓库文件逐项一致；运行前后 `git status --short` 仅显示本次新增的证据截图（未改动任何已有文件），无写入副作用。
 - 局限：stderr 有 `unrecognized_model` 与证书提示（本机代理配置导致），不影响输出；所用模型与方案 A 同为 `deepseek-v4.1-flash`，所以这是**工具**对比，不是模型对比。

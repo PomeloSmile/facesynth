@@ -4,6 +4,10 @@ All notable changes to this project are recorded here.
 Format follows Keep a Changelog; versions follow the milestone tags in the task book.
 
 ## [Unreleased] - 2026-12-26
+
+### Removed
+- Duplicate report copy `docs/实训报告_基于深度学习的人脸识别系统_改版.docx`
+  (byte-identical to the main docx; main file kept as the single canonical report).
 - Second AI tool actually run: Claude Code CLI 2.1.346 read-only repo
 evidence check (58.49 s; replaced VS Code + CodeBuddy which is not installed),
 `evidence/ai-tool-comparison.md` + raw prompt/output in `evidence/ai-tool-comparison/`.

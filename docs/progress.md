@@ -40,7 +40,7 @@
 | 12-25 00:22 | `ad838ee`：印花集 UI、预览重拍、报告重生成 |
 | 12-25 | 补进度偏差、代码审查、答辩准备、看板、v1.0.0 与全新克隆复跑 |
 | 12-26 | S08/S09 截图归档并完整嵌入报告；报告按论文/模板格式重排与改写；GitHub 推送、Issue/PR 审查/里程碑/Release 同步；覆盖率 85% 接入 CI；42 条异常用例实跑；同题双模型对比 |
-| 12-26 晚 | 补模型名界面截图 `evidence/screenshots/E4_workbuddy_model_name.png` 与放大图，并作为图7-20、图7-21 嵌入报告（原图7-2–图7-19 编号不变）；第二工具 Claude Code CLI 2.1.346 只读实跑 58.49 s（`evidence/ai-tool-comparison.md`）；报告重建为最终版（25 图、21 表）并同步两份 docx |
+| 12-26 晚 | 补模型名界面截图 `evidence/screenshots/E4_workbuddy_model_name.png` 与放大图，并作为图7-20、图7-21 嵌入报告（原图7-2–图7-19 编号不变）；第二工具 Claude Code CLI 2.1.346 只读实跑 58.49 s（`evidence/ai-tool-comparison.md`）；报告重建为最终版（25 图、21 表）；23:37 删除重复的 `_改版.docx`，仅保留主文件 `实训报告_基于深度学习的人脸识别系统.docx` |
 
 ## 3. 偏差分析
 
